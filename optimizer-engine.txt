@@ -303,22 +303,80 @@ function loadSharedInventory(){
  return true;
 }
 
+
 const save=()=>{
  try{
   const profile={...S};
 
   delete profile.own;
 
-  PR.data[PR.cur]=profile;
+  const currentIndex=PR.cur;
+
+  let latest;
+
+  try{
+   latest=JSON.parse(
+    localStorage.getItem("erao4") || "null"
+   );
+  }catch(e){
+   throw new Error("The saved character profile is corrupted.");
+  }
+
+  if(
+   !latest ||
+   typeof latest !== "object" ||
+   Array.isArray(latest)
+  ){
+   latest={};
+  }
+
+  const latestData=Array.isArray(latest.data)
+   ? latest.data.slice(0,3)
+   : [null,null,null];
+
+  while(latestData.length<3){
+   latestData.push(null);
+  }
+
+  latestData[currentIndex]=profile;
+
+  const latestNames=Array.isArray(latest.names)
+   ? latest.names.slice(0,3)
+   : PR.names.slice(0,3);
+
+  while(latestNames.length<3){
+   latestNames.push(`Character ${latestNames.length+1}`);
+  }
+
+  const savedProfile={
+   ...latest,
+   names:latestNames,
+   data:latestData
+  };
+
+  if(
+   Number.isInteger(Number(latest.cur)) &&
+   Number(latest.cur)>=0 &&
+   Number(latest.cur)<=2
+  ){
+   savedProfile.cur=Number(latest.cur);
+  }else{
+   savedProfile.cur=currentIndex;
+  }
 
   localStorage.setItem(
    "erao4",
-   JSON.stringify(PR)
+   JSON.stringify(savedProfile)
   );
 
-  saveSharedInventory();
+  PR.data[currentIndex]=profile;
+
+  if(!saveSharedInventory()){
+   throw new Error("The character inventory could not be saved.");
+  }
 
   return true;
+
  }catch(e){
   console.error("Character data could not be saved:",e);
 
@@ -332,6 +390,7 @@ const save=()=>{
   return false;
  }
 };
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byn=(a,b)=>a.n.localeCompare(b.n);
 function tab(i){CT=i;for(let k=0;k<6;k++){$("s"+k).classList.toggle("on",k==i);$("t"+k).classList.toggle("on",k==i)}if(i==0)rChar();if(i==1)rInv();if(i==2)rEq();if(i==3){$("roll").value=S.roll;budTxt()}if(i==4)uFilter();if(i==5)initOpt2()}
