@@ -935,30 +935,56 @@ if(event.key === sharedInventoryStorageKey){
   return;
 }
 
-  if(event.key !== 'erao4' || !event.newValue) return;
+if(event.key !== 'erao4' || !event.newValue) return;
 
-  try {
-    const PR = JSON.parse(event.newValue);
-    const nextCharacter = Number(PR.cur);
+try {
+  const PR = JSON.parse(event.newValue);
 
-    if(
-      Number.isInteger(nextCharacter) &&
-      nextCharacter >= 0 &&
-      nextCharacter <= 2 &&
-      nextCharacter !== activeCharacterIndex
-    ){
-      localStorage.setItem(
-        CHARACTER_STORAGE_KEY,
-        String(nextCharacter)
-      );
-
-      activeCharacterIndex = nextCharacter;
-
-      location.reload();
-    }
-  } catch(e) {
-    console.warn('Could not synchronize character profile:',e);
+  if (
+    !PR ||
+    typeof PR !== 'object' ||
+    Array.isArray(PR) ||
+    !Array.isArray(PR.data) ||
+    !Number.isInteger(Number(PR.cur))
+  ) {
+    throw new Error('Invalid character profile received.');
   }
+
+  const nextCharacter = Number(PR.cur);
+
+  if (
+    nextCharacter < 0 ||
+    nextCharacter > 2 ||
+    nextCharacter === activeCharacterIndex
+  ) {
+    return;
+  }
+
+  if (
+    PR.data[nextCharacter] !== null &&
+    (
+      typeof PR.data[nextCharacter] !== 'object' ||
+      Array.isArray(PR.data[nextCharacter])
+    )
+  ) {
+    throw new Error('Invalid character data received.');
+  }
+
+  localStorage.setItem(
+    CHARACTER_STORAGE_KEY,
+    String(nextCharacter)
+  );
+
+  activeCharacterIndex = nextCharacter;
+
+  location.reload();
+
+} catch(e) {
+  console.warn(
+    'Could not synchronize character profile. The current character was preserved.',
+    e
+  );
+}
 });
 window.addEventListener('erc:optimizer-inventory', event => {
   const detail = event.detail || {};
