@@ -121,16 +121,28 @@ function saveSharedInventory(){
 
 function loadSharedInventory(){
  let found={};
+ let inventoryIsValid=false;
  const raw=localStorage.getItem(sharedInventoryKey());
 
  if(raw!==null){
   try{
-   found=JSON.parse(raw)||{};
+   const parsed=JSON.parse(raw);
+
+   if(
+    parsed &&
+    typeof parsed==="object" &&
+    !Array.isArray(parsed)
+   ){
+    found=parsed;
+    inventoryIsValid=true;
+   }
   }catch(e){
-   found={};
+   console.warn("Saved inventory is corrupted. Attempting recovery.");
   }
- }else{
-  // Migrate items from the original Optimizer only when no Companion inventory exists yet.
+ }
+
+ if(!inventoryIsValid){
+  // Recover items from the original Optimizer profile when saved inventory is missing or invalid.
   Object.keys(S.own||{}).forEach(id=>{
    const item=M[id];
    if(item)found[String(item.ix)]=true;
