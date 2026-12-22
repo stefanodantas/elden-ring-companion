@@ -232,8 +232,11 @@ Confessor:{a:[10,13,10,12,12,9,14,9],rh:["Broadsword","Finger Seal"],lh:["Blue C
 "Idus Knight":{a:[10,12,11,13,15,8,11,6],rh:["Idus Sword"],lh:["Silver Grooved Shield"],arm:["Silver Grooved Helm","Silver Grooved Armor","Silver Grooved Gauntlets","Silver Grooved Greaves"]},
 Wretch:{a:[10,10,10,10,10,10,10,10],rh:["Spiked Club"]}};
 const nz=s=>s.toLowerCase().replace(/[^a-z0-9]/g,""),fnd=(k,n)=>DB.find(x=>x.k==k&&nz(x.n)==nz(n));
-function pfOpts(){$("pf").innerHTML=PR.names.map((n,i)=>`<option value="${i}" ${i==PR.cur?"selected":""}>${i+1}. ${esc(n||"Character "+(i+1))}</option>`).join("");$("pn").value=PR.names[PR.cur];$("cl").innerHTML='<option value="">Starting class…</option>'+Object.keys(CLS).map(k=>`<option value="${k}" ${k==S.cls?"selected":""}>${k}</option>`).join("")}
-function swProf(i){save();PR.cur=i;S=Object.assign(DEF(),PR.data[i]||{});PR.data[i]=S;save();tab(CT)}
+function pfOpts(){$("pf").innerHTML=PR.names.map((n,i)=>`<option value="${i}" ${i==PR.cur?"selected":""}>${i+1}. ${esc(n||"Character "+(i+1))}</option>`).join("");$("pn").value=PR.names[PR.cur];$("cl").innerHTML='<option value="">Starting class…</option>'+Object.keys(CLS).map(k=>`<option value="${k}" ${k==S.cls?"selected":""}>${k}</option>`).join("")}function swProf(i){
+ if(typeof window.switchCharacter==="function"){
+  window.switchCharacter(i);
+ }
+}
 function applyClass(){const c=$("cl").value;if(!c||!CLS[c])return;const C=CLS[c];AN.forEach((a,i)=>S.att[a]=C.a[i]);S.cls=c;
  S.eq={rh:[null,null,null],lh:[null,null,null],head:null,chest:null,arms:null,legs:null,tal:[null,null,null,null]};S.th={};S.wa={};S.sp=[];S.ms=2;
  (C.rh||[]).forEach((n,i)=>{const x=fnd("weapon",n)||fnd("shield",n);if(x&&i<3){S.own[x.id]=1;S.eq.rh[i]=x.id}});
