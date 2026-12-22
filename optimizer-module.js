@@ -448,7 +448,54 @@ syncInventory(found) {
           api.syncInventory(detail.inventory);
         }
       );
+      window.addEventListener(
+        'storage',
+        event => {
+          const expectedKey =
+            `erc-character-${api.PR.cur}-btll-inventory-v1`;
 
+          if (event.key !== expectedKey) {
+            return;
+          }
+
+          let nextInventory;
+
+          try {
+            if (event.newValue === null) {
+              throw new Error('Inventory storage was removed.');
+            }
+
+            nextInventory = JSON.parse(event.newValue);
+
+            if (
+              !nextInventory ||
+              typeof nextInventory !== 'object' ||
+              Array.isArray(nextInventory)
+            ) {
+              throw new Error('Invalid inventory structure.');
+            }
+
+            const validInventory = {};
+
+            for (const [key, value] of Object.entries(nextInventory)) {
+              if (value === true || value === 1) {
+                validInventory[key] = true;
+              } else {
+                throw new Error('Invalid inventory entry.');
+              }
+            }
+
+            api.syncInventory(validInventory);
+
+          } catch (error) {
+            console.warn(
+              'Could not synchronize inventory from another tab. The current inventory was preserved.',
+              error
+            );
+          }
+        }
+      );
+      
       window.dispatchEvent(
         new CustomEvent('erc:optimizer-inventory', {
           detail: {
