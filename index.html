@@ -376,6 +376,43 @@ let optimizerDocumentCache='';
 
   localStorage.setItem('erao4', JSON.stringify(PR));
 }
+ function syncOptimizerProfile() {
+  let PR;
+
+  try {
+    PR = JSON.parse(localStorage.getItem('erao4') || 'null');
+  } catch (e) {
+    PR = null;
+  }
+
+  if (!PR || !Array.isArray(PR.data)) {
+    PR = {
+      cur: activeCharacterIndex,
+      names: ['Character 1', 'Character 2', 'Character 3'],
+      data: [null, null, null]
+    };
+  }
+
+  if (!Array.isArray(PR.names)) {
+    PR.names = ['Character 1', 'Character 2', 'Character 3'];
+  }
+
+  if (!Array.isArray(PR.data)) {
+    PR.data = [null, null, null];
+  }
+
+  while (PR.names.length < 3) {
+    PR.names.push(`Character ${PR.names.length + 1}`);
+  }
+
+  while (PR.data.length < 3) {
+    PR.data.push(null);
+  }
+
+  PR.cur = activeCharacterIndex;
+
+  localStorage.setItem('erao4', JSON.stringify(PR));
+}
 function cleanOptimizerDocument(html){
  let out=html.replace(/<link[^>]+rel=["']manifest["'][^>]*>/gi,'').replace(/<link[^>]+rel=["']icon["'][^>]*>/gi,'');
  out=out.replace(/navigator\.serviceWorker\.register\([\s\S]*?\)\s*;?/gi,'');
