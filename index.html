@@ -302,6 +302,43 @@ $('newBuild').onclick=createBuild;$('exportBuild').onclick=exportCurrentBuild;
 // from the service-worker cache; its original calculation engine and embedded tables remain intact.
 const OPTIMIZER_SOURCE_URL='https://raw.githubusercontent.com/stefanodantas/er-optimizer/main/index.html';
 let optimizerDocumentCache='';
+ function syncOptimizerProfile() {
+  let PR;
+
+  try {
+    PR = JSON.parse(localStorage.getItem('erao4') || 'null');
+  } catch (e) {
+    PR = null;
+  }
+
+  if (!PR || !Array.isArray(PR.data)) {
+    PR = {
+      cur: activeCharacterIndex,
+      names: ['Character 1', 'Character 2', 'Character 3'],
+      data: [null, null, null]
+    };
+  }
+
+  if (!Array.isArray(PR.names)) {
+    PR.names = ['Character 1', 'Character 2', 'Character 3'];
+  }
+
+  if (!Array.isArray(PR.data)) {
+    PR.data = [null, null, null];
+  }
+
+  while (PR.names.length < 3) {
+    PR.names.push(`Character ${PR.names.length + 1}`);
+  }
+
+  while (PR.data.length < 3) {
+    PR.data.push(null);
+  }
+
+  PR.cur = activeCharacterIndex;
+
+  localStorage.setItem('erao4', JSON.stringify(PR));
+}
 function cleanOptimizerDocument(html){
  let out=html.replace(/<link[^>]+rel=["']manifest["'][^>]*>/gi,'').replace(/<link[^>]+rel=["']icon["'][^>]*>/gi,'');
  out=out.replace(/navigator\.serviceWorker\.register\([\s\S]*?\)\s*;?/gi,'');
@@ -309,23 +346,98 @@ function cleanOptimizerDocument(html){
  return out;
 }
 async function loadIntegratedOptimizer(force=false){
- const frame=$('optimizerFrame'),status=$('optimizerStatus');
- try{
-  if(!force&&optimizerDocumentCache){frame.srcdoc=optimizerDocumentCache;status.textContent='Optimizer loaded from this session cache.';return;}
-  status.textContent=navigator.onLine?'Loading original optimizer source…':'Checking the saved offline optimizer copy…';
-  let response;
-  try{response=await fetch(OPTIMIZER_SOURCE_URL,{cache:force?'reload':'default'});}catch(e){response=null;}
-  if(response&&response.ok){optimizerDocumentCache=cleanOptimizerDocument(await response.text());}
-  else if('caches' in window){
-   const keys=await caches.keys();let cached=null;
-   for(const key of keys){const c=await caches.open(key);cached=await c.match(OPTIMIZER_SOURCE_URL);if(cached)break;}
-   if(cached)optimizerDocumentCache=cleanOptimizerDocument(await cached.text());
+  const frame = $('optimizerFrame');
+  const status = $('optimizerStatus');
+
+  try {
+    syncOptimizerProfile();
+
+    if (!force && optimizerDocumentCache) {
+      frame.srcdoc = optimizerDocumentCache;
+      status.textContent = 'Optimizer loaded with the selected character profile.';
+      return;
+    }
+
+    status.textContent = navigator.onLine
+      ? 'Loading original optimizer source…'
+      : 'Checking the saved offline optimizer copy…';
+
+    let response;
+
+    try {
+      response = await fetch(OPTIMIZER_SOURCE_URL, {
+        cache: force ? 'reload' : 'default'
+      });
+    } catch (e) {
+      response = null;
+    }
+
+    if (response && response.ok) {
+      optimizerDocumentCache = cleanOptimizerDocument(
+        await response.text()
+      );
+    } else if ('caches' in window) {
+      const keys = await caches.keys();
+      let cached = null;
+
+      for (const key of keys) {
+        const cache = await caches.open(key);
+        cached = await cache.match(OPTIMIZER_SOURCE_URL);
+        if (cached) break;
+      }
+
+      if (cached) {
+        optimizerDocumentCache = cleanOptimizerDocument(
+          await cached.text()
+        );
+      }
+    }
+
+    if (!optimizerDocumentCache) {
+      throw Error(
+        'The optimizer has not been cached yet. Connect to the internet once and reload this module.'
+      );
+    }
+
+    syncOptimizerProfile();
+
+    frame.srcdoc = optimizerDocumentCache;
+
+    status.textContent =
+      'Original optimizer integrated and synchronized with the selected character.';
+    status.classList.remove('warn');
+
+  } catch (e) {
+    status.textContent = e.message;
+    status.classList.add('warn');
   }
-  if(!optimizerDocumentCache)throw Error('The optimizer has not been cached yet. Connect to the internet once and reload this module.');
-  frame.srcdoc=optimizerDocumentCache;
-  status.textContent='Original optimizer integrated and ready. Character profiles and inventory are stored locally.';
- }catch(e){status.textContent=e.message;status.classList.add('warn');}
 }
+window.addEventListener('storage', event => {
+  if (event.key !== 'erao4' || !event.newValue) return;
+
+  try {
+    const PR = JSON.parse(event.newValue);
+    const nextCharacter = Number(PR.cur);
+
+    if (
+      Number.isInteger(nextCharacter) &&
+      nextCharacter >= 0 &&
+      nextCharacter <= 2 &&
+      nextCharacter !== activeCharacterIndex
+    ) {
+      activeCharacterIndex = nextCharacter;
+
+      localStorage.setItem(
+        CHARACTER_STORAGE_KEY,
+        String(nextCharacter)
+      );
+
+      location.reload();
+    }
+  } catch (e) {
+    console.warn('Could not synchronize character profile:', e);
+  }
+});
 function optimizerItemId(ix){const x=DB.find(v=>String(v.ix)===String(ix));return x?`${x.k}|${x.n}`:null;}
 function optimizerRecordForBuild(b){
  const old=(()=>{try{return JSON.parse(localStorage.getItem('erao4')||'{}')}catch(e){return {}}})();
