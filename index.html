@@ -49,6 +49,65 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 'use strict';
+const CHARACTER_STORAGE_KEY = 'erc-active-character-v1';
+
+function getInitialCharacter() {
+  const saved = localStorage.getItem(CHARACTER_STORAGE_KEY);
+
+  if (saved !== null) {
+    const index = Number(saved);
+    return Number.isInteger(index) && index >= 0 && index <= 2 ? index : 0;
+  }
+
+  const choice = prompt(
+    'Select your character:\n\n1 - Character 1\n2 - Character 2\n3 - Character 3',
+    '1'
+  );
+
+  const index = Number(choice) - 1;
+  const selected = Number.isInteger(index) && index >= 0 && index <= 2 ? index : 0;
+
+  localStorage.setItem(CHARACTER_STORAGE_KEY, String(selected));
+  return selected;
+}
+
+let activeCharacterIndex = getInitialCharacter();
+
+function migrateLegacyProgress() {
+  if (localStorage.getItem('erc-character-migration-v1')) return;
+
+  const legacyKeys = [
+    'btll-inventory-v1',
+    'btll-location-progress-v1',
+    'btll-poi-progress-v1',
+    'btll-quest-progress-v1'
+  ];
+
+  legacyKeys.forEach(key => {
+    const oldValue = localStorage.getItem(key);
+    const newKey = `erc-character-${activeCharacterIndex}-${key}`;
+
+    if (oldValue !== null && localStorage.getItem(newKey) === null) {
+      localStorage.setItem(newKey, oldValue);
+    }
+  });
+
+  localStorage.setItem('erc-character-migration-v1', 'true');
+}
+
+migrateLegacyProgress();
+function characterStorageKey(key) {
+  const characterKeys = [
+    'btll-inventory-v1',
+    'btll-location-progress-v1',
+    'btll-poi-progress-v1',
+    'btll-quest-progress-v1'
+  ];
+
+  return characterKeys.includes(key)
+    ? `erc-character-${activeCharacterIndex}-${key}`
+    : key;
+}
 const DB_URL='https://raw.githubusercontent.com/stefanodantas/er-optimizer/main/db_full.json';
 const COMMUNITY_MAP_DATA_URL='https://raw.githubusercontent.com/franccesco/eldenmap/main/data/data.js';
 const COMMUNITY_MAP_SOURCE='https://github.com/franccesco/eldenmap/blob/main/data/data.js';
@@ -74,9 +133,19 @@ const CATEGORY_REGISTRY=[
 let communityMapLoaded=false,communityMapLoading=false,leafletMap=null,markerGroup=null,poiGroup=null,activeTileLayer=null,activeTileMap=null,poiData=[],poiProgress=readStore('btll-poi-progress-v1',{});
 let DB=[],buildProfiles=readStore('btll-builds-v1',[]),selectedBuildId=null,inventory=readStore(STORAGE.inventory,readStore('er-companion-found-v1',{})),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,activeMapCategories=null,activeCollectCategory='all';
 const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function readStore(k,fallback){try{return JSON.parse(localStorage.getItem(k)||'null')??fallback}catch{return fallback}}
-function writeStore(k,v){localStorage.setItem(k,JSON.stringify(v))}
-function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='builds')renderBuildPlanner();if(id==='optimizer')loadIntegratedOptimizer();if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
+function readStore(k,fallback){
+  try {
+    const storageKey = characterStorageKey(k);
+    return JSON.parse(localStorage.getItem(storageKey) || 'null') ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStore(k,v){
+  const storageKey = characterStorageKey(k);
+  localStorage.setItem(storageKey,JSON.stringify(v));
+}function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='builds')renderBuildPlanner();if(id==='optimizer')loadIntegratedOptimizer();if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 function cat(id){return CATEGORY_REGISTRY.find(x=>x.id===id)||{id,name:id,icon:'✦',group:'Other'}}
 function isLocDone(x){return !!locationProgress[x.id]}
