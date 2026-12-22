@@ -10,13 +10,6 @@ self.addEventListener('message', event => {
 });
 
 const VERSION = 'erc-v150';
-/* Elden Ring Companion v1.4 1 — Android PWA service worker.
-   Keeps the v1.1 map-tile cache so previously downloaded map tiles survive upgrades. */
-self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});const VERSION = 'erc-v150';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const TILES = 'btl-v11-map-tiles';
@@ -37,7 +30,6 @@ const EXTERNAL_PRECACHE = [
   'https://raw.githubusercontent.com/jw-ofs/elden-ring-map/main/questlines.json'
 ];
 
-'use strict';
 self.addEventListener('install', event => event.waitUntil((async () => {
   const shell = await caches.open(SHELL);
   await shell.addAll(SHELL_URLS);
