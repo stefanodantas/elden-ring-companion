@@ -24,49 +24,67 @@
     status.classList.toggle('warn', warning);
   }
 
-  function syncProfile(activeIndex, characterNames) {
-    const index = Number(activeIndex);
 
-    if (!Number.isInteger(index) || index < 0 || index > 2) {
-      throw new Error('Invalid active character index.');
-    }
+function syncProfile(activeIndex, characterNames) {
+  const index = Number(activeIndex);
 
-    let profile;
-
-    try {
-      profile = JSON.parse(localStorage.getItem('erao4') || 'null');
-    } catch (e) {
-      profile = null;
-    }
-
-    if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
-      profile = {};
-    }
-
-    if (!Array.isArray(profile.names)) {
-      profile.names = [];
-    }
-
-    if (Array.isArray(characterNames)) {
-      profile.names = characterNames.slice(0, 3);
-    }
-
-    while (profile.names.length < 3) {
-      profile.names.push(`Character ${profile.names.length + 1}`);
-    }
-
-    if (!Array.isArray(profile.data)) {
-      profile.data = [null, null, null];
-    }
-
-    while (profile.data.length < 3) {
-      profile.data.push(null);
-    }
-
-    profile.cur = index;
-
-    localStorage.setItem('erao4', JSON.stringify(profile));
+  if (!Number.isInteger(index) || index < 0 || index > 2) {
+    throw new Error('Invalid active character index.');
   }
+
+  let profile;
+
+  try {
+    profile = JSON.parse(localStorage.getItem('erao4') || 'null');
+  } catch (e) {
+    profile = null;
+  }
+
+  if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
+    profile = {};
+  }
+
+  profile.names = Array.isArray(profile.names)
+    ? profile.names.slice(0, 3)
+    : [];
+
+  if (Array.isArray(characterNames)) {
+    profile.names = characterNames.slice(0, 3);
+  }
+
+  while (profile.names.length < 3) {
+    profile.names.push(`Character ${profile.names.length + 1}`);
+  }
+
+  profile.names = profile.names.map((name, i) => {
+    const normalized = String(name || '').trim();
+    return normalized || `Character ${i + 1}`;
+  });
+
+  profile.data = Array.isArray(profile.data)
+    ? profile.data.slice(0, 3)
+    : [];
+
+  while (profile.data.length < 3) {
+    profile.data.push(null);
+  }
+
+  profile.data = profile.data.map(entry => {
+    if (
+      entry &&
+      typeof entry === 'object' &&
+      !Array.isArray(entry)
+    ) {
+      return entry;
+    }
+
+    return null;
+  });
+
+  profile.cur = index;
+
+  localStorage.setItem('erao4', JSON.stringify(profile));
+}
 
   function rewriteHandlers(source) {
     return source.replace(
