@@ -249,7 +249,16 @@ function applySharedInventory(found){
 }
 
 
+let inventoryWriteBlocked=false;
+
 function saveSharedInventory(){
+ if(inventoryWriteBlocked){
+  console.warn(
+   "Inventory writing is blocked to protect existing saved data."
+  );
+  return false;
+ }
+
  const found={};
 
  Object.keys(S.own||{}).forEach(id=>{
@@ -269,14 +278,9 @@ function saveSharedInventory(){
   return true;
 
  }catch(e){
+  inventoryWriteBlocked=true;
+
   console.error("Saved inventory could not be updated:",e);
-
-  const status=document.getElementById("optimizerStatus");
-
-  if(status){
-   status.textContent="Warning: Inventory could not be saved. Check your browser storage.";
-   status.classList.add("warn");
-  }
 
   return false;
  }
@@ -289,39 +293,19 @@ function loadSharedInventory(){
  try{
   raw=localStorage.getItem(sharedInventoryKey());
  }catch(e){
+  inventoryWriteBlocked=true;
+
   console.error("Saved inventory could not be read:",e);
-
-  const status=document.getElementById("optimizerStatus");
-
-  if(status){
-   status.textContent="Warning: Saved inventory could not be read. Your current inventory was kept in memory.";
-   status.classList.add("warn");
-  }
 
   return false;
  }
 
  let found={};
- let inventoryIsValid=false;
 
- if(raw!==null){
-  try{
-   const parsed=JSON.parse(raw);
+ if(raw===null){
 
-   if(
-    parsed&&
-    typeof parsed==="object"&&
-    !Array.isArray(parsed)
-   ){
-    found=parsed;
-    inventoryIsValid=true;
-   }
-  }catch(e){
-   console.warn("Saved inventory is corrupted. Attempting recovery.",e);
-  }
- }
-
- if(!inventoryIsValid){
+  // No inventory key exists: preserve any legacy inventory
+  // already restored into the current profile.
   Object.keys(S.own||{}).forEach(id=>{
    const item=M[id];
 
@@ -329,6 +313,47 @@ function loadSharedInventory(){
     found[String(item.ix)]=true;
    }
   });
+
+ }else{
+
+  let parsed;
+
+  try{
+   parsed=JSON.parse(raw);
+  }catch(e){
+   inventoryWriteBlocked=true;
+
+   console.error(
+    "Saved inventory is corrupted. Original data was preserved.",
+    e
+   );
+
+   return false;
+  }
+
+  const validObject=
+   parsed&&
+   typeof parsed==="object"&&
+   !Array.isArray(parsed);
+
+  const validEntries=
+   validObject&&
+   Object.entries(parsed).every(([ix,value])=>
+    DB.some(item=>String(item.ix)===ix)&&
+    (value===true||value===1)
+   );
+
+  if(!validEntries){
+   inventoryWriteBlocked=true;
+
+   console.error(
+    "Saved inventory has an invalid structure. Original data was preserved."
+   );
+
+   return false;
+  }
+
+  found=parsed;
  }
 
  applySharedInventory(found);
@@ -348,20 +373,16 @@ function loadSharedInventory(){
    sharedInventoryKey(),
    JSON.stringify(normalized)
   );
+
+  return true;
+
  }catch(e){
+  inventoryWriteBlocked=true;
+
   console.error("Saved inventory could not be updated:",e);
-
-  const status=document.getElementById("optimizerStatus");
-
-  if(status){
-   status.textContent="Warning: Inventory is available in this session but could not be saved. Check your browser storage.";
-   status.classList.add("warn");
-  }
 
   return false;
  }
-
- return true;
 }
 
 
@@ -658,10 +679,17 @@ function sanitizeEquippedInventory(){
  S.sp=S.sp.filter(id=>!!S.own[id]);
 }
 
-loadSharedInventory();
+const inventoryLoaded=loadSharedInventory();
+
 sanitizeEquippedInventory();
-save();
-cats();initOpt();rChar();
+
+if(inventoryLoaded){
+ save();
+}
+
+cats();
+initOpt();
+rChar();
 
 window.addEventListener("storage",event=>{
  if(event.key!==sharedInventoryKey())return;
