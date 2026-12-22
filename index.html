@@ -556,9 +556,15 @@ function switchCharacter(index) {
 }
 function saveActiveCharacter() {
   try {
-    if (window.EROptimizer?.save) {
-      window.EROptimizer.save();
-    }
+if (window.EROptimizer?.save) {
+  const saved = window.EROptimizer.save();
+
+  if (saved === false) {
+    throw new Error(
+      'The current character could not be saved. Character switching was cancelled.'
+    );
+  }
+}
   } catch(error) {
     console.error('Could not save the active character before leaving:',error);
   }
