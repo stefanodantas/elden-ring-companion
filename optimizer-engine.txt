@@ -310,7 +310,13 @@ function rInv(){const L=vis();$("sdb").textContent=S.sd>0?"Ascending ↑":"Desce
  $("ilist").innerHTML=L.slice(0,300).map(x=>`<div class="row"><input type="checkbox" ${S.own[x.id]?"checked":""} onchange="own(${x.ix},this.checked)"><div class="g"><b>${esc(x.n)}</b><small>${esc(x.t)}${x.sub?" · "+esc(x.sub):""}${x.st?" · "+esc(sts(x).join(" / ")):""} · ${esc(x.g)}${x.k=="ash"||x.k=="cookbook"?"":x.k=="spell"?" · FP "+x.fp+" · "+x.sl+" slot"+(x.sl>1?"s":""):" · "+x.w+" wt"}${x.a?" · "+esc(x.a):""}${SK.includes(x.k)?" · Phy "+x.d[0]+" · Poise "+x.p:""}${reqT(x)}${x.lb?" · +"+x.lb+"% equip load":""}</small>${badge(x,false)}${x.e?`<small>${esc(x.e)}</small>`:""}${x.av?`<small>Usable on: ${esc(x.av)}</small>`:""}${x.l?`<details><summary><small>Where to get</small></summary><small>${esc(x.l)}</small></details>`:""}</div></div>`).join("")+(L.length>300?'<p class="m">Showing the first 300. Use search or filters.</p>':"")||'<p class="m">No items match.</p>'}
 
 /* Equipment */
-function opts(kinds,cur){return '<option value="">— empty —</option>'+DB.filter(x=>kinds.includes(x.k)&&(S.own[x.id]||x.id==cur)).sort(byn).map(x=>`<option value="${x.ix}" ${x.id==cur?"selected":""}>${esc(x.n)}</option>`).join("")}
+function opts(kinds,cur){
+ return '<option value="">— empty —</option>'+
+ DB.filter(x=>kinds.includes(x.k)&&S.own[x.id])
+ .sort(byn)
+ .map(x=>`<option value="${x.ix}" ${x.id==cur?"selected":""}>${esc(x.n)}</option>`)
+ .join("");
+}
 function setEq(g,i,v){
  const k=v===""?null:DB[+v]?.id||null;
 
