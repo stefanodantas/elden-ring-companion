@@ -615,8 +615,124 @@ async function loadCommunityCoordinates(){if(communityMapLoading)return;communit
  renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();console.warn('Community map source unavailable; local data fallback used.',err)
 }finally{communityMapLoading=false;button.disabled=false;button.textContent='Refresh map data'}}
 $('loadCommunityData').addEventListener('click',loadCommunityCoordinates);
-$('importData').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const parsed=JSON.parse(await f.text()),incoming=normalizeImport(parsed);const existing=new Map(locations.map(x=>[x.id,x]));incoming.forEach(x=>existing.set(x.id,x));locations=[...existing.values()];if(parsed&&parsed.locationProgress&&typeof parsed.locationProgress==='object'){locationProgress={...locationProgress,...parsed.locationProgress};writeStore(STORAGE.locations,locationProgress)}if(parsed&&parsed.questProgress&&typeof parsed.questProgress==='object'){questProgress={...questProgress,...parsed.questProgress};writeStore('btll-quest-progress-v1',questProgress)}if(parsed&&parsed.poiProgress&&typeof parsed.poiProgress==='object'){poiProgress={...poiProgress,...parsed.poiProgress};writeStore('btll-poi-progress-v1',poiProgress)}if(parsed&&parsed.inventory&&typeof parsed.inventory==='object'){inventory={...inventory,...parsed.inventory};writeStore(STORAGE.inventory,inventory)} writeStore(STORAGE.dataset,locations);renderLayers();renderMap();renderProgressDashboard();alert(`${incoming.length} location records imported. Existing completion states were preserved by record ID.`)}catch(err){alert('Import failed: '+err.message)}e.target.value=''});
-function exportProgress(){const payload={schemaVersion:3,coordinateSystem:'ERDB-MASTER-10496',exportedAt:new Date().toISOString(),inventory,locationProgress,questProgress,poiProgress,locations};downloadJson('elden-ring-companion-progress.json',payload)}function downloadJson(name,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}$('exportData').onclick=exportProgress;$('progressExport').onclick=exportProgress;$('collectExport').onclick=()=>downloadJson('elden-ring-companion-collectibles.json',{schemaVersion:1,locationProgress,locations});
+$('importData').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+
+  try {
+    const parsed = JSON.parse(await f.text());
+
+    if (
+      Number.isInteger(parsed.characterIndex) &&
+      parsed.characterIndex !== activeCharacterIndex
+    ) {
+      const names = getCharacterNames();
+      const sourceName =
+        parsed.characterName ||
+        `Character ${parsed.characterIndex + 1}`;
+
+      const activeName = names[activeCharacterIndex];
+
+      throw Error(
+        `This backup belongs to "${sourceName}", but the active character is "${activeName}". Switch to the correct character before importing.`
+      );
+    }
+
+    const incoming = normalizeImport(parsed);
+
+    const existing = new Map(
+      locations.map(x => [x.id, x])
+    );
+
+    incoming.forEach(x => existing.set(x.id, x));
+    locations = [...existing.values()];
+
+    if (
+      parsed &&
+      parsed.locationProgress &&
+      typeof parsed.locationProgress === 'object'
+    ) {
+      locationProgress = {
+        ...locationProgress,
+        ...parsed.locationProgress
+      };
+
+      writeStore(STORAGE.locations, locationProgress);
+    }
+
+    if (
+      parsed &&
+      parsed.questProgress &&
+      typeof parsed.questProgress === 'object'
+    ) {
+      questProgress = {
+        ...questProgress,
+        ...parsed.questProgress
+      };
+
+      writeStore('btll-quest-progress-v1', questProgress);
+    }
+
+    if (
+      parsed &&
+      parsed.poiProgress &&
+      typeof parsed.poiProgress === 'object'
+    ) {
+      poiProgress = {
+        ...poiProgress,
+        ...parsed.poiProgress
+      };
+
+      writeStore('btll-poi-progress-v1', poiProgress);
+    }
+
+    if (
+      parsed &&
+      parsed.inventory &&
+      typeof parsed.inventory === 'object'
+    ) {
+      inventory = {
+        ...inventory,
+        ...parsed.inventory
+      };
+
+      writeStore(STORAGE.inventory, inventory);
+    }
+
+    writeStore(STORAGE.dataset, locations);
+
+    renderLayers();
+    renderMap();
+    renderProgressDashboard();
+
+    alert(
+      `${incoming.length} location records imported into ${getCharacterNames()[activeCharacterIndex]}. Existing completion states were preserved by record ID.`
+    );
+
+  } catch (err) {
+    alert('Import failed: ' + err.message);
+  }
+
+  e.target.value = '';
+});
+function exportProgress(){
+  const characterNames = getCharacterNames();
+
+  const payload = {
+    schemaVersion: 4,
+    coordinateSystem: 'ERDB-MASTER-10496',
+    exportedAt: new Date().toISOString(),
+    characterIndex: activeCharacterIndex,
+    characterName: characterNames[activeCharacterIndex],
+    inventory,
+    locationProgress,
+    questProgress,
+    poiProgress,
+    locations
+  };
+
+  downloadJson('elden-ring-companion-progress.json', payload);
+}
 function questStepDone(questId,index){return !!(questProgress[questId]&&questProgress[questId][index]);}
 function setQuestStep(questId,index,checked){if(!questProgress[questId])questProgress[questId]={};questProgress[questId][index]=checked;writeStore('btll-quest-progress-v1',questProgress);renderQuestlines();updateQuestSummary();renderProgressDashboard();}
 function questProgressStats(q){const steps=q.steps||[],done=steps.filter((_,i)=>questStepDone(q.id,i)).length;return {done,total:steps.length,pct:steps.length?Math.round(done/steps.length*100):0};}
