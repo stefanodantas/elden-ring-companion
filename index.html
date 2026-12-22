@@ -1035,7 +1035,29 @@ window.addEventListener('erc:optimizer-inventory', event => {
     updateSummary();
   }
 });
-function renderItems(){const q=$('itemSearch').value.toLowerCase(),kind=$('itemKind').value,game=$('itemGame').value,found=$('itemFound').value;const rows=DB.filter(x=>(kind==='all'||dbKind(x)===kind)&&(game==='all'||x.g===game)&&(!q||(x.n+' '+(x.l||'')+' '+(x.t||'')).toLowerCase().includes(q))&&(found==='all'||(found==='yes'?dbDone(x):!dbDone(x))));$('itemCount').textContent=`${rows.length.toLocaleString('en-US')} items · ${rows.filter(dbDone).length} marked found`;$('itemList').innerHTML=rows.slice(0,250).map(x=>`<article class="item"><div class="ico">${({weapon:'⚔️',armor:'🛡️',talisman:'💍',spell:'✨',ash:'🔥',shield:'🛡️',cookbook:'📖'})[dbKind(x)]||'✦'}</div><div style="min-width:0;flex:1"><b>${esc(x.n)}</b><div><span class="tag">${esc(x.t||x.k)}</span><span class="tag">${x.g==='SOTE'?'Shadow of the Erdtree':x.g==='Base'?'Base game':esc(x.g)}</span></div><small>${esc(x.l||'Location not documented in this database record.')}</small></div><label title="Mark as found"><input class="done" type="checkbox" data-item="${esc(x.ix)}" ${dbDone(x)?'checked':''}></label></article>`).join('')||'<div class="empty">No matching items.</div>';if(rows.length>250)$('itemCount').textContent+=` · showing first 250; refine your search`;document.querySelectorAll('[data-item]').forEach(c=>c.addEventListener('change',()=>{inventory[c.dataset.item]=c.checked;writeStore(STORAGE.inventory,inventory);window.dispatchEvent(new CustomEvent('erc:companion-inventory',{detail:{characterIndex:activeCharacterIndex,inventory:{...inventory}}}));renderItems();updateSummary()}))}
+function renderItems(){const q=$('itemSearch').value.toLowerCase(),kind=$('itemKind').value,game=$('itemGame').value,found=$('itemFound').value;const rows=DB.filter(x=>(kind==='all'||dbKind(x)===kind)&&(game==='all'||x.g===game)&&(!q||(x.n+' '+(x.l||'')+' '+(x.t||'')).toLowerCase().includes(q))&&(found==='all'||(found==='yes'?dbDone(x):!dbDone(x))));$('itemCount').textContent=`${rows.length.toLocaleString('en-US')} items · ${rows.filter(dbDone).length} marked found`;$('itemList').innerHTML=rows.slice(0,250).map(x=>`<article class="item"><div class="ico">${({weapon:'⚔️',armor:'🛡️',talisman:'💍',spell:'✨',ash:'🔥',shield:'🛡️',cookbook:'📖'})[dbKind(x)]||'✦'}</div><div style="min-width:0;flex:1"><b>${esc(x.n)}</b><div><span class="tag">${esc(x.t||x.k)}</span><span class="tag">${x.g==='SOTE'?'Shadow of the Erdtree':x.g==='Base'?'Base game':esc(x.g)}</span></div><small>${esc(x.l||'Location not documented in this database record.')}</small></div><label title="Mark as found"><input class="done" type="checkbox" data-item="${esc(x.ix)}" ${dbDone(x)?'checked':''}></label></article>`).join('')||'<div class="empty">No matching items.</div>';if(rows.length>250)$('itemCount').textContent+=` · showing first 250; refine your search`;document.querySelectorAll('[data-item]').forEach(c=>c.addEventListener('change',()=>{const itemKey = c.dataset.item;
+const previousValue = !!inventory[itemKey];
+
+inventory[itemKey] = c.checked;
+
+if (!writeStore(STORAGE.inventory, inventory)) {
+  inventory[itemKey] = previousValue;
+  renderItems();
+  updateSummary();
+  return;
+}
+
+window.dispatchEvent(
+  new CustomEvent('erc:companion-inventory', {
+    detail: {
+      characterIndex: activeCharacterIndex,
+      inventory: { ...inventory }
+    }
+  })
+);
+
+renderItems();
+updateSummary();}))}
 function renderCollectibles(){const q=$('collectSearch').value.toLowerCase(),cats=CATEGORY_REGISTRY.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));$('collectCategoryList').innerHTML=`<label class="checkrow"><input type="radio" name="collectCat" value="all" ${activeCollectCategory==='all'?'checked':''}> All categories</label>`+cats.map(c=>`<label class="checkrow"><input type="radio" name="collectCat" value="${c.id}" ${activeCollectCategory===c.id?'checked':''}> ${c.icon} ${esc(c.name)}</label>`).join('');document.querySelectorAll('[name="collectCat"]').forEach(c=>c.addEventListener('change',()=>{activeCollectCategory=c.value;renderCollectibles()}));const rows=locations.filter(x=>(activeCollectCategory==='all'||x.category===activeCollectCategory));$('collectTitle').textContent=activeCollectCategory==='all'?'All collectibles':cat(activeCollectCategory).name;$('collectCount').textContent=rows.length+' individual locations';$('collectList').innerHTML=rows.length?rows.map(locationRow).join(''):'<div class="empty">No locations in this category.</div>';$('collectList').querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked)));const total=locations.length,done=locations.filter(isLocDone).length;$('collectMetrics').innerHTML=[['Individual locations',total],['Completed',done],['Completion',total?Math.round(done/total*100)+'%':'—']].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('')}
 ['mapSearch','mapLayer','mapGame','mapRegion','mapCompletion','showNpcs','showBosses'].forEach(id=>$(id).addEventListener(id==='mapSearch'?'input':'change',renderMap));$('collectSearch').addEventListener('input',renderCollectibles);$('questSearch').addEventListener('input',renderQuestlines);['itemSearch','itemKind','itemGame','itemFound'].forEach(id=>$(id).addEventListener(id==='itemSearch'?'input':'change',renderItems));$('allLayers').onclick=()=>{activeMapCategories=null;renderLayers();renderMap()};
 
