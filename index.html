@@ -269,48 +269,67 @@ function getInitialCharacter() {
     return profile.cur;
   }
 
-  const saved = Number(localStorage.getItem(CHARACTER_STORAGE_KEY));
+  try {
+    const stored = localStorage.getItem(CHARACTER_STORAGE_KEY);
+    const saved = stored === null ? NaN : Number(stored);
 
-  return Number.isInteger(saved) && saved >= 0 && saved <= 2
-    ? saved
-    : 0;
+    return Number.isInteger(saved) && saved >= 0 && saved <= 2
+      ? saved
+      : 0;
+  } catch(error) {
+    console.error('Could not read the active character:',error);
+    return 0;
+  }
 }
 
 let activeCharacterIndex = getInitialCharacter();
 
-localStorage.setItem(
-  CHARACTER_STORAGE_KEY,
-  String(activeCharacterIndex)
-);
+try {
+  localStorage.setItem(
+    CHARACTER_STORAGE_KEY,
+    String(activeCharacterIndex)
+  );
+} catch(error) {
+  console.error('Could not save the active character selection:',error);
+}
+
 function migrateLegacyProgress() {
-  if (localStorage.getItem('erc-character-migration-v2')) return;
+  try {
+    if (localStorage.getItem('erc-character-migration-v2')) return;
 
-  const legacyKeys = [
-    'btll-inventory-v1',
-    'er-companion-found-v1',
-    'btll-location-progress-v1',
-    'btll-poi-progress-v1',
-    'btll-quest-progress-v1'
-  ];
+    const legacyKeys = [
+      'btll-inventory-v1',
+      'er-companion-found-v1',
+      'btll-location-progress-v1',
+      'btll-poi-progress-v1',
+      'btll-quest-progress-v1'
+    ];
 
-  legacyKeys.forEach(key => {
-    const oldValue = localStorage.getItem(key);
+    legacyKeys.forEach(key => {
+      const oldValue = localStorage.getItem(key);
 
-    const targetKey =
-      `erc-character-${activeCharacterIndex}-` +
-      (key === 'er-companion-found-v1'
-        ? 'btll-inventory-v1'
-        : key);
+      const targetKey =
+        `erc-character-${activeCharacterIndex}-` +
+        (key === 'er-companion-found-v1'
+          ? 'btll-inventory-v1'
+          : key);
 
-    if (
-      oldValue !== null &&
-      localStorage.getItem(targetKey) === null
-    ) {
-      localStorage.setItem(targetKey, oldValue);
-    }
-  });
+      if (
+        oldValue !== null &&
+        localStorage.getItem(targetKey) === null
+      ) {
+        localStorage.setItem(targetKey, oldValue);
+      }
+    });
 
-  localStorage.setItem('erc-character-migration-v2', 'true');
+    localStorage.setItem('erc-character-migration-v2', 'true');
+
+  } catch(error) {
+    console.error(
+      'Legacy character progress migration could not be completed. It will be retried on the next launch:',
+      error
+    );
+  }
 }
 
 migrateLegacyProgress();
