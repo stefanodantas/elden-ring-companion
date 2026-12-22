@@ -4,8 +4,7 @@ self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
-});
-const VERSION = 'erc-v150';
+});const VERSION = 'erc-v150';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const TILES = 'btl-v11-map-tiles';
@@ -26,6 +25,7 @@ const EXTERNAL_PRECACHE = [
   'https://raw.githubusercontent.com/jw-ofs/elden-ring-map/main/questlines.json'
 ];
 
+'use strict';
 self.addEventListener('install', event => event.waitUntil((async () => {
   const shell = await caches.open(SHELL);
   await shell.addAll(SHELL_URLS);
@@ -44,7 +44,6 @@ self.addEventListener('install', event => event.waitUntil((async () => {
     await self.skipWaiting();
   }
 })()));
-
 self.addEventListener('activate', event => event.waitUntil((async () => {
   const keys = await caches.keys();
   await Promise.all(keys.filter(key =>
