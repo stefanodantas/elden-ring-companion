@@ -12,6 +12,65 @@
 <title>Elden Ring Companion v1.5.0</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <style>
+.character-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.character-header label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.character-header select {
+  background: #11150f;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.character-manager {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0,0,0,.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.character-manager[hidden] {
+  display: none;
+}
+
+.character-manager-panel {
+  width: min(100%, 440px);
+  background: #171d16;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.character-manager-panel label {
+  display: block;
+  margin-top: 13px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.character-manager-panel input {
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px;
+  background: #11150f;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
 :root{color-scheme:dark;--bg:#10130f;--panel:#191e17;--panel2:#22291f;--line:#374131;--gold:#c6a45b;--gold2:#e7ca83;--text:#eee9d9;--muted:#aaa58f;--green:#8eae7d;--red:#c77b67;--blue:#88a9ba}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}header{height:66px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;background:#151912;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}.brand{font:19px Georgia,serif;letter-spacing:.1em;color:var(--gold2)}.brand small{display:block;font:10px system-ui;letter-spacing:.18em;color:var(--muted)}.edition{color:var(--muted);font-size:11px;letter-spacing:.12em}nav{display:flex;gap:5px;padding:9px 18px;background:#171b15;border-bottom:1px solid var(--line);overflow:auto;position:sticky;top:66px;z-index:19}nav button,.btn{border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:transparent;color:var(--muted);white-space:nowrap}nav button.active,.btn.primary{background:#80683a;color:#fff1cf;border-color:#a78a50}.btn:disabled{opacity:.45;cursor:not-allowed}main{max-width:1600px;margin:auto;padding:18px}.hidden{display:none!important}h1,h2,h3{font-family:Georgia,serif;font-weight:500;color:var(--gold2);margin:0}h1{font-size:25px}h2{font-size:20px}h3{font-size:16px}.sub,.muted,small{color:var(--muted)}.sub{font-size:12px;margin-top:4px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stat,.panel,.item,.metric{background:var(--panel);border:1px solid var(--line);border-radius:9px}.stat{padding:12px}.stat b{font:23px Georgia;color:var(--gold2)}.stat small{display:block;font-size:11px}.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:13px}.panel{overflow:hidden}.panelhead{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}.panelbody{padding:13px}.search,select,input[type=text]{width:100%;background:#11150f;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;margin-bottom:9px}.filter-label{display:block;font-size:11px;color:var(--muted);margin:8px 0 4px}.checkrow{display:flex;align-items:center;gap:8px;padding:6px 2px;color:#ddd6c4}.checkrow input{accent-color:var(--gold)}.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:13px}.map-frame{height:min(70vh,760px);min-height:480px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:radial-gradient(ellipse at 50% 45%,#303b2b,#171e17 68%);touch-action:none}.map-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:repeating-linear-gradient(45deg,#ffffff05 0 1px,transparent 1px 18px)}.map-empty-inner{max-width:430px}.map-empty .sigil{font-size:52px;color:#a78a50;margin-bottom:10px}.map-empty p{color:var(--muted);font-size:12px}.map-image{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;pointer-events:none}.map-stage{position:absolute;inset:0;overflow:hidden}.marker-layer{position:absolute;inset:0;transform-origin:0 0;pointer-events:none}.marker{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;border:1px solid var(--gold2);background:#171d17;color:var(--gold2);box-shadow:0 2px 9px #0009;pointer-events:auto;font-size:15px}.marker.done{border-color:var(--green);color:var(--green);opacity:.62}.map-tools{position:absolute;z-index:5;right:12px;top:12px;display:flex;gap:5px}.map-tools button{background:#151a14eF;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px 10px}.map-caption{position:absolute;z-index:4;left:12px;top:12px;background:#151a14eF;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--muted);max-width:55%}.map-legend{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;color:var(--muted);font-size:11px}.legend-dot{display:inline-flex;align-items:center;gap:5px}.legend-dot i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#252d22;border:1px solid var(--gold)}.item-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.item{padding:11px;display:flex;gap:10px;align-items:flex-start}.ico{width:36px;height:36px;border-radius:7px;background:#292f23;display:grid;place-items:center;font-size:18px;flex:none}.item b{color:#f0e7d1}.item small{display:block;font-size:11px;margin-top:3px}.tag{display:inline-block;border:1px solid #665331;color:var(--gold2);font-size:10px;padding:2px 6px;border-radius:4px;margin:3px 4px 0 0}.row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0}.done{accent-color:var(--green);width:18px;height:18px}.location-row{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:9px;align-items:flex-start}.location-row .grow{flex:1;min-width:0}.location-row strong{display:block;font-size:12px}.location-row small{display:block;font-size:11px}.pill{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:2px 7px;color:var(--muted)}.notice{padding:10px 12px;background:#171d16;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:12px;margin:10px 0}.notice.warn{border-color:#80683a;color:#e0c98f}.metric{padding:12px}.metric strong{font:21px Georgia;color:var(--gold2);display:block}.metric span{font-size:11px;color:var(--muted)}.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.empty{padding:30px 15px;text-align:center;color:var(--muted);font-size:12px}.progressbar{height:7px;background:#30382c;border-radius:8px;overflow:hidden;margin:8px 0}.progressbar span{display:block;height:100%;background:var(--green);width:0}.toolbar-actions{display:flex;gap:7px;flex-wrap:wrap}.filebtn{display:inline-block}.filebtn input{display:none}iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:9px;background:#fff}.footnote{font-size:11px;color:var(--muted);margin-top:10px}
 @media(max-width:1000px){.map-layout{grid-template-columns:1fr}.map-frame{height:58vh;min-height:420px}.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){header{padding:0 12px}.edition{display:none}main{padding:12px}.item-list{grid-template-columns:1fr}.map-frame{min-height:390px;height:55vh}.metric-grid{grid-template-columns:repeat(2,1fr)}}
@@ -24,17 +83,138 @@
 @media(max-width:1000px){.build-layout{grid-template-columns:1fr}}@media(max-width:650px){.build-fields,.build-fields.two,.build-slot{grid-template-columns:1fr 1fr}.build-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .offline-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 18px;background:#11160f;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.offline-bar .ok{color:var(--green)}.offline-bar .warn{color:#e0c98f}.offline-bar button{font-size:11px;padding:6px 9px}.offline-progress{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:7px;background:#171d16;font-size:12px;color:var(--muted)}.offline-progress progress{width:100%;accent-color:var(--green)}
 @media(max-width:650px){.offline-bar{padding:8px 12px}}
+.map-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.map-navigation {
+  position: absolute;
+  z-index: 1000;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.map-dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-dpad button,
+.map-fullscreen {
+  min-width: 42px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #171d16;
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.map-fullscreen {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+#mapFrame:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+  background: #11150f;
+}
+
+#mapFrame:fullscreen #leafletMap {
+  width: 100%;
+  height: 100%;
+}
 </style></head>
 <body>
-<header><div class="brand">✧ ELDEN RING COMPANION<small>BASE GAME + SHADOW OF THE ERDTREE</small></div><div class="edition">BASE GAME + SHADOW OF THE ERDTREE · V1.5.0</div></header>
-<nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Item Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer">⚙ Equipment Optimizer</button></nav>
+<header>
+  <div class="brand">
+    ✧ ELDEN RING COMPANION
+    <small>BASE GAME + SHADOW OF THE ERDTREE</small>
+  </div>
+
+  <div class="character-header">
+    <label for="characterSelect">Character</label>
+    <select id="characterSelect">
+      <option value="0">Character 1</option>
+      <option value="1">Character 2</option>
+      <option value="2">Character 3</option>
+    </select>
+    <button class="btn" id="manageCharacters">Manage</button>
+  </div>
+
+  <div class="edition">
+    BASE GAME + SHADOW OF THE ERDTREE · V1.5.0
+  </div>
+</header><nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Item Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer">⚙ Equipment Optimizer</button></nav>
 <div id="offlineBar" class="offline-bar" role="status"><span id="connectionState">Checking offline status…</span><span id="storageState">Local save enabled</span><button id="installApp" class="btn primary" hidden>Install Android app</button></div>
+<div id="characterManager" class="character-manager" hidden>
+  <div class="character-manager-panel">
+    <div class="panelhead">
+      <h3>Manage Characters</h3>
+      <button class="btn" id="closeCharacterManager">Close</button>
+    </div>
+
+    <div class="panelbody">
+      <p class="sub">Rename your three character profiles.</p>
+
+      <label>
+        Character 1
+        <input id="characterName0" maxlength="30" placeholder="Character 1">
+      </label>
+
+      <label>
+        Character 2
+        <input id="characterName1" maxlength="30" placeholder="Character 2">
+      </label>
+
+      <label>
+        Character 3
+        <input id="characterName2" maxlength="30" placeholder="Character 3">
+      </label>
+
+      <div class="build-actions">
+        <button class="btn primary" id="saveCharacterNames">Save names</button>
+      </div>
+    </div>
+  </div>
+</div>
 <main>
 <section id="map">
  <div class="toolbar"><div><h1>Interactive Map</h1><div class="sub">Explore locations, filter map layers, and track every individual pickup.</div></div><div class="toolbar-actions"><button class="btn primary" id="loadCommunityData">Refresh map data</button><button class="btn" id="downloadOfflineMaps">Download offline maps</button><button class="btn" id="exportData">Export progress</button><label class="btn filebtn">Import location data<input id="importData" type="file" accept="application/json"></label></div></div>
  <div id="offlineMapStatus" class="offline-progress" hidden><div id="offlineMapMessage">Preparing offline map tiles…</div><progress id="offlineMapProgress" max="100" value="0"></progress></div><div class="notice" id="communityDataStatus">Map tiles and collectible locations load automatically. Your completion progress stays in this browser.</div><div class="stats"><div class="stat"><b id="statFound">0</b><small>Locations completed</small></div><div class="stat"><b id="statMapped">0</b><small>Locations on map</small></div><div class="stat"><b id="statUnmapped">0</b><small>Additional records</small></div><div class="stat"><b id="statCategories">0</b><small>Active collectible categories</small></div></div>
  <div class="map-layout">
-  <div><div class="map-frame" id="mapFrame"><div id="leafletMap" aria-label="Interactive Elden Ring map"></div></div><div class="map-caption" id="mapCaption">Loading map layers…</div><div class="map-legend" id="mapLegend"></div><div class="footnote">Pan and zoom the map, switch between the Overworld, Underground, and Land of Shadow, and select any pin to track that individual pickup.</div></div>
+  <div> <div class="map-frame" id="mapFrame">
+  <div id="leafletMap" aria-label="Interactive Elden Ring map"></div>
+
+  <div class="map-navigation">
+    <div class="map-dpad">
+      <button data-map-pan="up" aria-label="Move map up">▲</button>
+      <div>
+        <button data-map-pan="left" aria-label="Move map left">◀</button>
+        <button data-map-pan="down" aria-label="Move map down">▼</button>
+        <button data-map-pan="right" aria-label="Move map right">▶</button>
+      </div>
+    </div>
+
+    <button id="mapFullscreen" class="map-fullscreen">
+      Fullscreen
+    </button>
+  </div>
+</div><div class="map-caption" id="mapCaption">Loading map layers…</div><div class="map-legend" id="mapLegend"></div> <div class="footnote">
+  Use the directional controls to move around the map.
+  Zoom in or out, switch map layers, and select any pin to track an individual pickup.
+</div></div>
   <aside class="panel"><div class="panelhead"><h3>Map Layers</h3><span class="pill" id="layerCount">0 visible</span></div><div class="panelbody"><input class="search" id="mapSearch" placeholder="Search location or item…"><label class="filter-label">Map layer</label><select id="mapLayer"><option value="M00">Lands Between (M00)</option><option value="M01">Underground (M01)</option><option value="M10">Land of Shadow (M10)</option></select><label class="filter-label">Game</label><select id="mapGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">Shadow of the Erdtree</option></select><label class="filter-label">Region</label><select id="mapRegion"><option value="all">All regions</option></select><label class="filter-label">Completion</label><select id="mapCompletion"><option value="all">Completed + remaining</option><option value="todo">Not completed</option><option value="done">Completed</option></select><div class="row"><strong>NPCs & Bosses</strong><span class="pill" id="poiCount">0</span></div><div class="poi-controls"><label><input type="checkbox" id="showNpcs" checked> NPCs</label><label><input type="checkbox" id="showBosses" checked> Bosses</label></div><div class="poi-status" id="poiStatus">Loading named characters and boss arenas…</div><div class="row"><strong>Collectibles</strong><button class="btn" id="allLayers">Select all</button></div><div id="layerChecks"></div><div class="notice">A category controls the marker icon and filter only. Each occurrence remains a separate record with its own completion state.</div></div></aside>
  </div>
  <div class="layout" style="margin-top:13px;grid-template-columns:1fr 1fr"><div class="panel"><div class="panelhead"><h3>Current map locations</h3><span class="pill" id="mappedCount">0</span></div><div class="panelbody" id="mappedList"><div class="empty">No locations loaded yet.</div></div></div><div class="panel"><div class="panelhead"><h3>Additional location records</h3><span class="pill" id="unmappedCount">0</span></div><div class="panelbody"><div id="unmappedList"><div class="empty">No location records loaded yet.</div></div></div></div></div>
@@ -43,36 +223,46 @@
 <section id="collectibles" class="hidden"><div class="toolbar"><div><h1>Collectibles</h1><div class="sub">Unique pickup occurrences, grouped by category for filtering—not merged into a single checklist entry.</div></div><div class="toolbar-actions"><button class="btn" id="collectExport">Export collectible progress</button></div></div><div class="metric-grid" id="collectMetrics"></div><div class="notice">Every pickup occurrence has its own map pin, ID, and completion state. Category icons group similar items visually without merging their records.</div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Collectible categories</h3></div><div class="panelbody"><input class="search" id="collectSearch" placeholder="Search categories…"><div id="collectCategoryList"></div></div></aside><div class="panel"><div class="panelhead"><h3 id="collectTitle">All collectibles</h3><span class="pill" id="collectCount">0 locations</span></div><div class="panelbody" id="collectList"><div class="empty">Loading collectible locations…</div></div></div></div></section>
 <section id="quests" class="hidden"><div class="toolbar"><div><h1>Quests & Progress</h1><div class="sub">Track NPC questlines, key steps, rewards, and missable progression points.</div></div><span class="pill" id="questStatus">Loading questlines…</span></div><div class="stats"><div class="stat"><b id="questlineTotal">0</b><small>Questlines</small></div><div class="stat"><b id="questStepsDone">0</b><small>Steps completed</small></div><div class="stat"><b id="questStepsTotal">0</b><small>Total steps</small></div><div class="stat"><b id="questCompletion">0%</b><small>Overall quest progress</small></div></div><div class="quest-layout"><aside class="panel"><div class="panelhead"><h3>Questlines</h3><span class="pill" id="questListCount">0</span></div><div class="panelbody"><input class="search" id="questSearch" placeholder="Search NPC or questline…"><div id="questList"><div class="empty">Loading questline data…</div></div></div></aside><div class="panel"><div class="panelhead"><h3 id="questDetailTitle">Select a questline</h3><span class="pill" id="questDetailProgress">—</span></div><div class="panelbody" id="questDetail"><div class="empty">Choose a questline to see its ordered steps.</div></div></div></div><div class="footnote">Questline data is loaded from a community-maintained Elden Ring guide dataset. Completion checkboxes are stored separately from collectible and equipment progress.</div></section>
 <section id="progress" class="hidden"><div class="toolbar"><div><h1>Progress Tracker</h1><div class="sub">A consolidated view of your exploration, discoveries, encounters, and quest progress.</div></div><div class="toolbar-actions"><button class="btn" id="progressExport">Export all progress</button></div></div><div class="stats" id="progressMetrics"><div class="stat"><b>—</b><small>Loading progress</small></div></div><div class="layout" style="margin-top:13px"><div class="panel"><div class="panelhead"><h3>Collectible Completion</h3><span class="pill" id="progressCollectibleTotal">0</span></div><div class="panelbody" id="progressCategories"><div class="empty">Loading collectible progress…</div></div></div><div class="panel"><div class="panelhead"><h3>World & Quest Progress</h3></div><div class="panelbody"><h3 style="margin-bottom:8px">Map Layers</h3><div id="progressLayers"></div><h3 style="margin:16px 0 8px">Questlines</h3><div id="progressQuestlines"></div></div></div></div><div class="footnote">Progress is saved locally in this browser. Export a backup regularly to preserve it when changing devices or browsers.</div></section>
-<section id="builds" class="hidden"><div class="toolbar"><div><h1>Build Planner</h1><div class="sub">Create and save character setups, attributes, equipment, talismans, and spell loadouts.</div></div><div class="toolbar-actions"><button class="btn" id="exportBuild">Export current build</button><button class="btn" id="syncBuildToOptimizer">Send build to optimizer</button><button class="btn" id="importOptimizerBuild">Import optimizer character</button></div></div><div class="build-layout"><aside class="panel"><div class="panelhead"><h3>Saved Builds</h3><span class="pill" id="buildCount">0</span></div><div class="panelbody"><button class="btn primary" id="newBuild" style="width:100%;margin-bottom:10px">+ New build</button><div id="buildList"><div class="empty">Create your first character build.</div></div></div></aside><div class="panel"><div class="panelhead"><h3 id="buildEditorTitle">New Character Build</h3><span class="pill" id="buildSaveStatus">Not saved</span></div><div class="panelbody" id="buildEditor"><div class="empty">Create or select a build to edit its details.</div></div></div></div><div class="footnote">Build profiles are stored locally. Use “Send build to optimizer” or “Import optimizer character” to synchronize attributes, equipped items, and found-item inventory between both modules.</div></section>
-<section id="optimizer" class="hidden"><div class="toolbar"><div><h1>Equipment Optimizer</h1><div class="sub">Original optimizer embedded in the companion app, using the same on-device character profile and found-item inventory.</div></div><div class="toolbar-actions"><button class="btn" id="reloadOptimizer">Reload optimizer</button><button class="btn primary" id="sendPlannerFromOptimizer">Open Build Planner</button></div></div><div class="notice" id="optimizerStatus">Preparing the original Equipment Optimizer for local use…</div><iframe id="optimizerFrame" title="Integrated Elden Ring Equipment Optimizer" sandbox="allow-scripts allow-forms allow-same-origin" loading="lazy"></iframe><p class="footnote">The optimizer source is cached on first successful online load. Its character data is stored in the same browser origin as the companion, allowing the Build Planner and optimizer to exchange profiles on this device.</p></section>
+<section id="optimizer" class="hidden"><div class="toolbar"><div><h1>Equipment Optimizer</h1><div class="sub">Original optimizer embedded in the companion app, using the same on-device character profile and found-item inventory.</div></div><div class="toolbar-actions"><button class="btn" id="reloadOptimizer">Reload optimizer</button></div></div><div class="notice" id="optimizerStatus">Preparing the original Equipment Optimizer for local use…</div><iframe id="optimizerFrame" title="Integrated Elden Ring Equipment Optimizer" sandbox="allow-scripts allow-forms allow-same-origin" loading="lazy"></iframe><p class="footnote">The optimizer source is cached on first successful online load. Its character data is stored in the same browser origin as the companion, allowing the Build Planner and optimizer to exchange profiles on this device.</p></section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 'use strict';
 const CHARACTER_STORAGE_KEY = 'erc-active-character-v1';
 
-function getInitialCharacter() {
-  const saved = localStorage.getItem(CHARACTER_STORAGE_KEY);
+function getOptimizerProfile() {
+  try {
+    return JSON.parse(localStorage.getItem('erao4') || 'null');
+  } catch (e) {
+    return null;
+  }
+}
 
-  if (saved !== null) {
-    const index = Number(saved);
-    return Number.isInteger(index) && index >= 0 && index <= 2 ? index : 0;
+function getInitialCharacter() {
+  const profile = getOptimizerProfile();
+
+  if (
+    profile &&
+    Number.isInteger(Number(profile.cur)) &&
+    Number(profile.cur) >= 0 &&
+    Number(profile.cur) <= 2
+  ) {
+    return Number(profile.cur);
   }
 
-  const choice = prompt(
-    'Select your character:\n\n1 - Character 1\n2 - Character 2\n3 - Character 3',
-    '1'
-  );
+  const saved = Number(localStorage.getItem(CHARACTER_STORAGE_KEY));
 
-  const index = Number(choice) - 1;
-  const selected = Number.isInteger(index) && index >= 0 && index <= 2 ? index : 0;
-
-  localStorage.setItem(CHARACTER_STORAGE_KEY, String(selected));
-  return selected;
+  return Number.isInteger(saved) && saved >= 0 && saved <= 2
+    ? saved
+    : 0;
 }
 
 let activeCharacterIndex = getInitialCharacter();
 
+localStorage.setItem(
+  CHARACTER_STORAGE_KEY,
+  String(activeCharacterIndex)
+);
 function migrateLegacyProgress() {
   if (localStorage.getItem('erc-character-migration-v1')) return;
 
@@ -131,7 +321,7 @@ const CATEGORY_REGISTRY=[
  {id:'cookbook',name:'Cookbooks & Recipes',icon:'📖',group:'Crafting & upgrades'}
 ];
 let communityMapLoaded=false,communityMapLoading=false,leafletMap=null,markerGroup=null,poiGroup=null,activeTileLayer=null,activeTileMap=null,poiData=[],poiProgress=readStore('btll-poi-progress-v1',{});
-let DB=[],buildProfiles=readStore('btll-builds-v1',[]),selectedBuildId=null,inventory=readStore(STORAGE.inventory,readStore('er-companion-found-v1',{})),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,activeMapCategories=null,activeCollectCategory='all';
+let DB=[],inventory=readStore(STORAGE.inventory,readStore('er-companion-found-v1',{})),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,activeMapCategories=null,activeCollectCategory='all';
 const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function readStore(k,fallback){
   try {
@@ -145,7 +335,103 @@ function readStore(k,fallback){
 function writeStore(k,v){
   const storageKey = characterStorageKey(k);
   localStorage.setItem(storageKey,JSON.stringify(v));
-}function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='builds')renderBuildPlanner();if(id==='optimizer')loadIntegratedOptimizer();if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
+function getCharacterNames() {
+  const PR = getOptimizerProfile() || {};
+  const names = Array.isArray(PR.names)
+    ? PR.names.slice(0, 3)
+    : [];
+
+  while (names.length < 3) {
+    names.push(`Character ${names.length + 1}`);
+  }
+
+  return names.map((name, i) =>
+    String(name || `Character ${i + 1}`)
+  );
+}
+
+function renderCharacterSelector() {
+  const select = $('characterSelect');
+  if (!select) return;
+
+  const names = getCharacterNames();
+
+  select.innerHTML = names.map((name, i) =>
+    `<option value="${i}">${esc(name)}</option>`
+  ).join('');
+
+  select.value = String(activeCharacterIndex);
+}
+
+function openCharacterManager() {
+  const names = getCharacterNames();
+
+  names.forEach((name, i) => {
+    $(`characterName${i}`).value = name;
+  });
+
+  $('characterManager').hidden = false;
+}
+
+function closeCharacterManager() {
+  $('characterManager').hidden = true;
+}
+
+function saveCharacterNames() {
+  const PR = getOptimizerProfile() || {};
+
+  PR.names = [0, 1, 2].map(i =>
+    $(`characterName${i}`).value.trim() ||
+    `Character ${i + 1}`
+  );
+
+  PR.data = Array.isArray(PR.data)
+    ? PR.data
+    : [null, null, null];
+
+  PR.cur = activeCharacterIndex;
+
+  localStorage.setItem('erao4', JSON.stringify(PR));
+
+  renderCharacterSelector();
+  closeCharacterManager();
+}
+
+function switchCharacter(index) {
+  index = Number(index);
+
+  if (
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index > 2 ||
+    index === activeCharacterIndex
+  ) return;
+
+  const PR = getOptimizerProfile() || {};
+
+  PR.names = getCharacterNames();
+  PR.data = Array.isArray(PR.data)
+    ? PR.data
+    : [null, null, null];
+
+  PR.cur = index;
+
+  localStorage.setItem('erao4', JSON.stringify(PR));
+  localStorage.setItem(CHARACTER_STORAGE_KEY, String(index));
+
+  location.reload();
+}
+
+$('characterSelect').addEventListener('change', e =>
+  switchCharacter(e.target.value)
+);
+
+$('manageCharacters').addEventListener('click', openCharacterManager);
+$('closeCharacterManager').addEventListener('click', closeCharacterManager);
+$('saveCharacterNames').addEventListener('click', saveCharacterNames);
+
+renderCharacterSelector();
+}function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='optimizer')loadIntegratedOptimizer();if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 function cat(id){return CATEGORY_REGISTRY.find(x=>x.id===id)||{id,name:id,icon:'✦',group:'Other'}}
 function isLocDone(x){return !!locationProgress[x.id]}
@@ -157,14 +443,70 @@ function initLeafletMap(){
  const size=COMMUNITY_MAP_SIZE,scale=64;
  const xy=(px,py)=>L.latLng(-py/scale,px/scale);
  const bounds=L.latLngBounds(xy(0,size),xy(size,0));
- leafletMap=L.map('leafletMap',{crs:L.CRS.Simple,minZoom:1,maxZoom:7,zoomControl:false,attributionControl:false,maxBounds:bounds.pad(.2),maxBoundsViscosity:.7,zoomSnap:.25,zoomDelta:.5});
- L.control.zoom({position:'bottomleft'}).addTo(leafletMap);
+ leafletMap=L.map('leafletMap',{
+  crs:L.CRS.Simple,
+  minZoom:1,
+  maxZoom:7,
+  zoomControl:false,
+  attributionControl:false,
+  maxBounds:bounds.pad(.2),
+  maxBoundsViscosity:.7,
+  zoomSnap:.25,
+  zoomDelta:.5,
+  dragging:false,
+  touchZoom:false,
+  doubleClickZoom:false,
+  scrollWheelZoom:false,
+  boxZoom:false,
+  keyboard:false
+}); L.control.zoom({position:'bottomleft'}).addTo(leafletMap);
  markerGroup=L.layerGroup().addTo(leafletMap);poiGroup=L.layerGroup().addTo(leafletMap);
  leafletMap.fitBounds(bounds);
  leafletMap.on('popupopen',e=>{const root=e.popup.getElement();const b=root?.querySelector('[data-map-toggle]');if(b)b.addEventListener('click',()=>{const id=b.dataset.mapToggle;saveLoc(id,!isLocDone(locations.find(x=>x.id===id)||{id}));});const p=root?.querySelector('[data-poi-toggle]');if(p)p.addEventListener('click',()=>{const id=p.dataset.poiToggle;poiProgress[id]=!poiProgress[id];writeStore('btll-poi-progress-v1',poiProgress);renderMap();renderProgressDashboard();const marker=poiGroup.getLayers().find(m=>m.options.poiId===id);if(marker)marker.openPopup();});});
  setTileLayer($('mapLayer').value);
  setTimeout(()=>leafletMap.invalidateSize(),100);
 }
+document.querySelectorAll('[data-map-pan]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (!leafletMap) return;
+
+    const direction = button.dataset.mapPan;
+    const distance = 180;
+
+    const movement = {
+      up: [0, -distance],
+      down: [0, distance],
+      left: [-distance, 0],
+      right: [distance, 0]
+    };
+
+    leafletMap.panBy(movement[direction], {
+      animate: true,
+      duration: 0.25
+    });
+  });
+});
+
+$('mapFullscreen').addEventListener('click', async () => {
+  const frame = $('mapFrame');
+
+  try {
+    if (!document.fullscreenElement) {
+      await frame.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    console.warn('Fullscreen unavailable:', error);
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  setTimeout(() => leafletMap?.invalidateSize(), 100);
+
+  $('mapFullscreen').textContent =
+    document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+});
 function setTileLayer(layer){
  if(!leafletMap||activeTileMap===layer)return;
  if(activeTileLayer)leafletMap.removeLayer(activeTileLayer);
@@ -262,8 +604,8 @@ async function loadCommunityCoordinates(){if(communityMapLoading)return;communit
  renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();console.warn('Community map source unavailable; local data fallback used.',err)
 }finally{communityMapLoading=false;button.disabled=false;button.textContent='Refresh map data'}}
 $('loadCommunityData').addEventListener('click',loadCommunityCoordinates);
-$('importData').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const parsed=JSON.parse(await f.text()),incoming=normalizeImport(parsed);const existing=new Map(locations.map(x=>[x.id,x]));incoming.forEach(x=>existing.set(x.id,x));locations=[...existing.values()];if(parsed&&parsed.locationProgress&&typeof parsed.locationProgress==='object'){locationProgress={...locationProgress,...parsed.locationProgress};writeStore(STORAGE.locations,locationProgress)}if(parsed&&parsed.questProgress&&typeof parsed.questProgress==='object'){questProgress={...questProgress,...parsed.questProgress};writeStore('btll-quest-progress-v1',questProgress)}if(parsed&&parsed.poiProgress&&typeof parsed.poiProgress==='object'){poiProgress={...poiProgress,...parsed.poiProgress};writeStore('btll-poi-progress-v1',poiProgress)}if(parsed&&parsed.inventory&&typeof parsed.inventory==='object'){inventory={...inventory,...parsed.inventory};writeStore(STORAGE.inventory,inventory)}if(parsed&&Array.isArray(parsed.buildProfiles)){buildProfiles=parsed.buildProfiles.filter(b=>b&&b.id);writeStore('btll-builds-v1',buildProfiles);selectedBuildId=buildProfiles[0]?.id||null}writeStore(STORAGE.dataset,locations);renderLayers();renderMap();renderBuildPlanner();renderProgressDashboard();alert(`${incoming.length} location records imported. Existing completion states were preserved by record ID.`)}catch(err){alert('Import failed: '+err.message)}e.target.value=''});
-function exportProgress(){const payload={schemaVersion:3,coordinateSystem:'ERDB-MASTER-10496',exportedAt:new Date().toISOString(),inventory,locationProgress,questProgress,poiProgress,buildProfiles,locations};downloadJson('elden-ring-companion-progress.json',payload)}function downloadJson(name,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}$('exportData').onclick=exportProgress;$('progressExport').onclick=exportProgress;$('collectExport').onclick=()=>downloadJson('elden-ring-companion-collectibles.json',{schemaVersion:1,locationProgress,locations});
+$('importData').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const parsed=JSON.parse(await f.text()),incoming=normalizeImport(parsed);const existing=new Map(locations.map(x=>[x.id,x]));incoming.forEach(x=>existing.set(x.id,x));locations=[...existing.values()];if(parsed&&parsed.locationProgress&&typeof parsed.locationProgress==='object'){locationProgress={...locationProgress,...parsed.locationProgress};writeStore(STORAGE.locations,locationProgress)}if(parsed&&parsed.questProgress&&typeof parsed.questProgress==='object'){questProgress={...questProgress,...parsed.questProgress};writeStore('btll-quest-progress-v1',questProgress)}if(parsed&&parsed.poiProgress&&typeof parsed.poiProgress==='object'){poiProgress={...poiProgress,...parsed.poiProgress};writeStore('btll-poi-progress-v1',poiProgress)}if(parsed&&parsed.inventory&&typeof parsed.inventory==='object'){inventory={...inventory,...parsed.inventory};writeStore(STORAGE.inventory,inventory)} writeStore(STORAGE.dataset,locations);renderLayers();renderMap();renderProgressDashboard();alert(`${incoming.length} location records imported. Existing completion states were preserved by record ID.`)}catch(err){alert('Import failed: '+err.message)}e.target.value=''});
+function exportProgress(){const payload={schemaVersion:3,coordinateSystem:'ERDB-MASTER-10496',exportedAt:new Date().toISOString(),inventory,locationProgress,questProgress,poiProgress,locations};downloadJson('elden-ring-companion-progress.json',payload)}function downloadJson(name,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}$('exportData').onclick=exportProgress;$('progressExport').onclick=exportProgress;$('collectExport').onclick=()=>downloadJson('elden-ring-companion-collectibles.json',{schemaVersion:1,locationProgress,locations});
 function questStepDone(questId,index){return !!(questProgress[questId]&&questProgress[questId][index]);}
 function setQuestStep(questId,index,checked){if(!questProgress[questId])questProgress[questId]={};questProgress[questId][index]=checked;writeStore('btll-quest-progress-v1',questProgress);renderQuestlines();updateQuestSummary();renderProgressDashboard();}
 function questProgressStats(q){const steps=q.steps||[],done=steps.filter((_,i)=>questStepDone(q.id,i)).length;return {done,total:steps.length,pct:steps.length?Math.round(done/steps.length*100):0};}
@@ -286,18 +628,6 @@ async function loadQuestlines(){
  renderQuestlines();updateQuestSummary();renderProgressDashboard();
 }
 function dbKind(x){if(['chest','head','arms','legs'].includes(x.k))return'armor';return x.k||'other'}function dbDone(x){return !!inventory[x.ix]}
-const BUILD_STATS=['Vigor','Mind','Endurance','Strength','Dexterity','Intelligence','Faith','Arcane'];
-function emptyBuild(){return {id:'build-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:'New Build',characterClass:'Wretch',level:1,stats:{Vigor:10,Mind:10,Endurance:10,Strength:10,Dexterity:10,Intelligence:10,Faith:10,Arcane:10},equipment:{rightHand1:'',rightHand2:'',leftHand1:'',leftHand2:'',head:'',chest:'',arms:'',legs:'',talisman1:'',talisman2:'',talisman3:'',talisman4:'',spell1:'',spell2:'',spell3:'',spell4:'',spell5:'',spell6:''},notes:''};}
-function buildItemOptions(kind,selected){const rows=DB.filter(x=>kind==='weapon-shield'?['weapon','shield'].includes(dbKind(x)):dbKind(x)===kind).sort((a,b)=>a.n.localeCompare(b.n));return '<option value="">— Empty —</option>'+rows.map(x=>`<option value="${esc(x.ix)}" ${String(x.ix)===String(selected)?'selected':''}>${esc(x.n)}${x.g==='SOTE'?' · DLC':''}</option>`).join('');}
-function renderBuildPlanner(){if(!$('buildList'))return;$('buildCount').textContent=buildProfiles.length; $('buildList').innerHTML=buildProfiles.map(b=>`<button class="build-choice ${b.id===selectedBuildId?'active':''}" data-build-id="${esc(b.id)}"><strong>${esc(b.name||'Unnamed Build')}</strong><small>Level ${Number(b.level)||1} · ${esc(b.characterClass||'Wretch')}</small></button>`).join('')||'<div class="empty">No saved builds yet.</div>';$('buildList').querySelectorAll('[data-build-id]').forEach(b=>b.addEventListener('click',()=>{selectedBuildId=b.dataset.buildId;renderBuildPlanner()}));const b=buildProfiles.find(x=>x.id===selectedBuildId);if(!b){$('exportBuild').disabled=true;$('buildEditorTitle').textContent='New Character Build';$('buildSaveStatus').textContent='Not saved';$('buildEditor').innerHTML='<div class="empty">Create or select a build to edit its details.</div>';return;}renderBuildEditor(b);}
-function renderBuildEditor(b){$('buildEditorTitle').textContent=b.name||'Character Build';$('buildSaveStatus').textContent='Saved locally';const classes=['Vagabond','Warrior','Hero','Bandit','Astrologer','Prophet','Samurai','Prisoner','Confessor','Wretch'];const field=(label,id,value,type='text')=>`<label>${label}<input id="${id}" type="${type}" value="${esc(value??'')}" ${type==='number'?'min="1" max="999"':''}></label>`;const select=(label,id,kind,value)=>`<label>${label}<select id="${id}">${buildItemOptions(kind,value)}</select></label>`;const stats=BUILD_STATS.map(k=>field(k,'stat'+k,Number(b.stats?.[k]??10),'number')).join('');const eq=b.equipment||{};$('buildEditor').innerHTML=`<div class="build-section"><h3>Character</h3><div class="build-fields two">${field('Build name','buildName',b.name)}<label>Starting class<select id="buildClass">${classes.map(c=>`<option ${c===(b.characterClass||'Wretch')?'selected':''}>${c}</option>`).join('')}</select></label>${field('Character level','buildLevel',b.level||1,'number')}</div></div><div class="build-section"><h3>Attributes</h3><div class="build-stat-grid">${stats}</div></div><div class="build-section"><h3>Weapons & Shields</h3><div class="build-slot">${select('Right hand 1','eqrightHand1','weapon',eq.rightHand1)}${select('Right hand 2','eqrightHand2','weapon',eq.rightHand2)}${select('Left hand 1','eqleftHand1','weapon-shield',eq.leftHand1)}${select('Left hand 2','eqleftHand2','weapon-shield',eq.leftHand2)}</div></div><div class="build-section"><h3>Armor</h3><div class="build-slot">${select('Head','eqhead','armor',eq.head)}${select('Chest','eqchest','armor',eq.chest)}${select('Arms','eqarms','armor',eq.arms)}${select('Legs','eqlegs','armor',eq.legs)}</div></div><div class="build-section"><h3>Talismans</h3><div class="build-slot">${[1,2,3,4].map(i=>select('Talisman '+i,'eqtalisman'+i,'talisman',eq['talisman'+i])).join('')}</div></div><div class="build-section"><h3>Spells & Incantations</h3><div class="build-slot">${[1,2,3,4,5,6].map(i=>select('Spell slot '+i,'eqspell'+i,'spell',eq['spell'+i])).join('')}</div></div><div class="build-section"><h3>Notes</h3><textarea id="buildNotes" class="build-note" placeholder="Playstyle, target level, route, upgrade priorities…">${esc(b.notes||'')}</textarea></div><div class="build-actions"><button class="btn primary" id="saveBuild">Save build</button><button class="btn" id="duplicateBuild">Duplicate</button><button class="btn" id="deleteBuild">Delete</button></div>`;$('saveBuild').onclick=saveBuild;$('duplicateBuild').onclick=duplicateBuild;$('deleteBuild').onclick=deleteBuild;$('exportBuild').disabled=false;}
-function readBuildEditor(){const b=buildProfiles.find(x=>x.id===selectedBuildId);if(!b)return null;const get=id=>$(id)?.value??'';b.name=get('buildName').trim()||'Unnamed Build';b.characterClass=get('buildClass');b.level=Math.max(1,Number(get('buildLevel'))||1);b.stats={};BUILD_STATS.forEach(k=>b.stats[k]=Math.max(1,Number(get('stat'+k))||1));b.equipment={};['rightHand1','rightHand2','leftHand1','leftHand2','head','chest','arms','legs','talisman1','talisman2','talisman3','talisman4','spell1','spell2','spell3','spell4','spell5','spell6'].forEach(k=>b.equipment[k]=get('eq'+k));b.notes=get('buildNotes');return b;}
-function saveBuild(){const b=readBuildEditor();if(!b)return;writeStore('btll-builds-v1',buildProfiles);renderBuildPlanner();$('buildSaveStatus').textContent='Saved locally';}
-function duplicateBuild(){const b=readBuildEditor();if(!b)return;const copy=JSON.parse(JSON.stringify(b));copy.id='build-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);copy.name=(b.name||'Build')+' Copy';buildProfiles.push(copy);selectedBuildId=copy.id;writeStore('btll-builds-v1',buildProfiles);renderBuildPlanner();}
-function deleteBuild(){if(!selectedBuildId)return;const b=buildProfiles.find(x=>x.id===selectedBuildId);if(!confirm(`Delete "${b?.name||'this build'}"?`))return;buildProfiles=buildProfiles.filter(x=>x.id!==selectedBuildId);selectedBuildId=buildProfiles[0]?.id||null;writeStore('btll-builds-v1',buildProfiles);renderBuildPlanner();}
-function createBuild(){const b=emptyBuild();buildProfiles.push(b);selectedBuildId=b.id;writeStore('btll-builds-v1',buildProfiles);renderBuildPlanner();}
-function exportCurrentBuild(){const b=readBuildEditor();if(!b){alert('Select a build first.');return;}writeStore('btll-builds-v1',buildProfiles);downloadJson('elden-ring-companion-build.json',{schemaVersion:1,build:b});}
-$('newBuild').onclick=createBuild;$('exportBuild').onclick=exportCurrentBuild;
 // Integrated optimizer bridge. The original optimizer is loaded into a same-origin srcdoc
 // from the service-worker cache; its original calculation engine and embedded tables remain intact.
 const OPTIMIZER_SOURCE_URL='https://raw.githubusercontent.com/stefanodantas/er-optimizer/main/index.html';
@@ -439,37 +769,6 @@ window.addEventListener('storage', event => {
     console.warn('Could not synchronize character profile:',e);
   }
 });
- function optimizerItemId(ix){const x=DB.find(v=>String(v.ix)===String(ix));return x?`${x.k}|${x.n}`:null;}
-function optimizerRecordForBuild(b){
- const old=(()=>{try{return JSON.parse(localStorage.getItem('erao4')||'{}')}catch(e){return {}}})();
- const PR=old&&Array.isArray(old.data)?old:{cur:0,names:['Character 1','Character 2','Character 3'],data:[null,null,null]};
- PR.names=Array.isArray(PR.names)?PR.names:['Character 1','Character 2','Character 3'];PR.data=Array.isArray(PR.data)?PR.data:[null,null,null];
- const targetByName=PR.names.findIndex(n=>String(n||'').trim().toLowerCase()==String(b.name||'').trim().toLowerCase());
- let target=targetByName>=0?targetByName:PR.data.findIndex(v=>!v);
- if(target<0){target=Number.isInteger(PR.cur)?PR.cur:0;if(!confirm(`All three optimizer character slots are occupied. Replace "${PR.names[target]||'Character '+(target+1)}" with this Build Planner profile?`))return null;}
- PR.cur=target;
- const S=PR.data[target]||{fs:'all',gr:'',kt:[],wa:{},seed:1,own:{},att:{VIG:10,MIN:10,END:10,STR:10,DEX:10,INT:10,FAI:10,ARC:10},roll:.7,eq:{rh:[null,null,null],lh:[null,null,null],head:null,chest:null,arms:null,legs:null,tal:[null,null,null,null]},th:{},q:'',cat:'all',set:'all',sb:'n',sd:1,mode:'type',dt:0,rs:0,pw:0,sp:[],ms:2,as:false,ao:false,cls:''};
- const st=b.stats||{};S.att={VIG:+st.Vigor||10,MIN:+st.Mind||10,END:+st.Endurance||10,STR:+st.Strength||10,DEX:+st.Dexterity||10,INT:+st.Intelligence||10,FAI:+st.Faith||10,ARC:+st.Arcane||10};
- const e=b.equipment||{},id=k=>optimizerItemId(e[k]);
- S.eq=S.eq||{};S.eq.rh=[id('rightHand1'),id('rightHand2'),null];S.eq.lh=[id('leftHand1'),id('leftHand2'),null];
- S.eq.head=id('head');S.eq.chest=id('chest');S.eq.arms=id('arms');S.eq.legs=id('legs');S.eq.tal=[1,2,3,4].map(i=>id('talisman'+i));
- S.own=S.own||{};Object.values(S.eq).flat().forEach(v=>{if(typeof v==='string'&&v)S.own[v]=true;});
- Object.keys(inventory||{}).forEach(ix=>{if(inventory[ix]){const x=DB.find(v=>String(v.ix)===String(ix));if(x)S.own[`${x.k}|${x.n}`]=true;}});
- S.cls=b.characterClass||S.cls||'';PR.names[target]=b.name||'Build Planner Character';PR.data[target]=S;localStorage.setItem('erao4',JSON.stringify(PR));return PR;
-}
-function sendBuildToOptimizer(){const b=readBuildEditor();if(!b){alert('Select a build in Build Planner first.');return;}writeStore('btll-builds-v1',buildProfiles);const synced=optimizerRecordForBuild(b);if(!synced)return;if(optimizerDocumentCache)$('optimizerFrame').srcdoc=optimizerDocumentCache;alert('Build sent to Equipment Optimizer. Open the optimizer tab to use the synchronized character and inventory.');}
-function importOptimizerCharacter(){
- let PR;try{PR=JSON.parse(localStorage.getItem('erao4')||'null')}catch(e){};if(!PR||!Array.isArray(PR.data)){alert('No saved optimizer character was found on this device.');return;}
- const S=PR.data[PR.cur||0];if(!S){alert('The selected optimizer character is empty.');return;}
- const findIx=id=>{if(!id)return '';const name=String(id).split('|').slice(1).join('|');const x=DB.find(v=>`${v.k}|${v.n}`===id)||DB.find(v=>v.n===name);return x?String(x.ix):'';};
- const e=S.eq||{},rh=e.rh||[],lh=e.lh||[],tal=e.tal||[];
- const b=buildProfiles.find(x=>x.id===selectedBuildId)||emptyBuild();b.name=PR.names?.[PR.cur||0]||b.name||'Imported Optimizer Character';b.characterClass=S.cls||b.characterClass||'Wretch';
- const a=S.att||{};b.stats={Vigor:+a.VIG||10,Mind:+a.MIN||10,Endurance:+a.END||10,Strength:+a.STR||10,Dexterity:+a.DEX||10,Intelligence:+a.INT||10,Faith:+a.FAI||10,Arcane:+a.ARC||10};
- b.equipment={rightHand1:findIx(rh[0]),rightHand2:findIx(rh[1]),leftHand1:findIx(lh[0]),leftHand2:findIx(lh[1]),head:findIx(e.head),chest:findIx(e.chest),arms:findIx(e.arms),legs:findIx(e.legs),talisman1:findIx(tal[0]),talisman2:findIx(tal[1]),talisman3:findIx(tal[2]),talisman4:findIx(tal[3]),spell1:'',spell2:'',spell3:'',spell4:'',spell5:'',spell6:''};
- if(!buildProfiles.some(x=>x.id===b.id))buildProfiles.push(b);selectedBuildId=b.id;writeStore('btll-builds-v1',buildProfiles);renderBuildPlanner();alert('Optimizer character imported into Build Planner.');
-}
-$('syncBuildToOptimizer').addEventListener('click',sendBuildToOptimizer);$('importOptimizerBuild').addEventListener('click',importOptimizerCharacter);
-$('reloadOptimizer').addEventListener('click',()=>loadIntegratedOptimizer(true));$('sendPlannerFromOptimizer').addEventListener('click',()=>switchTab('builds'));
 
 function renderItems(){const q=$('itemSearch').value.toLowerCase(),kind=$('itemKind').value,game=$('itemGame').value,found=$('itemFound').value;const rows=DB.filter(x=>(kind==='all'||dbKind(x)===kind)&&(game==='all'||x.g===game)&&(!q||(x.n+' '+(x.l||'')+' '+(x.t||'')).toLowerCase().includes(q))&&(found==='all'||(found==='yes'?dbDone(x):!dbDone(x))));$('itemCount').textContent=`${rows.length.toLocaleString('en-US')} items · ${rows.filter(dbDone).length} marked found`;$('itemList').innerHTML=rows.slice(0,250).map(x=>`<article class="item"><div class="ico">${({weapon:'⚔️',armor:'🛡️',talisman:'💍',spell:'✨',ash:'🔥',shield:'🛡️',cookbook:'📖'})[dbKind(x)]||'✦'}</div><div style="min-width:0;flex:1"><b>${esc(x.n)}</b><div><span class="tag">${esc(x.t||x.k)}</span><span class="tag">${x.g==='SOTE'?'Shadow of the Erdtree':x.g==='Base'?'Base game':esc(x.g)}</span></div><small>${esc(x.l||'Location not documented in this database record.')}</small></div><label title="Mark as found"><input class="done" type="checkbox" data-item="${esc(x.ix)}" ${dbDone(x)?'checked':''}></label></article>`).join('')||'<div class="empty">No matching items.</div>';if(rows.length>250)$('itemCount').textContent+=` · showing first 250; refine your search`;document.querySelectorAll('[data-item]').forEach(c=>c.addEventListener('change',()=>{inventory[c.dataset.item]=c.checked;writeStore(STORAGE.inventory,inventory);renderItems();updateSummary()}))}
 function renderCollectibles(){const q=$('collectSearch').value.toLowerCase(),cats=CATEGORY_REGISTRY.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));$('collectCategoryList').innerHTML=`<label class="checkrow"><input type="radio" name="collectCat" value="all" ${activeCollectCategory==='all'?'checked':''}> All categories</label>`+cats.map(c=>`<label class="checkrow"><input type="radio" name="collectCat" value="${c.id}" ${activeCollectCategory===c.id?'checked':''}> ${c.icon} ${esc(c.name)}</label>`).join('');document.querySelectorAll('[name="collectCat"]').forEach(c=>c.addEventListener('change',()=>{activeCollectCategory=c.value;renderCollectibles()}));const rows=locations.filter(x=>(activeCollectCategory==='all'||x.category===activeCollectCategory));$('collectTitle').textContent=activeCollectCategory==='all'?'All collectibles':cat(activeCollectCategory).name;$('collectCount').textContent=rows.length+' individual locations';$('collectList').innerHTML=rows.length?rows.map(locationRow).join(''):'<div class="empty">No locations in this category.</div>';$('collectList').querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked)));const total=locations.length,done=locations.filter(isLocDone).length;$('collectMetrics').innerHTML=[['Individual locations',total],['Completed',done],['Completion',total?Math.round(done/total*100)+'%':'—']].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('')}
@@ -517,7 +816,7 @@ async function downloadOfflineMaps(){
 }
 $('downloadOfflineMaps').addEventListener('click',downloadOfflineMaps);
 
-async function init(){try{initLeafletMap()}catch(e){$('mapCaption').textContent='Map renderer unavailable. Reload with an internet connection.';console.error(e)}renderLayers();renderMap();renderCollectibles();updateSummary();renderBuildPlanner();try{await loadCommunityCoordinates();}catch(e){console.warn(e)}try{await loadQuestlines();}catch(e){console.warn(e)}try{const r=await fetch(DB_URL);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected database format');DB=data.map((x,i)=>({...x,ix:x.ix??String(i)}));$('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';renderItems();updateSummary();renderBuildPlanner()}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
+async function init(){try{initLeafletMap()}catch(e){$('mapCaption').textContent='Map renderer unavailable. Reload with an internet connection.';console.error(e)}renderLayers();renderMap();renderCollectibles();updateSummary();try{await loadCommunityCoordinates();}catch(e){console.warn(e)}try{await loadQuestlines();}catch(e){console.warn(e)}try{const r=await fetch(DB_URL);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected database format');DB=data.map((x,i)=>({...x,ix:x.ix??String(i)}));$('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';renderItems();updateSummary();}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
 init();
 </script></body></html
 
