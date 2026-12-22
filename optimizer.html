@@ -95,7 +95,61 @@ const DEF=()=>({fs:"all",gr:"",kt:[],wa:{},seed:1,own:{},att:{VIG:10,MIN:10,END:
 let PR={cur:0,names:["Heavy Armor Knight","Character 2","Character 3"],data:[null,null,null]},CT=0;
 try{const t=localStorage.getItem("erao4");if(t)Object.assign(PR,JSON.parse(t));else{const o=localStorage.getItem("erao3");if(o)PR.data[0]=JSON.parse(o)}}catch(e){}
 let S=Object.assign(DEF(),PR.data[PR.cur]||{});PR.data[PR.cur]=S;
-const $=id=>document.getElementById(id),save=()=>{try{PR.data[PR.cur]=S;localStorage.setItem("erao4",JSON.stringify(PR))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+function sharedInventoryKey(){
+ return `erc-character-${PR.cur}-btll-inventory-v1`;
+}
+
+function applySharedInventory(found){
+ S.own={};
+ Object.keys(found||{}).forEach(ix=>{
+  if(!found[ix])return;
+  const item=DB.find(x=>String(x.ix)===String(ix));
+  if(item)S.own[item.id]=1;
+ });
+}
+
+function saveSharedInventory(){
+ const found={};
+ Object.keys(S.own||{}).forEach(id=>{
+  const item=M[id];
+  if(item)found[String(item.ix)]=true;
+ });
+ localStorage.setItem(sharedInventoryKey(),JSON.stringify(found));
+}
+
+function loadSharedInventory(){
+ let found={};
+ const raw=localStorage.getItem(sharedInventoryKey());
+
+ if(raw!==null){
+  try{
+   found=JSON.parse(raw)||{};
+  }catch(e){
+   found={};
+  }
+ }
+
+ // Preserve equipment previously marked as found in the original optimizer.
+ Object.keys(S.own||{}).forEach(id=>{
+  const item=M[id];
+  if(item)found[String(item.ix)]=true;
+ });
+
+ applySharedInventory(found);
+ localStorage.setItem(sharedInventoryKey(),JSON.stringify(found));
+}
+
+const save=()=>{
+ try{
+  const profile={...S};
+  delete profile.own;
+  PR.data[PR.cur]=profile;
+  localStorage.setItem("erao4",JSON.stringify(PR));
+  saveSharedInventory();
+ }catch(e){}
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byn=(a,b)=>a.n.localeCompare(b.n);
 function tab(i){CT=i;for(let k=0;k<6;k++){$("s"+k).classList.toggle("on",k==i);$("t"+k).classList.toggle("on",k==i)}if(i==0)rChar();if(i==1)rInv();if(i==2)rEq();if(i==3){$("roll").value=S.roll;budTxt()}if(i==4)uFilter();if(i==5)initOpt2()}
@@ -240,7 +294,22 @@ function run(all){const P_=all?"a_":"";S.mode=$(P_+"mode").value;S.dt=+$(P_+"dt"
  out.innerHTML=`<div class="card"><h3>Best set</h3>`+SK.map((k,j)=>`<div class="row"><div class="g"><small>${KN[k]}</small><b>${pick[j]?esc(pick[j].n):"— none —"}</b>${all&&pick[j]?`<small class="${S.own[pick[j].id]?"ok":"bad"}">${S.own[pick[j].id]?"✓ found":"not found yet"}</small>${pick[j].l?`<details><summary><small>Where to get</small></summary><small>${esc(pick[j].l)}</small></details>`:""}`:""}</div><small>${pick[j]?pick[j].w+" wt":""}</small></div>`).join("")+`<p>Armor weight <b>${tw.toFixed(1)}</b> of ${bud.toFixed(1)} budget<br>Total load <b>${tot.toFixed(1)}</b> / ${L.max.toFixed(1)} (${(tot/L.max*100).toFixed(1)}%)<br>Poise <b>${po.toFixed(1)}</b></p><button class="pri" onclick="useSet()">Equip this set</button></div><div class="card"><h3>Totals</h3><table>${DT.map((n,i)=>`<tr><td>${n} negation</td><td>${neg[i].toFixed(1)}%</td></tr>`).join("")}${RS.map((n,i)=>`<tr><td>${n}</td><td>${rs[i]}</td></tr>`).join("")}</table><small>Negation is combined piece by piece (multiplicatively), like the game does.</small></div>`}
 function useSet(){SK.forEach((k,j)=>{S.eq[k]=window.PK[j]?window.PK[j].id:null});save();$(window.PKA?"a_res":"res").insertAdjacentHTML("afterbegin",'<p class="ok">Set equipped. See the Character tab.</p>')}
 
+loadSharedInventory();
+save();
 cats();initOpt();rChar();
+
+window.addEventListener("storage",event=>{
+ if(event.key!==sharedInventoryKey())return;
+
+ try{
+  applySharedInventory(JSON.parse(event.newValue||"{}"));
+ }catch(e){
+  applySharedInventory({});
+ }
+
+ rInv();
+ rEq();
+});
 </script><script>
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
