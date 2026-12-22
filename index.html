@@ -935,7 +935,7 @@ if(event.key === sharedInventoryStorageKey){
   return;
 }
 
-if(event.key !== 'erao4' || !event.newValue) return;
+if (event.key !== 'erao4' || !event.newValue) return;
 
 try {
   const PR = JSON.parse(event.newValue);
@@ -945,43 +945,30 @@ try {
     typeof PR !== 'object' ||
     Array.isArray(PR) ||
     !Array.isArray(PR.data) ||
-    !Number.isInteger(Number(PR.cur))
+    !Array.isArray(PR.names) ||
+    PR.data.length > 3 ||
+    PR.names.length > 3
   ) {
     throw new Error('Invalid character profile received.');
   }
 
-  const nextCharacter = Number(PR.cur);
+  const names = [0, 1, 2].map(index => {
+    const name = String(
+      PR.names[index] || `Character ${index + 1}`
+    ).trim();
 
-  if (
-    nextCharacter < 0 ||
-    nextCharacter > 2 ||
-    nextCharacter === activeCharacterIndex
-  ) {
-    return;
+    return name || `Character ${index + 1}`;
+  });
+
+  if (window.EROptimizer?.PR) {
+    window.EROptimizer.PR.names = names.slice();
   }
 
-  if (
-    PR.data[nextCharacter] !== null &&
-    (
-      typeof PR.data[nextCharacter] !== 'object' ||
-      Array.isArray(PR.data[nextCharacter])
-    )
-  ) {
-    throw new Error('Invalid character data received.');
-  }
-
-  localStorage.setItem(
-    CHARACTER_STORAGE_KEY,
-    String(nextCharacter)
-  );
-
-  activeCharacterIndex = nextCharacter;
-
-  location.reload();
+  renderCharacterSelector();
 
 } catch(e) {
   console.warn(
-    'Could not synchronize character profile. The current character was preserved.',
+    'Could not synchronize character names from another tab. The current character was preserved.',
     e
   );
 }
