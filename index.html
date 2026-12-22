@@ -335,6 +335,8 @@ function readStore(k,fallback){
 function writeStore(k,v){
   const storageKey = characterStorageKey(k);
   localStorage.setItem(storageKey,JSON.stringify(v));
+}
+
 function getCharacterNames() {
   const PR = getOptimizerProfile() || {};
   const names = Array.isArray(PR.names)
@@ -431,7 +433,7 @@ $('closeCharacterManager').addEventListener('click', closeCharacterManager);
 $('saveCharacterNames').addEventListener('click', saveCharacterNames);
 
 renderCharacterSelector();
-}function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='optimizer')loadIntegratedOptimizer();if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
+function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='optimizer')loadIntegratedOptimizer();if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 function cat(id){return CATEGORY_REGISTRY.find(x=>x.id===id)||{id,name:id,icon:'✦',group:'Other'}}
 function isLocDone(x){return !!locationProgress[x.id]}
