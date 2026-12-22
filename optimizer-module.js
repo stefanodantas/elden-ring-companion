@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const SOURCE_URL = './optimizer.html';
+  const SOURCE_URL = './optimizer-engine.txt';
   const GLOBAL_NAME = 'EROptimizer';
 
   const CALLBACKS = [
