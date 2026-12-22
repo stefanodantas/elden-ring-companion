@@ -871,6 +871,24 @@ async function loadIntegratedOptimizer(force=false){
   }
 }
 window.addEventListener('storage', event => {
+  const sharedInventoryStorageKey =
+    `erc-character-${activeCharacterIndex}-btll-inventory-v1`;
+
+  if(event.key === sharedInventoryStorageKey){
+    try{
+      inventory = JSON.parse(event.newValue || '{}') || {};
+    }catch(e){
+      inventory = {};
+    }
+
+    if(DB.length){
+      renderItems();
+      updateSummary();
+    }
+
+    return;
+  }
+
   if(event.key !== 'erao4' || !event.newValue) return;
 
   try {
