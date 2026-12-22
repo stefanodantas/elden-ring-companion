@@ -6,27 +6,10 @@
   const GLOBAL_NAME = 'EROptimizer';
 
   const CALLBACKS = [
-    'tab',
-    'swProf',
-    'save',
-    'pfOpts',
-    'applyClass',
-    'cOut',
-    'rInv',
-    'tickAll',
-    'rEq',
-    'modeUI',
-    'run',
-    'modeUI2',
-    'uFilter',
-    'rUp',
-    'tg',
-    'own',
-    'wset',
-    'wash',
-    'setEq',
-    'useSet',
-    'budTxt'
+    'tab', 'swProf', 'save', 'pfOpts', 'applyClass',
+    'cOut', 'rInv', 'tickAll', 'rEq', 'modeUI',
+    'run', 'modeUI2', 'uFilter', 'rUp', 'tg',
+    'own', 'wset', 'wash', 'setEq', 'useSet', 'budTxt'
   ];
 
   let instance = null;
@@ -39,6 +22,50 @@
 
     status.textContent = message;
     status.classList.toggle('warn', warning);
+  }
+
+  function syncProfile(activeIndex, characterNames) {
+    const index = Number(activeIndex);
+
+    if (!Number.isInteger(index) || index < 0 || index > 2) {
+      throw new Error('Invalid active character index.');
+    }
+
+    let profile;
+
+    try {
+      profile = JSON.parse(localStorage.getItem('erao4') || 'null');
+    } catch (e) {
+      profile = null;
+    }
+
+    if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
+      profile = {};
+    }
+
+    if (!Array.isArray(profile.names)) {
+      profile.names = [];
+    }
+
+    if (Array.isArray(characterNames)) {
+      profile.names = characterNames.slice(0, 3);
+    }
+
+    while (profile.names.length < 3) {
+      profile.names.push(`Character ${profile.names.length + 1}`);
+    }
+
+    if (!Array.isArray(profile.data)) {
+      profile.data = [null, null, null];
+    }
+
+    while (profile.data.length < 3) {
+      profile.data.push(null);
+    }
+
+    profile.cur = index;
+
+    localStorage.setItem('erao4', JSON.stringify(profile));
   }
 
   function rewriteHandlers(source) {
@@ -183,12 +210,12 @@
     );
 
     script = script.replace(
-      'window.PK[j]',
+      /window\.PK\[j\]/g,
       'PK[j]'
     );
 
     script = script.replace(
-      'window.PKA',
+      /window\.PKA/g,
       'PKA'
     );
 
@@ -230,7 +257,7 @@
     return script;
   }
 
-  async function loadNativeOptimizer() {
+  async function loadNativeOptimizer(activeIndex, characterNames) {
     if (instance) return instance;
 
     if (loading) return loading;
@@ -243,6 +270,8 @@
           'The native optimizer mount element is missing.'
         );
       }
+
+      syncProfile(activeIndex, characterNames);
 
       setStatus('Loading native Equipment Optimizer…');
 
