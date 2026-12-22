@@ -928,12 +928,12 @@ window.addEventListener('storage', event => {
       nextCharacter <= 2 &&
       nextCharacter !== activeCharacterIndex
     ){
-      activeCharacterIndex = nextCharacter;
-
       localStorage.setItem(
         CHARACTER_STORAGE_KEY,
         String(nextCharacter)
       );
+
+      activeCharacterIndex = nextCharacter;
 
       location.reload();
     }
