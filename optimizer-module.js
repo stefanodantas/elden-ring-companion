@@ -190,18 +190,17 @@
       'const $=id=>root.getElementById(id);'
     );
 
-    const profileInit =
-      'let S=Object.assign(DEF(),PR.data[PR.cur]||{});PR.data[PR.cur]=S;';
+    const profileInitEnd = 'PR.data[PR.cur]=S;';
 
-    if (!script.includes(profileInit)) {
+    if (!script.includes(profileInitEnd)) {
       throw new Error(
         'Could not locate the optimizer profile initialization.'
       );
     }
 
     script = script.replace(
-      profileInit,
-      profileInit + '\nlet PK=null,PKA=false;'
+      profileInitEnd,
+      profileInitEnd + '\nlet PK=null,PKA=false;'
     );
 
     script = script.replace(
@@ -233,15 +232,18 @@
     const sharedSave =
       'localStorage.setItem(sharedInventoryKey(),JSON.stringify(found));';
 
-    if (!script.includes(sharedSave)) {
+    const sharedSavePattern =
+      /localStorage\.setItem\(\s*sharedInventoryKey\(\),\s*JSON\.stringify\(found\)\s*\);/;
+
+    if (!sharedSavePattern.test(script)) {
       throw new Error(
         'Could not locate the original shared inventory writer.'
       );
     }
 
     script = script.replace(
-      sharedSave,
-      sharedSave + `
+      sharedSavePattern,
+      match => match + `
       window.dispatchEvent(new CustomEvent(
         'erc:optimizer-inventory',
         {
