@@ -262,11 +262,11 @@ function getInitialCharacter() {
 
   if (
     profile &&
-    Number.isInteger(Number(profile.cur)) &&
-    Number(profile.cur) >= 0 &&
-    Number(profile.cur) <= 2
+    Number.isInteger(profile.cur) &&
+    profile.cur >= 0 &&
+    profile.cur <= 2
   ) {
-    return Number(profile.cur);
+    return profile.cur;
   }
 
   const saved = Number(localStorage.getItem(CHARACTER_STORAGE_KEY));
