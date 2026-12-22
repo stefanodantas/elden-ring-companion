@@ -390,7 +390,32 @@ function useSet(){
  );
 }
 
+function sanitizeEquippedInventory(){
+ if(!S.eq||typeof S.eq!=="object"){
+  S.eq={};
+ }
+
+ Object.keys(S.eq).forEach(slot=>{
+  const value=S.eq[slot];
+
+  if(Array.isArray(value)){
+   S.eq[slot]=value.map(id=>
+    id&&S.own[id]?id:null
+   );
+  }else if(value&&!S.own[value]){
+   S.eq[slot]=null;
+  }
+ });
+
+ if(!Array.isArray(S.sp)){
+  S.sp=[];
+ }
+
+ S.sp=S.sp.filter(id=>!!S.own[id]);
+}
+
 loadSharedInventory();
+sanitizeEquippedInventory();
 save();
 cats();initOpt();rChar();
 
