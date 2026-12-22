@@ -327,11 +327,37 @@
           useSet,
           budTxt,
 
-          syncInventory(found) {
-            applySharedInventory(found || {});
-            rInv();
-            rEq();
-          },
+syncInventory(found) {
+  if (
+    !found ||
+    typeof found !== 'object' ||
+    Array.isArray(found)
+  ) {
+    setStatus(
+      'Warning: Invalid inventory data received. The current inventory was preserved.',
+      true
+    );
+
+    return false;
+  }
+
+  const validInventory = {};
+
+  Object.keys(found).forEach(key => {
+    if (found[key] === true || found[key] === 1) {
+      validInventory[key] = true;
+    }
+  });
+
+  applySharedInventory(validInventory);
+
+  sanitizeEquippedInventory();
+
+  rInv();
+  rEq();
+
+  return true;
+},
 
           getInventory() {
             try {
