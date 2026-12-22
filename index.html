@@ -466,6 +466,11 @@ $('closeCharacterManager').addEventListener('click', closeCharacterManager);
 $('saveCharacterNames').addEventListener('click', saveCharacterNames);
 
 renderCharacterSelector();
+window.addEventListener('pagehide', () => {
+  if (window.EROptimizer?.save) {
+    window.EROptimizer.save();
+  }
+});
 function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='optimizer')loadNativeOptimizer(activeCharacterIndex,getCharacterNames()).catch(error=>console.error('Native optimizer failed:',error));if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 function cat(id){return CATEGORY_REGISTRY.find(x=>x.id===id)||{id,name:id,icon:'✦',group:'Other'}}
