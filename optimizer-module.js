@@ -32,16 +32,62 @@ function syncProfile(activeIndex, characterNames) {
     throw new Error('Invalid active character index.');
   }
 
+  const raw = localStorage.getItem('erao4');
   let profile;
 
-  try {
-    profile = JSON.parse(localStorage.getItem('erao4') || 'null');
-  } catch (e) {
-    profile = null;
-  }
-
-  if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
+  if (raw === null) {
     profile = {};
+  } else {
+    try {
+      profile = JSON.parse(raw);
+    } catch (e) {
+      throw new Error(
+        'Character profile data is corrupted. Original data was preserved.'
+      );
+    }
+
+    if (
+      !profile ||
+      typeof profile !== 'object' ||
+      Array.isArray(profile)
+    ) {
+      throw new Error(
+        'Character profile has an invalid structure. Original data was preserved.'
+      );
+    }
+
+    if (
+      profile.names !== undefined &&
+      !Array.isArray(profile.names)
+    ) {
+      throw new Error(
+        'Character names have an invalid structure. Original data was preserved.'
+      );
+    }
+
+    if (
+      profile.data !== undefined &&
+      !Array.isArray(profile.data)
+    ) {
+      throw new Error(
+        'Character profiles have an invalid structure. Original data was preserved.'
+      );
+    }
+
+    if (
+      Array.isArray(profile.data) &&
+      profile.data.some(entry =>
+        entry !== null &&
+        (
+          typeof entry !== 'object' ||
+          Array.isArray(entry)
+        )
+      )
+    ) {
+      throw new Error(
+        'A character profile is invalid. Original data was preserved.'
+      );
+    }
   }
 
   profile.names = Array.isArray(profile.names)
@@ -68,18 +114,6 @@ function syncProfile(activeIndex, characterNames) {
   while (profile.data.length < 3) {
     profile.data.push(null);
   }
-
-  profile.data = profile.data.map(entry => {
-    if (
-      entry &&
-      typeof entry === 'object' &&
-      !Array.isArray(entry)
-    ) {
-      return entry;
-    }
-
-    return null;
-  });
 
   profile.cur = index;
 
