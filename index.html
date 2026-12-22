@@ -929,7 +929,57 @@ function updateConnectionStatus(){
 }
 window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
- navigator.serviceWorker.register('./service-worker.js').then(()=>navigator.serviceWorker.ready).then(()=>{updateConnectionStatus()}).catch(e=>console.warn('Service worker registration failed',e));
+ let updatePromptShown=false;
+ let refreshingAfterUpdate=false;
+
+ function offerServiceWorkerUpdate(worker){
+  if(!worker || updatePromptShown || !navigator.serviceWorker.controller)return;
+
+  updatePromptShown=true;
+
+  const accepted=confirm(
+   'A new version of Elden Ring Companion is available. Update now?'
+  );
+
+  if(accepted){
+   navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(refreshingAfterUpdate)return;
+    refreshingAfterUpdate=true;
+    window.location.reload();
+   });
+
+   worker.postMessage({type:'SKIP_WAITING'});
+  }
+ }
+
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(refreshingAfterUpdate)return;
+  refreshingAfterUpdate=true;
+  window.location.reload();
+ });
+
+ navigator.serviceWorker.register('./service-worker.js')
+  .then(registration=>{
+   if(registration.waiting){
+    offerServiceWorkerUpdate(registration.waiting);
+   }
+
+   registration.addEventListener('updatefound',()=>{
+    const installing=registration.installing;
+    if(!installing)return;
+
+    installing.addEventListener('statechange',()=>{
+     if(installing.state==='installed' && navigator.serviceWorker.controller){
+      offerServiceWorkerUpdate(installing);
+     }
+    });
+   });
+
+   registration.update().catch(()=>{});
+   return navigator.serviceWorker.ready;
+  })
+  .then(()=>updateConnectionStatus())
+  .catch(e=>console.warn('Service worker registration failed',e));
 }
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=$('installApp');if(b && /Android/i.test(navigator.userAgent))b.hidden=false;});
