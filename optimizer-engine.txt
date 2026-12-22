@@ -401,49 +401,6 @@ const save=()=>{
  }
 };
 
-  const savedProfile={
-   ...latest,
-   names:latestNames,
-   data:latestData
-  };
-
-  if(
-   Number.isInteger(Number(latest.cur)) &&
-   Number(latest.cur)>=0 &&
-   Number(latest.cur)<=2
-  ){
-   savedProfile.cur=Number(latest.cur);
-  }else{
-   savedProfile.cur=currentIndex;
-  }
-
-  localStorage.setItem(
-   "erao4",
-   JSON.stringify(savedProfile)
-  );
-
-  PR.data[currentIndex]=profile;
-
-  if(!saveSharedInventory()){
-   throw new Error("The character inventory could not be saved.");
-  }
-
-  return true;
-
- }catch(e){
-  console.error("Character data could not be saved:",e);
-
-  const status=document.getElementById("optimizerStatus");
-
-  if(status){
-   status.textContent="Warning: Character data could not be saved. Check your browser storage.";
-   status.classList.add("warn");
-  }
-
-  return false;
- }
-};
-
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byn=(a,b)=>a.n.localeCompare(b.n);
 function tab(i){CT=i;for(let k=0;k<6;k++){$("s"+k).classList.toggle("on",k==i);$("t"+k).classList.toggle("on",k==i)}if(i==0)rChar();if(i==1)rInv();if(i==2)rEq();if(i==3){$("roll").value=S.roll;budTxt()}if(i==4)uFilter();if(i==5)initOpt2()}
