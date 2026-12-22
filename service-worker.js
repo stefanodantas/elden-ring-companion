@@ -1,3 +1,4 @@
+
 'use strict';
 
 /* Elden Ring Companion v1.4 1 — Android PWA service worker.
