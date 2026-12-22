@@ -329,22 +329,15 @@ const save=()=>{
   delete profile.own;
 
   const currentIndex=PR.cur;
-
   let latest;
 
-  try{
-   latest=JSON.parse(
-    localStorage.getItem("erao4") || "null"
-   );
-  }catch(e){
+  try {
+   latest=JSON.parse(localStorage.getItem("erao4") || "null");
+  } catch(e) {
    throw new Error("The saved character profile is corrupted.");
   }
 
-  if(
-   !latest ||
-   typeof latest !== "object" ||
-   Array.isArray(latest)
-  ){
+  if(!latest || typeof latest !== "object" || Array.isArray(latest)){
    latest={};
   }
 
@@ -365,6 +358,49 @@ const save=()=>{
   while(latestNames.length<3){
    latestNames.push(`Character ${latestNames.length+1}`);
   }
+
+  const savedProfile={
+   ...latest,
+   names:latestNames,
+   data:latestData
+  };
+
+  if(
+   Number.isInteger(Number(latest.cur)) &&
+   Number(latest.cur)>=0 &&
+   Number(latest.cur)<=2
+  ){
+   savedProfile.cur=Number(latest.cur);
+  }else{
+   savedProfile.cur=currentIndex;
+  }
+
+  localStorage.setItem(
+   "erao4",
+   JSON.stringify(savedProfile)
+  );
+
+  PR.data[currentIndex]=profile;
+
+  if(!saveSharedInventory()){
+   throw new Error("The character inventory could not be saved.");
+  }
+
+  return true;
+
+ }catch(e){
+  console.error("Character data could not be saved:",e);
+
+  const status=document.getElementById("optimizerStatus");
+
+  if(status){
+   status.textContent="Warning: Character data or inventory could not be saved. Check your browser storage.";
+   status.classList.add("warn");
+  }
+
+  return false;
+ }
+};
 
   const savedProfile={
    ...latest,
