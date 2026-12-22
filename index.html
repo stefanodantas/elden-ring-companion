@@ -424,21 +424,37 @@ function closeCharacterManager() {
 function saveCharacterNames() {
   const PR = getOptimizerProfile() || {};
 
-  PR.names = [0, 1, 2].map(i =>
+  const names = [0, 1, 2].map(i =>
     $(`characterName${i}`).value.trim() ||
     `Character ${i + 1}`
   );
 
+  PR.names = names;
   PR.data = Array.isArray(PR.data)
     ? PR.data
     : [null, null, null];
 
   PR.cur = activeCharacterIndex;
 
-  localStorage.setItem('erao4', JSON.stringify(PR));
-if (window.EROptimizer?.PR) {
-  window.EROptimizer.PR.names = PR.names.slice();
-}
+  try {
+    localStorage.setItem('erao4', JSON.stringify(PR));
+  } catch(error) {
+    console.error('Character names could not be saved:',error);
+
+    const status = $('optimizerStatus');
+
+    if(status) {
+      status.textContent = 'Warning: Character names could not be saved. Check your browser storage.';
+      status.classList.add('warn');
+    }
+
+    return;
+  }
+
+  if (window.EROptimizer?.PR) {
+    window.EROptimizer.PR.names = names.slice();
+  }
+
   renderCharacterSelector();
   closeCharacterManager();
 }
