@@ -10,7 +10,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v150';
+const VERSION = 'erc-v151';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -18,6 +18,7 @@ const TILES = 'btl-v11-map-tiles';
 const SHELL_URLS = [
   './',
   './index.html',
+  './db_full.json',
   './manifest.webmanifest',
   './assets/icon-192.png',
   './assets/icon-512.png'
@@ -25,7 +26,6 @@ const SHELL_URLS = [
 const EXTERNAL_PRECACHE = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-  'https://raw.githubusercontent.com/stefanodantas/er-optimizer/main/db_full.json',
   'https://raw.githubusercontent.com/stefanodantas/er-optimizer/main/index.html',
   'https://raw.githubusercontent.com/franccesco/eldenmap/main/data/data.js',
   'https://raw.githubusercontent.com/franccesco/eldenmap/main/data/pin-facts.json',
