@@ -469,15 +469,16 @@ function switchCharacter(index) {
     index === activeCharacterIndex
   ) return;
 
+  let previousProfile = null;
+  let previousCharacter = null;
+
   try {
-    // Save the current character before switching.
     if (window.EROptimizer?.save) {
       window.EROptimizer.save();
     }
 
-    // Preserve the latest saved profile before changing the active character.
-    const previousProfile = localStorage.getItem('erao4');
-    const previousCharacter = localStorage.getItem(CHARACTER_STORAGE_KEY);
+    previousProfile = localStorage.getItem('erao4');
+    previousCharacter = localStorage.getItem(CHARACTER_STORAGE_KEY);
 
     const PR = getOptimizerProfile() || {};
 
@@ -492,13 +493,24 @@ function switchCharacter(index) {
       localStorage.setItem('erao4', JSON.stringify(PR));
       localStorage.setItem(CHARACTER_STORAGE_KEY, String(index));
     } catch(error) {
-      // Restore the profile if the character switch cannot be completed.
-      if (previousProfile !== null) {
-        localStorage.setItem('erao4', previousProfile);
+      try {
+        if (previousProfile === null) {
+          localStorage.removeItem('erao4');
+        } else {
+          localStorage.setItem('erao4', previousProfile);
+        }
+      } catch(restoreError) {
+        console.error('Could not restore the previous character profile:',restoreError);
       }
 
-      if (previousCharacter !== null) {
-        localStorage.setItem(CHARACTER_STORAGE_KEY, previousCharacter);
+      try {
+        if (previousCharacter === null) {
+          localStorage.removeItem(CHARACTER_STORAGE_KEY);
+        } else {
+          localStorage.setItem(CHARACTER_STORAGE_KEY, previousCharacter);
+        }
+      } catch(restoreError) {
+        console.error('Could not restore the previous character selection:',restoreError);
       }
 
       throw error;
