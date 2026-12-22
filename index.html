@@ -439,8 +439,11 @@ function switchCharacter(index) {
     index === activeCharacterIndex
   ) return;
 
-  const PR = getOptimizerProfile() || {};
+  if (window.EROptimizer?.save) {
+    window.EROptimizer.save();
+  }
 
+  const PR = getOptimizerProfile() || {};
   PR.names = getCharacterNames();
   PR.data = Array.isArray(PR.data)
     ? PR.data
