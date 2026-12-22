@@ -636,6 +636,7 @@ async function loadCommunityCoordinates(){if(communityMapLoading)return;communit
  renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();console.warn('Community map source unavailable; local data fallback used.',err)
 }finally{communityMapLoading=false;button.disabled=false;button.textContent='Refresh map data'}}
 $('loadCommunityData').addEventListener('click',loadCommunityCoordinates);
+
 $('importData').addEventListener('change', async e => {
   const f = e.target.files[0];
   if (!f) return;
@@ -657,6 +658,37 @@ $('importData').addEventListener('change', async e => {
       throw Error(
         `This backup belongs to "${sourceName}", but the active character is "${activeName}". Switch to the correct character before importing.`
       );
+    }
+
+    const optimizerBackup = parsed.optimizerProfile;
+
+    if (optimizerBackup !== undefined) {
+      if (
+        !optimizerBackup ||
+        typeof optimizerBackup !== 'object' ||
+        Array.isArray(optimizerBackup)
+      ) {
+        throw Error('Invalid Equipment Optimizer backup data.');
+      }
+
+      if (
+        Number.isInteger(optimizerBackup.characterIndex) &&
+        optimizerBackup.characterIndex !== activeCharacterIndex
+      ) {
+        throw Error('The Equipment Optimizer backup belongs to another character.');
+      }
+
+      const characterData = optimizerBackup.characterData;
+
+      if (
+        characterData !== null &&
+        (
+          typeof characterData !== 'object' ||
+          Array.isArray(characterData)
+        )
+      ) {
+        throw Error('Invalid Equipment Optimizer character data.');
+      }
     }
 
     const incoming = normalizeImport(parsed);
@@ -720,6 +752,45 @@ $('importData').addEventListener('change', async e => {
       writeStore(STORAGE.inventory, inventory);
     }
 
+    let optimizerProfileRestored = false;
+
+    if (optimizerBackup !== undefined) {
+      const profile = getOptimizerProfile() || {};
+
+      profile.names = Array.isArray(profile.names)
+        ? profile.names.slice(0, 3)
+        : [];
+
+      while (profile.names.length < 3) {
+        profile.names.push(`Character ${profile.names.length + 1}`);
+      }
+
+      profile.data = Array.isArray(profile.data)
+        ? profile.data.slice(0, 3)
+        : [];
+
+      while (profile.data.length < 3) {
+        profile.data.push(null);
+      }
+
+      if (
+        typeof optimizerBackup.characterName === 'string' &&
+        optimizerBackup.characterName.trim()
+      ) {
+        profile.names[activeCharacterIndex] =
+          optimizerBackup.characterName.trim();
+      }
+
+      profile.data[activeCharacterIndex] =
+        optimizerBackup.characterData;
+
+      profile.cur = activeCharacterIndex;
+
+      localStorage.setItem('erao4', JSON.stringify(profile));
+
+      optimizerProfileRestored = true;
+    }
+
     writeStore(STORAGE.dataset, locations);
 
     renderLayers();
@@ -727,8 +798,17 @@ $('importData').addEventListener('change', async e => {
     renderProgressDashboard();
 
     alert(
-      `${incoming.length} location records imported into ${getCharacterNames()[activeCharacterIndex]}. Existing completion states were preserved by record ID.`
+      `${incoming.length} location records imported into ${getCharacterNames()[activeCharacterIndex]}. Existing completion states were preserved by record ID.` +
+      (
+        optimizerProfileRestored
+          ? ' Equipment Optimizer profile restored. The app will now reload.'
+          : ''
+      )
     );
+
+    if (optimizerProfileRestored) {
+      location.reload();
+    }
 
   } catch (err) {
     alert('Import failed: ' + err.message);
@@ -736,7 +816,49 @@ $('importData').addEventListener('change', async e => {
 
   e.target.value = '';
 });
+
 function exportProgress(){
+  const characterNames = getCharacterNames();
+
+  if (window.EROptimizer?.save) {
+    window.EROptimizer.save();
+  }
+
+  const profile = getOptimizerProfile() || {};
+
+  const characterData =
+    Array.isArray(profile.data)
+      ? profile.data[activeCharacterIndex]
+      : null;
+
+  const optimizerProfile = {
+    characterIndex: activeCharacterIndex,
+    characterName: characterNames[activeCharacterIndex],
+    characterData:
+      characterData &&
+      typeof characterData === 'object' &&
+      !Array.isArray(characterData)
+        ? JSON.parse(JSON.stringify(characterData))
+        : null
+  };
+
+  const payload = {
+    schemaVersion: 5,
+    coordinateSystem: 'ERDB-MASTER-10496',
+    exportedAt: new Date().toISOString(),
+    characterIndex: activeCharacterIndex,
+    characterName: characterNames[activeCharacterIndex],
+    inventory,
+    locationProgress,
+    questProgress,
+    poiProgress,
+    locations,
+    optimizerProfile
+  };
+
+  downloadJson('elden-ring-companion-progress.json', payload);
+}
+{
   const characterNames = getCharacterNames();
 
   const payload = {
