@@ -129,13 +129,13 @@ function loadSharedInventory(){
   }catch(e){
    found={};
   }
+ }else{
+  // Migrate items from the original Optimizer only when no Companion inventory exists yet.
+  Object.keys(S.own||{}).forEach(id=>{
+   const item=M[id];
+   if(item)found[String(item.ix)]=true;
+  });
  }
-
- // Preserve equipment previously marked as found in the original optimizer.
- Object.keys(S.own||{}).forEach(id=>{
-  const item=M[id];
-  if(item)found[String(item.ix)]=true;
- });
 
  applySharedInventory(found);
  localStorage.setItem(sharedInventoryKey(),JSON.stringify(found));
