@@ -1,7 +1,7 @@
-/* Elden Ring Companion v1.4 — Android PWA service worker.
+/* Elden Ring Companion v1.4 1 — Android PWA service worker.
    Keeps the v1.1 map-tile cache so previously downloaded map tiles survive upgrades. */
 'use strict';
-const VERSION = 'erc-v14';
+const VERSION = 'erc-v141';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const TILES = 'btl-v11-map-tiles';
