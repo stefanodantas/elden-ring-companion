@@ -361,8 +361,22 @@ function readStore(k,fallback){
 }
 
 function writeStore(k,v){
-  const storageKey = characterStorageKey(k);
-  localStorage.setItem(storageKey,JSON.stringify(v));
+  try {
+    const storageKey = characterStorageKey(k);
+    localStorage.setItem(storageKey,JSON.stringify(v));
+    return true;
+  } catch(error) {
+    console.error('Progress could not be saved:',error);
+
+    const status=$('optimizerStatus');
+
+    if(status){
+      status.textContent='Warning: Progress could not be saved. Check your browser storage.';
+      status.classList.add('warn');
+    }
+
+    return false;
+  }
 }
 
 function getCharacterNames() {
