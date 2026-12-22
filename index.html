@@ -264,10 +264,11 @@ localStorage.setItem(
   String(activeCharacterIndex)
 );
 function migrateLegacyProgress() {
-  if (localStorage.getItem('erc-character-migration-v1')) return;
+  if (localStorage.getItem('erc-character-migration-v2')) return;
 
   const legacyKeys = [
     'btll-inventory-v1',
+    'er-companion-found-v1',
     'btll-location-progress-v1',
     'btll-poi-progress-v1',
     'btll-quest-progress-v1'
@@ -275,14 +276,22 @@ function migrateLegacyProgress() {
 
   legacyKeys.forEach(key => {
     const oldValue = localStorage.getItem(key);
-    const newKey = `erc-character-${activeCharacterIndex}-${key}`;
 
-    if (oldValue !== null && localStorage.getItem(newKey) === null) {
-      localStorage.setItem(newKey, oldValue);
+    const targetKey =
+      `erc-character-${activeCharacterIndex}-` +
+      (key === 'er-companion-found-v1'
+        ? 'btll-inventory-v1'
+        : key);
+
+    if (
+      oldValue !== null &&
+      localStorage.getItem(targetKey) === null
+    ) {
+      localStorage.setItem(targetKey, oldValue);
     }
   });
 
-  localStorage.setItem('erc-character-migration-v1', 'true');
+  localStorage.setItem('erc-character-migration-v2', 'true');
 }
 
 migrateLegacyProgress();
@@ -321,7 +330,7 @@ const CATEGORY_REGISTRY=[
  {id:'cookbook',name:'Cookbooks & Recipes',icon:'📖',group:'Crafting & upgrades'}
 ];
 let communityMapLoaded=false,communityMapLoading=false,leafletMap=null,markerGroup=null,poiGroup=null,activeTileLayer=null,activeTileMap=null,poiData=[],poiProgress=readStore('btll-poi-progress-v1',{});
-let DB=[],inventory=readStore(STORAGE.inventory,readStore('er-companion-found-v1',{})),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,activeMapCategories=null,activeCollectCategory='all';
+let DB=[],inventory=readStore(STORAGE.inventory,{}),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,activeMapCategories=null,activeCollectCategory='all';
 const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function readStore(k,fallback){
   try {
