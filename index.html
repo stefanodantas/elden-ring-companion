@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/icon-192.png" sizes="192x192">
 
-<title>Elden Ring Companion v1.4</title>
+<title>Elden Ring Companion v1.4.1</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <style>
 :root{color-scheme:dark;--bg:#10130f;--panel:#191e17;--panel2:#22291f;--line:#374131;--gold:#c6a45b;--gold2:#e7ca83;--text:#eee9d9;--muted:#aaa58f;--green:#8eae7d;--red:#c77b67;--blue:#88a9ba}
@@ -26,7 +26,7 @@
 @media(max-width:650px){.offline-bar{padding:8px 12px}}
 </style></head>
 <body>
-<header><div class="brand">✧ ELDEN RING COMPANION<small>BASE GAME + SHADOW OF THE ERDTREE</small></div><div class="edition">BASE GAME + SHADOW OF THE ERDTREE · V1.4</div></header>
+<header><div class="brand">✧ ELDEN RING COMPANION<small>BASE GAME + SHADOW OF THE ERDTREE</small></div><div class="edition">BASE GAME + SHADOW OF THE ERDTREE · V1.4.1</div></header>
 <nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Item Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="builds">♜ Build Planner</button><button data-tab="optimizer">⚙ Equipment Optimizer</button></nav>
 <div id="offlineBar" class="offline-bar" role="status"><span id="connectionState">Checking offline status…</span><span id="storageState">Local save enabled</span><button id="installApp" class="btn primary" hidden>Install Android app</button></div>
 <main>
@@ -135,11 +135,61 @@ function renderProgressDashboard(){if(!$('progressMetrics'))return;const collect
 function normalizeImport(raw){const records=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.locations)?raw.locations:null);if(!records)throw Error('Provide an array of location records or an object with a locations array.');const ids=new Set();return records.map((x,i)=>{if(!x||typeof x!=='object'||!x.id||!x.category||!x.name)throw Error(`Record ${i+1} must include id, category, and name.`);if(ids.has(x.id))throw Error(`Duplicate location ID: ${x.id}`);ids.add(x.id);const game=x.game||'Base';if(!['Base','SOTE'].includes(game))throw Error(`Invalid game value for ${x.id}.`);let coordinates=null,coordinateStatus='unverified';if(x.coordinates&&Number.isFinite(x.coordinates.x)&&Number.isFinite(x.coordinates.y)){coordinates={x:x.coordinates.x,y:x.coordinates.y};coordinateStatus=(x.coordinateStatus==='verified'&&x.sourceUrl&&x.coordinateEvidenceUrl)?'verified':'unverified'}return {id:String(x.id),category:String(x.category),name:String(x.name),game,itemGame:x.itemGame==='SOTE'?'SOTE':'Base',region:String(x.region||''),location:String(x.location||''),coordinates,coordinateStatus,source:String(x.source||''),sourceUrl:String(x.sourceUrl||''),coordinateEvidenceUrl:String(x.coordinateEvidenceUrl||''),mapLayer:String(x.mapLayer||''),coordinateFrame:String(x.coordinateFrame||''),sourceItemIndex:Number.isInteger(x.sourceItemIndex)?x.sourceItemIndex:null,sourcePinId:String(x.sourcePinId||''),quantity:Number(x.quantity||1),sourceMarkerType:Number(x.sourceMarkerType||0),locationTextVerified:x.locationTextVerified===true,possiblePlaceholder:x.possiblePlaceholder===true}})}
 function collectibleCategory(item){const name=String(item[0]||''),type=String(item[4]||'');if(name==='Golden Seed')return'golden-seed';if(name==='Sacred Tear')return'sacred-tear';if(type==='Crystal Tear'||/Crystal Tear$/.test(name))return'crystal-tear';if(/^Map:/.test(name))return'map-fragment';if(/Bell Bearing/.test(name))return'bell-bearing';if(/^Mending Rune/.test(name))return'mending-rune';if(/Great Rune/.test(name))return'great-rune';if(/Whetblade/.test(name))return'whetblade';if(name==='Flask of Wondrous Physick')return'physick-flask';if(name==='Ancient Dragon Smithing Stone')return'ancient-dragon-smithing-stone';if(name==='Somber Ancient Dragon Smithing Stone')return'somber-ancient-dragon-smithing-stone';if(/Cookbook|Recipe/.test(name))return'cookbook';return null}
 function convertCommunityMapData(data,facts={}){if(!data||!Array.isArray(data.items)||!data.markers||!Number.isFinite(data.size))throw Error('Unexpected community map data format.');const itemsByIndex=new Map(data.items.map((item,index)=>[index,{item,index,category:collectibleCategory(item)}]).filter(([,x])=>x.category));const placeholders=facts.placeholder||{};const out=[];const mapNames={M00:'Lands Between',M01:'Underground',M10:'Land of Shadow'};for(const [layer,pins] of Object.entries(data.markers)){if(!Array.isArray(pins))continue;for(const pin of pins){const refs=Array.isArray(pin[4])?pin[4]:[];for(const ref of refs){const match=itemsByIndex.get(ref[0]);if(!match)continue;const item=match.item,px=Number(pin[0]),py=Number(pin[1]),hasCoords=Number.isFinite(px)&&Number.isFinite(py)&&px>=0&&py>=0&&px<=data.size&&py<=data.size;const pinId=String(pin[3]||`${px}_${py}`);const pinParts=pinId.match(/^([0-9]{2}_[0-9]{2}_[0-9]{2}_[0-9]{2})\.([0-9]+)\./);const placeholderKey=pinParts?'m'+pinParts[1]:'';const possiblePlaceholder=!!(placeholderKey&&Array.isArray(placeholders[placeholderKey])&&placeholders[placeholderKey].includes(Number(pinParts[2])));out.push({id:`community:${layer}:${pinId}:item-${match.index}`,category:match.category,name:String(item[0]),game:layer==='M10'?'SOTE':'Base',itemGame:Number(item[3])===1?'SOTE':'Base',region:mapNames[layer]||layer,location:String(pin[7]||item[7]||''),coordinates:hasCoords?{x:px/data.size,y:py/data.size}:null,coordinateStatus:hasCoords?'verified':'unverified',source:'franccesco/eldenmap · generated from Elden Ring Compass datamined map data',sourceUrl:COMMUNITY_MAP_SOURCE,coordinateEvidenceUrl:COMMUNITY_MAP_PROJECTION,mapLayer:layer,coordinateFrame:'ERDB-MASTER-10496',sourceItemIndex:match.index,sourcePinId:pinId,quantity:Number(ref[1]||1),sourceMarkerType:Number(pin[2]||0),locationTextVerified:false,possiblePlaceholder});}}}return out}
-function loadScript(url){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.async=true;script.onload=()=>resolve();script.onerror=()=>reject(Error('Could not load community data from GitHub.'));document.head.appendChild(script)})}
-async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');button.disabled=true;button.textContent='Refreshing map data…';try{if(!window.ER_DATA)await loadScript(COMMUNITY_MAP_DATA_URL);const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);loadPoiData(window.ER_DATA);const existing=new Map(locations.map(x=>[x.id,x]));incoming.forEach(x=>existing.set(x.id,x));locations=[...existing.values()];writeStore(STORAGE.dataset,locations);communityMapLoaded=true;$('communityDataStatus').textContent=`${incoming.length.toLocaleString('en-US')} individual collectible locations loaded across ${Object.keys(window.ER_DATA.markers).length} map layers.`;$('communityDataStatus').style.color='var(--green)';renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();}catch(err){
+async function loadCommunityMapData(){
+ const urls=[
+  COMMUNITY_MAP_DATA_URL,
+  'https://cdn.jsdelivr.net/gh/franccesco/eldenmap@main/data/data.js'
+ ];
+ let lastError=null;
+
+ for(const url of urls){
+  try{
+   const response=await fetch(url,{cache:'no-store'});
+
+   if(!response.ok){
+    throw Error('HTTP '+response.status+' while fetching map data');
+   }
+
+   const source=await response.text();
+
+   const assignment=source.match(/^\s*window\.ER_DATA\s*=\s*/);
+
+   if(!assignment){
+    throw Error('Community data did not contain the expected window.ER_DATA assignment');
+   }
+
+   let jsonText=source.slice(assignment[0].length).trim();
+
+   if(jsonText.endsWith(';')){
+    jsonText=jsonText.slice(0,-1).trim();
+   }
+
+   const parsed=JSON.parse(jsonText);
+
+   if(
+    !parsed||
+    !Array.isArray(parsed.items)||
+    !parsed.markers||
+    !Number.isFinite(parsed.size)
+   ){
+    throw Error('Community map data failed schema validation');
+   }
+
+   window.ER_DATA=parsed;
+   return parsed;
+
+  }catch(error){
+   lastError=error;
+   console.warn('Map data source failed:',url,error);
+  }
+ }
+
+ throw lastError||Error('Could not load community map data from available sources.');
+}
+async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');button.disabled=true;button.textContent='Refreshing map data…';try{iif(!window.ER_DATA)await loadCommunityMapData();const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);loadPoiData(window.ER_DATA);const existing=new Map(locations.map(x=>[x.id,x]));incoming.forEach(x=>existing.set(x.id,x));locations=[...existing.values()];writeStore(STORAGE.dataset,locations);communityMapLoaded=true;$('communityDataStatus').textContent=`${incoming.length.toLocaleString('en-US')} individual collectible locations loaded across ${Object.keys(window.ER_DATA.markers).length} map layers.`;$('communityDataStatus').style.color='var(--green)';renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();}catch(err){
  const savedPoi=readStore('btll-poi-dataset-v1',[]);
  if(Array.isArray(savedPoi)&&savedPoi.length){poiData=savedPoi;$('poiStatus').textContent=`${savedPoi.length} saved NPC/boss locations restored`;}
- $('communityDataStatus').textContent=locations.length?'Offline fallback active. Previously saved collectible locations remain available.':'Map data is unavailable until the first successful online load.';
+ $('communityDataStatus').textContent=locations.length?'Offline fallback active. Previously saved collectible locations remain available.':'Map data unavailable: '+(err&&err.message?err.message:'unknown error');
  renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();console.warn('Community map source unavailable; local data fallback used.',err)
 }finally{communityMapLoading=false;button.disabled=false;button.textContent='Refresh map data'}}
 $('loadCommunityData').addEventListener('click',loadCommunityCoordinates);
@@ -287,4 +337,4 @@ $('downloadOfflineMaps').addEventListener('click',downloadOfflineMaps);
 
 async function init(){try{initLeafletMap()}catch(e){$('mapCaption').textContent='Map renderer unavailable. Reload with an internet connection.';console.error(e)}renderLayers();renderMap();renderCollectibles();updateSummary();renderBuildPlanner();try{await loadCommunityCoordinates();}catch(e){console.warn(e)}try{await loadQuestlines();}catch(e){console.warn(e)}try{const r=await fetch(DB_URL);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected database format');DB=data.map((x,i)=>({...x,ix:x.ix??String(i)}));$('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';renderItems();updateSummary();renderBuildPlanner()}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
 init();
-</script></body></html>
+</script></body></html>
