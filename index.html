@@ -757,7 +757,7 @@ async function loadQuestlines(){
 function dbKind(x){if(['chest','head','arms','legs'].includes(x.k))return'armor';return x.k||'other'}function dbDone(x){return !!inventory[x.ix]}
 // Integrated optimizer bridge. The original optimizer is loaded into a same-origin srcdoc
 // from the service-worker cache; its original calculation engine and embedded tables remain intact.
-const OPTIMIZER_SOURCE_URL='https://raw.githubusercontent.com/stefanodantas/er-optimizer/main/index.html';
+const OPTIMIZER_SOURCE_URL='./optimizer.html';
 let optimizerDocumentCache='';
  function syncOptimizerProfile() {
   let PR;
