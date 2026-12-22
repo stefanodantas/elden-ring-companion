@@ -148,7 +148,16 @@ const save=()=>{
   PR.data[PR.cur]=profile;
   localStorage.setItem("erao4",JSON.stringify(PR));
   saveSharedInventory();
- }catch(e){}
+ }catch(e){
+  console.error("Character data could not be saved:",e);
+
+  const status=document.getElementById("optimizerStatus");
+
+  if(status){
+   status.textContent="Warning: Character data could not be saved. Check your browser storage.";
+   status.classList.add("warn");
+  }
+ }
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byn=(a,b)=>a.n.localeCompare(b.n);
