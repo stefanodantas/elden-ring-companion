@@ -223,7 +223,26 @@
 <section id="collectibles" class="hidden"><div class="toolbar"><div><h1>Collectibles</h1><div class="sub">Unique pickup occurrences, grouped by category for filtering—not merged into a single checklist entry.</div></div><div class="toolbar-actions"><button class="btn" id="collectExport">Export collectible progress</button></div></div><div class="metric-grid" id="collectMetrics"></div><div class="notice">Every pickup occurrence has its own map pin, ID, and completion state. Category icons group similar items visually without merging their records.</div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Collectible categories</h3></div><div class="panelbody"><input class="search" id="collectSearch" placeholder="Search categories…"><div id="collectCategoryList"></div></div></aside><div class="panel"><div class="panelhead"><h3 id="collectTitle">All collectibles</h3><span class="pill" id="collectCount">0 locations</span></div><div class="panelbody" id="collectList"><div class="empty">Loading collectible locations…</div></div></div></div></section>
 <section id="quests" class="hidden"><div class="toolbar"><div><h1>Quests & Progress</h1><div class="sub">Track NPC questlines, key steps, rewards, and missable progression points.</div></div><span class="pill" id="questStatus">Loading questlines…</span></div><div class="stats"><div class="stat"><b id="questlineTotal">0</b><small>Questlines</small></div><div class="stat"><b id="questStepsDone">0</b><small>Steps completed</small></div><div class="stat"><b id="questStepsTotal">0</b><small>Total steps</small></div><div class="stat"><b id="questCompletion">0%</b><small>Overall quest progress</small></div></div><div class="quest-layout"><aside class="panel"><div class="panelhead"><h3>Questlines</h3><span class="pill" id="questListCount">0</span></div><div class="panelbody"><input class="search" id="questSearch" placeholder="Search NPC or questline…"><div id="questList"><div class="empty">Loading questline data…</div></div></div></aside><div class="panel"><div class="panelhead"><h3 id="questDetailTitle">Select a questline</h3><span class="pill" id="questDetailProgress">—</span></div><div class="panelbody" id="questDetail"><div class="empty">Choose a questline to see its ordered steps.</div></div></div></div><div class="footnote">Questline data is loaded from a community-maintained Elden Ring guide dataset. Completion checkboxes are stored separately from collectible and equipment progress.</div></section>
 <section id="progress" class="hidden"><div class="toolbar"><div><h1>Progress Tracker</h1><div class="sub">A consolidated view of your exploration, discoveries, encounters, and quest progress.</div></div><div class="toolbar-actions"><button class="btn" id="progressExport">Export all progress</button></div></div><div class="stats" id="progressMetrics"><div class="stat"><b>—</b><small>Loading progress</small></div></div><div class="layout" style="margin-top:13px"><div class="panel"><div class="panelhead"><h3>Collectible Completion</h3><span class="pill" id="progressCollectibleTotal">0</span></div><div class="panelbody" id="progressCategories"><div class="empty">Loading collectible progress…</div></div></div><div class="panel"><div class="panelhead"><h3>World & Quest Progress</h3></div><div class="panelbody"><h3 style="margin-bottom:8px">Map Layers</h3><div id="progressLayers"></div><h3 style="margin:16px 0 8px">Questlines</h3><div id="progressQuestlines"></div></div></div></div><div class="footnote">Progress is saved locally in this browser. Export a backup regularly to preserve it when changing devices or browsers.</div></section>
-<section id="optimizer" class="hidden"><div class="toolbar"><div><h1>Equipment Optimizer</h1><div class="sub">Original optimizer embedded in the companion app, using the same on-device character profile and found-item inventory.</div></div><div class="toolbar-actions"><button class="btn" id="reloadOptimizer">Reload optimizer</button></div></div><div class="notice" id="optimizerStatus">Preparing the original Equipment Optimizer for local use…</div><iframe id="optimizerFrame" title="Integrated Elden Ring Equipment Optimizer" sandbox="allow-scripts allow-forms allow-same-origin" loading="lazy"></iframe><p class="footnote">The optimizer source is cached on first successful online load. Its character data is stored in the same browser origin as the companion, allowing all three character profiles to be shared between the companion and optimizer on this device.</p></section>
+<section id="optimizer" class="hidden">
+  <div class="toolbar">
+    <div>
+      <h1>Equipment Optimizer</h1>
+      <div class="sub">
+        Native equipment optimization, connected to your active character and found-item inventory.
+      </div>
+    </div>
+  </div>
+
+  <div class="notice" id="optimizerStatus">
+    Preparing the native Equipment Optimizer…
+  </div>
+
+  <div id="optimizerMount"></div>
+
+  <p class="footnote">
+    Equipment, attributes, optimization results and found items are saved locally for the selected character.
+  </p>
+</section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -403,7 +422,9 @@ function saveCharacterNames() {
   PR.cur = activeCharacterIndex;
 
   localStorage.setItem('erao4', JSON.stringify(PR));
-
+if (window.EROptimizer?.PR) {
+  window.EROptimizer.PR.names = PR.names.slice();
+}
   renderCharacterSelector();
   closeCharacterManager();
 }
@@ -442,7 +463,7 @@ $('closeCharacterManager').addEventListener('click', closeCharacterManager);
 $('saveCharacterNames').addEventListener('click', saveCharacterNames);
 
 renderCharacterSelector();
-function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='optimizer')loadIntegratedOptimizer();if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
+function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='optimizer')loadNativeOptimizer(activeCharacterIndex,getCharacterNames()).catch(error=>console.error('Native optimizer failed:',error));if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 function cat(id){return CATEGORY_REGISTRY.find(x=>x.id===id)||{id,name:id,icon:'✦',group:'Other'}}
 function isLocDone(x){return !!locationProgress[x.id]}
@@ -755,7 +776,7 @@ async function loadQuestlines(){
  renderQuestlines();updateQuestSummary();renderProgressDashboard();
 }
 function dbKind(x){if(['chest','head','arms','legs'].includes(x.k))return'armor';return x.k||'other'}function dbDone(x){return !!inventory[x.ix]}
-// Integrated optimizer bridge. The original optimizer is loaded into a same-origin srcdoc
+window.addEventListener('storage', event => {
 // from the service-worker cache; its original calculation engine and embedded tables remain intact.
 const OPTIMIZER_SOURCE_URL='./optimizer.html';
 let optimizerDocumentCache='';
@@ -914,8 +935,38 @@ window.addEventListener('storage', event => {
     console.warn('Could not synchronize character profile:',e);
   }
 });
+window.addEventListener('erc:optimizer-inventory', event => {
+  const detail = event.detail || {};
 
-function renderItems(){const q=$('itemSearch').value.toLowerCase(),kind=$('itemKind').value,game=$('itemGame').value,found=$('itemFound').value;const rows=DB.filter(x=>(kind==='all'||dbKind(x)===kind)&&(game==='all'||x.g===game)&&(!q||(x.n+' '+(x.l||'')+' '+(x.t||'')).toLowerCase().includes(q))&&(found==='all'||(found==='yes'?dbDone(x):!dbDone(x))));$('itemCount').textContent=`${rows.length.toLocaleString('en-US')} items · ${rows.filter(dbDone).length} marked found`;$('itemList').innerHTML=rows.slice(0,250).map(x=>`<article class="item"><div class="ico">${({weapon:'⚔️',armor:'🛡️',talisman:'💍',spell:'✨',ash:'🔥',shield:'🛡️',cookbook:'📖'})[dbKind(x)]||'✦'}</div><div style="min-width:0;flex:1"><b>${esc(x.n)}</b><div><span class="tag">${esc(x.t||x.k)}</span><span class="tag">${x.g==='SOTE'?'Shadow of the Erdtree':x.g==='Base'?'Base game':esc(x.g)}</span></div><small>${esc(x.l||'Location not documented in this database record.')}</small></div><label title="Mark as found"><input class="done" type="checkbox" data-item="${esc(x.ix)}" ${dbDone(x)?'checked':''}></label></article>`).join('')||'<div class="empty">No matching items.</div>';if(rows.length>250)$('itemCount').textContent+=` · showing first 250; refine your search`;document.querySelectorAll('[data-item]').forEach(c=>c.addEventListener('change',()=>{inventory[c.dataset.item]=c.checked;writeStore(STORAGE.inventory,inventory);renderItems();updateSummary()}))}
+  if (
+    Number(detail.characterIndex) !==
+    Number(activeCharacterIndex)
+  ) {
+    return;
+  }
+
+  const nextInventory =
+    detail.inventory && typeof detail.inventory === 'object'
+      ? detail.inventory
+      : {};
+
+  const currentKeys = Object.keys(inventory || {});
+  const nextKeys = Object.keys(nextInventory);
+
+  const changed =
+    currentKeys.length !== nextKeys.length ||
+    nextKeys.some(key => inventory[key] !== nextInventory[key]);
+
+  if (!changed) return;
+
+  inventory = nextInventory;
+
+  if (DB.length) {
+    renderItems();
+    updateSummary();
+  }
+});
+function renderItems(){const q=$('itemSearch').value.toLowerCase(),kind=$('itemKind').value,game=$('itemGame').value,found=$('itemFound').value;const rows=DB.filter(x=>(kind==='all'||dbKind(x)===kind)&&(game==='all'||x.g===game)&&(!q||(x.n+' '+(x.l||'')+' '+(x.t||'')).toLowerCase().includes(q))&&(found==='all'||(found==='yes'?dbDone(x):!dbDone(x))));$('itemCount').textContent=`${rows.length.toLocaleString('en-US')} items · ${rows.filter(dbDone).length} marked found`;$('itemList').innerHTML=rows.slice(0,250).map(x=>`<article class="item"><div class="ico">${({weapon:'⚔️',armor:'🛡️',talisman:'💍',spell:'✨',ash:'🔥',shield:'🛡️',cookbook:'📖'})[dbKind(x)]||'✦'}</div><div style="min-width:0;flex:1"><b>${esc(x.n)}</b><div><span class="tag">${esc(x.t||x.k)}</span><span class="tag">${x.g==='SOTE'?'Shadow of the Erdtree':x.g==='Base'?'Base game':esc(x.g)}</span></div><small>${esc(x.l||'Location not documented in this database record.')}</small></div><label title="Mark as found"><input class="done" type="checkbox" data-item="${esc(x.ix)}" ${dbDone(x)?'checked':''}></label></article>`).join('')||'<div class="empty">No matching items.</div>';if(rows.length>250)$('itemCount').textContent+=` · showing first 250; refine your search`;document.querySelectorAll('[data-item]').forEach(c=>c.addEventListener('change',()=>{inventory[c.dataset.item]=c.checked;writeStore(STORAGE.inventory,inventory);window.dispatchEvent(new CustomEvent('erc:companion-inventory',{detail:{characterIndex:activeCharacterIndex,inventory:{...inventory}}}));renderItems();updateSummary()}))}
 function renderCollectibles(){const q=$('collectSearch').value.toLowerCase(),cats=CATEGORY_REGISTRY.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));$('collectCategoryList').innerHTML=`<label class="checkrow"><input type="radio" name="collectCat" value="all" ${activeCollectCategory==='all'?'checked':''}> All categories</label>`+cats.map(c=>`<label class="checkrow"><input type="radio" name="collectCat" value="${c.id}" ${activeCollectCategory===c.id?'checked':''}> ${c.icon} ${esc(c.name)}</label>`).join('');document.querySelectorAll('[name="collectCat"]').forEach(c=>c.addEventListener('change',()=>{activeCollectCategory=c.value;renderCollectibles()}));const rows=locations.filter(x=>(activeCollectCategory==='all'||x.category===activeCollectCategory));$('collectTitle').textContent=activeCollectCategory==='all'?'All collectibles':cat(activeCollectCategory).name;$('collectCount').textContent=rows.length+' individual locations';$('collectList').innerHTML=rows.length?rows.map(locationRow).join(''):'<div class="empty">No locations in this category.</div>';$('collectList').querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked)));const total=locations.length,done=locations.filter(isLocDone).length;$('collectMetrics').innerHTML=[['Individual locations',total],['Completed',done],['Completion',total?Math.round(done/total*100)+'%':'—']].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('')}
 ['mapSearch','mapLayer','mapGame','mapRegion','mapCompletion','showNpcs','showBosses'].forEach(id=>$(id).addEventListener(id==='mapSearch'?'input':'change',renderMap));$('collectSearch').addEventListener('input',renderCollectibles);$('questSearch').addEventListener('input',renderQuestlines);['itemSearch','itemKind','itemGame','itemFound'].forEach(id=>$(id).addEventListener(id==='itemSearch'?'input':'change',renderItems));$('allLayers').onclick=()=>{activeMapCategories=null;renderLayers();renderMap()};
 
@@ -1013,5 +1064,7 @@ $('downloadOfflineMaps').addEventListener('click',downloadOfflineMaps);
 
 async function init(){try{initLeafletMap()}catch(e){$('mapCaption').textContent='Map renderer unavailable. Reload with an internet connection.';console.error(e)}renderLayers();renderMap();renderCollectibles();updateSummary();try{await loadCommunityCoordinates();}catch(e){console.warn(e)}try{await loadQuestlines();}catch(e){console.warn(e)}try{const r=await fetch(DB_URL);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected database format');DB=data.map((x,i)=>({...x,ix:x.ix??String(i)}));$('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';renderItems();updateSummary();}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
 init();
-</script></body></html
+</script>
+<script src="./optimizer-module.js"></script>
+</body></html>
 
