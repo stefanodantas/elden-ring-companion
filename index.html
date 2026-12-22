@@ -492,9 +492,15 @@ function switchCharacter(index) {
   let previousCharacter = null;
 
   try {
-    if (window.EROptimizer?.save) {
-      window.EROptimizer.save();
-    }
+if (window.EROptimizer?.save) {
+  const saved = window.EROptimizer.save();
+
+  if (saved === false) {
+    throw new Error(
+      'The current character could not be saved. Character switching was cancelled.'
+    );
+  }
+}
 
     previousProfile = localStorage.getItem('erao4');
     previousCharacter = localStorage.getItem(CHARACTER_STORAGE_KEY);
