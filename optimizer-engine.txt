@@ -318,10 +318,17 @@ function opts(kinds,cur){
  .join("");
 }
 function setEq(g,i,v){
- const k=v===""?null:DB[+v]?.id||null;
+ let k=null;
 
- if(k){
-  S.own[k]=1;
+ if(v!==""){
+  const item=DB[+v];
+
+  if(!item||!S.own[item.id]){
+   rEq();
+   return;
+  }
+
+  k=item.id;
  }
 
  if(i==null){
