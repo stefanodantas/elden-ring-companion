@@ -205,6 +205,7 @@ function applySharedInventory(found){
  });
 }
 
+
 function saveSharedInventory(){
  const found={};
 
@@ -216,11 +217,28 @@ function saveSharedInventory(){
   }
  });
 
- localStorage.setItem(
-  sharedInventoryKey(),
-  JSON.stringify(found)
- );
+ try{
+  localStorage.setItem(
+   sharedInventoryKey(),
+   JSON.stringify(found)
+  );
+
+  return true;
+
+ }catch(e){
+  console.error("Saved inventory could not be updated:",e);
+
+  const status=document.getElementById("optimizerStatus");
+
+  if(status){
+   status.textContent="Warning: Inventory could not be saved. Check your browser storage.";
+   status.classList.add("warn");
+  }
+
+  return false;
+ }
 }
+
 
 function loadSharedInventory(){
  let raw;
