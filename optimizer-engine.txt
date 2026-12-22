@@ -337,11 +337,11 @@ function setEq(g,i,v){
 function wui(x,sl){const o=wsel(x,sl);if(!o)return"";const c=calc(x,sl,!!S.th[sl]);return`<div class="bar"><select onchange="wset('${sl}','af',this.value)">${o.E.map(z=>`<option value="${z[0]}" ${z[0]==o.e[0]?"selected":""}>${AFF[z[0]]}</option>`).join("")}</select><select onchange="wset('${sl}','up',this.value)">${Array.from({length:o.max+1},(_,u)=>`<option value="${u}" ${u==o.up?"selected":""}>+${u}</option>`).join("")}</select></div>${c?`<small><b>AR ${Math.floor(c.tot)}</b></small>`:""}${o.E.length==1&&o.E[0][0]==-1?"":`<select onchange="wash('${sl}',this.value)">${ashOpts(x,sl)}</select>`}${o.ash?`<small>${esc(o.ash.n)}: ${esc(o.ash.e)}</small>`:""}`}
 const spUsed=()=>S.sp.reduce((a,k)=>a+((M[k]||{}).sl||0),0);
 function spellsHTML(){const used=spUsed(),free=S.ms-used,A=att().t;
- const opts=DB.filter(x=>x.k=="spell"&&!S.sp.includes(x.id)&&x.sl<=free&&(S.as||S.own[x.id])).sort(byn).map(x=>`<option value="${x.ix}">${esc(x.n)} (${x.t=="Sorceries"?"Sorcery":"Incantation"}, ${x.sl} slot${x.sl>1?"s":""}, FP ${x.fp})</option>`).join("");
+  const opts=DB.filter(x=>x.k=="spell"&&!S.sp.includes(x.id)&&x.sl<=free&&S.own[x.id]).sort(byn).map(x=>`<option value="${x.ix}">${esc(x.n)} (${x.t=="Sorceries"?"Sorcery":"Incantation"}, ${x.sl} slot${x.sl>1?"s":""}, FP ${x.fp})</option>`).join("");
  const need=x=>[x.q[2]>A.INT?"INT "+x.q[2]+" (you "+A.INT+")":"",x.q[3]>A.FAI?"FAI "+x.q[3]+" (you "+A.FAI+")":"",x.q[4]>A.ARC?"ARC "+x.q[4]+" (you "+A.ARC+")":""].filter(Boolean).join(", ");
  return `<h3>Spells</h3><div class="row"><div class="g"><small>Memory slots (2 at the start, +1 per Memory Stone, up to 10)</small><input type="number" min="2" max="10" value="${S.ms}" onchange="S.ms=Math.min(10,Math.max(2,+this.value||2));save();rEq()"></div></div><small>Slots used ${used} / ${S.ms}${used>S.ms?" (over the limit)":""}</small>`
  +S.sp.map((k,i)=>{const x=M[k];if(!x)return"";const n=need(x);return`<div class="row"><div class="g"><b>${esc(x.n)}</b><small>${x.t} · ${x.sub} · ${x.sl} slot${x.sl>1?"s":""} · FP ${x.fp}${reqT(x)}</small><small>${esc(x.e)}</small>${n?`<small class="bad">✗ Cannot cast. Needs ${n}</small>`:'<small class="ok">✓ You can cast this</small>'}</div><button class="x" onclick="S.sp.splice(${i},1);save();rEq()">✕</button></div>`}).join("")
- +`<div class="row"><div class="g"><select onchange="if(this.value!==''){S.sp.push(DB[+this.value].id);save();rEq()}"><option value="">Add a spell…</option>${opts}</select></div></div><label class="sm"><input type="checkbox" ${S.as?"checked":""} onchange="S.as=this.checked;save();rEq()"> Show all spells (ignore found)</label>`}
+ +`<div class="row"><div class="g"><select onchange="if(this.value!==''){const item=DB[+this.value];if(item&&item.k==='spell'&&S.own[item.id]&&!S.sp.includes(item.id)){S.sp.push(item.id);save();rEq()}else{rEq()}}"><option value="">Add a spell…</option>${opts}</select></div></div>`}
 function rEq(){$("ao").checked=!!S.ao;const H=["weapon","shield"];
  const hand=(t,g)=>`<h3>${t} (3 slots)</h3>`+S.eq[g].map((k,i)=>`<div class="row"><div class="g"><select onchange="setEq('${g}',${i},this.value)">${opts(H,k)}</select>${M[k]?badge(M[k],!!S.th[g+i])+`<small>${M[k].w} wt</small>`+wui(M[k],g+i):""}</div><label class="sm"><input type="checkbox" ${S.th[g+i]?"checked":""} onchange="S.th['${g+i}']=this.checked;save();rEq()">2H</label></div>`).join("");
  const one=(t,g,kinds)=>`<div class="row"><div class="g"><small>${t}</small><select onchange="setEq('${g}',null,this.value)">${opts(kinds,S[g]||S.eq[g])}</select></div></div>`;
@@ -367,7 +367,21 @@ function run(all){const P_=all?"a_":"";S.mode=$(P_+"mode").value;S.dt=+$(P_+"dt"
  window.PK=pick;window.PKA=!!all;const P=pick.filter(Boolean),tw=P.reduce((a,x)=>a+x.w,0),tot=tw+L.used;
  const neg=DT.map((n,i)=>(1-P.reduce((a,x)=>a*(1-x.d[i]/100),1))*100),rs=RS.map((n,i)=>P.reduce((a,x)=>a+x.r[i],0)),po=P.reduce((a,x)=>a+x.p,0);
  out.innerHTML=`<div class="card"><h3>Best set</h3>`+SK.map((k,j)=>`<div class="row"><div class="g"><small>${KN[k]}</small><b>${pick[j]?esc(pick[j].n):"— none —"}</b>${all&&pick[j]?`<small class="${S.own[pick[j].id]?"ok":"bad"}">${S.own[pick[j].id]?"✓ found":"not found yet"}</small>${pick[j].l?`<details><summary><small>Where to get</small></summary><small>${esc(pick[j].l)}</small></details>`:""}`:""}</div><small>${pick[j]?pick[j].w+" wt":""}</small></div>`).join("")+`<p>Armor weight <b>${tw.toFixed(1)}</b> of ${bud.toFixed(1)} budget<br>Total load <b>${tot.toFixed(1)}</b> / ${L.max.toFixed(1)} (${(tot/L.max*100).toFixed(1)}%)<br>Poise <b>${po.toFixed(1)}</b></p><button class="pri" onclick="useSet()">Equip this set</button></div><div class="card"><h3>Totals</h3><table>${DT.map((n,i)=>`<tr><td>${n} negation</td><td>${neg[i].toFixed(1)}%</td></tr>`).join("")}${RS.map((n,i)=>`<tr><td>${n}</td><td>${rs[i]}</td></tr>`).join("")}</table><small>Negation is combined piece by piece (multiplicatively), like the game does.</small></div>`}
-function useSet(){SK.forEach((k,j)=>{S.eq[k]=window.PK[j]?window.PK[j].id:null});save();$(window.PKA?"a_res":"res").insertAdjacentHTML("afterbegin",'<p class="ok">Set equipped. See the Character tab.</p>')}
+function useSet(){
+ SK.forEach((k,j)=>{
+  const item=window.PK[j];
+
+  S.eq[k]=item&&S.own[item.id]?item.id:null;
+ });
+
+ save();
+ rEq();
+
+ $(window.PKA?"a_res":"res").insertAdjacentHTML(
+  "afterbegin",
+  '<p class="ok">Owned items equipped. Items not found in your inventory were skipped.</p>'
+ );
+}
 
 loadSharedInventory();
 save();
