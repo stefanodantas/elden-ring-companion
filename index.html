@@ -469,38 +469,60 @@ function switchCharacter(index) {
     index === activeCharacterIndex
   ) return;
 
-  if (window.EROptimizer?.save) {
-    window.EROptimizer.save();
+  try {
+    // Save the current character before switching.
+    if (window.EROptimizer?.save) {
+      window.EROptimizer.save();
+    }
+
+    // Preserve the latest saved profile before changing the active character.
+    const previousProfile = localStorage.getItem('erao4');
+    const previousCharacter = localStorage.getItem(CHARACTER_STORAGE_KEY);
+
+    const PR = getOptimizerProfile() || {};
+
+    PR.names = getCharacterNames();
+    PR.data = Array.isArray(PR.data)
+      ? PR.data
+      : [null, null, null];
+
+    PR.cur = index;
+
+    try {
+      localStorage.setItem('erao4', JSON.stringify(PR));
+      localStorage.setItem(CHARACTER_STORAGE_KEY, String(index));
+    } catch(error) {
+      // Restore the profile if the character switch cannot be completed.
+      if (previousProfile !== null) {
+        localStorage.setItem('erao4', previousProfile);
+      }
+
+      if (previousCharacter !== null) {
+        localStorage.setItem(CHARACTER_STORAGE_KEY, previousCharacter);
+      }
+
+      throw error;
+    }
+
+    location.reload();
+
+  } catch(error) {
+    console.error('Character switching failed:',error);
+
+    const select = $('characterSelect');
+
+    if(select) {
+      select.value = String(activeCharacterIndex);
+    }
+
+    const status = $('optimizerStatus');
+
+    if(status) {
+      status.textContent = 'Warning: Character switching failed. Your current character remains selected.';
+      status.classList.add('warn');
+    }
   }
-
-  const PR = getOptimizerProfile() || {};
-  PR.names = getCharacterNames();
-  PR.data = Array.isArray(PR.data)
-    ? PR.data
-    : [null, null, null];
-
-  PR.cur = index;
-
-  localStorage.setItem('erao4', JSON.stringify(PR));
-  localStorage.setItem(CHARACTER_STORAGE_KEY, String(index));
-
-  location.reload();
 }
-
-$('characterSelect').addEventListener('change', e =>
-  switchCharacter(e.target.value)
-);
-
-$('manageCharacters').addEventListener('click', openCharacterManager);
-$('closeCharacterManager').addEventListener('click', closeCharacterManager);
-$('saveCharacterNames').addEventListener('click', saveCharacterNames);
-
-renderCharacterSelector();
-window.addEventListener('pagehide', () => {
-  if (window.EROptimizer?.save) {
-    window.EROptimizer.save();
-  }
-});
 function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='map')renderMap();if(id==='collectibles')renderCollectibles();if(id==='quests')renderQuestlines();if(id==='progress')renderProgressDashboard();if(id==='optimizer')loadNativeOptimizer(activeCharacterIndex,getCharacterNames()).catch(error=>console.error('Native optimizer failed:',error));if(id==='map')setTimeout(()=>leafletMap?.invalidateSize(),80)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 function cat(id){return CATEGORY_REGISTRY.find(x=>x.id===id)||{id,name:id,icon:'✦',group:'Other'}}
