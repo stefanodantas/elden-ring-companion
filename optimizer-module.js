@@ -1,0 +1,375 @@
+
+(() => {
+  'use strict';
+
+  const SOURCE_URL = './optimizer.html';
+  const GLOBAL_NAME = 'EROptimizer';
+
+  const CALLBACKS = [
+    'tab',
+    'swProf',
+    'save',
+    'pfOpts',
+    'applyClass',
+    'cOut',
+    'rInv',
+    'tickAll',
+    'rEq',
+    'modeUI',
+    'run',
+    'modeUI2',
+    'uFilter',
+    'rUp',
+    'tg',
+    'own',
+    'wset',
+    'wash',
+    'setEq',
+    'useSet',
+    'budTxt'
+  ];
+
+  let instance = null;
+  let loading = null;
+
+  function setStatus(message, warning = false) {
+    const status = document.getElementById('optimizerStatus');
+
+    if (!status) return;
+
+    status.textContent = message;
+    status.classList.toggle('warn', warning);
+  }
+
+  function rewriteHandlers(source) {
+    return source.replace(
+      /\bon(click|change|input|submit|keydown|keyup|focus|blur)\s*=\s*"([^"]*)"/gi,
+      (_, eventName, expression) => {
+        let code = expression.replace(
+          /\b(S|PR|U|DB)\b/g,
+          `${GLOBAL_NAME}.$1`
+        );
+
+        const callbackPattern = new RegExp(
+          `\\b(${CALLBACKS.join('|')})\\s*(?=\\()`,
+          'g'
+        );
+
+        code = code.replace(
+          callbackPattern,
+          `${GLOBAL_NAME}.$1`
+        );
+
+        return `on${eventName}="${code}"`;
+      }
+    );
+  }
+
+  function scopeStyles(css) {
+    let result = css;
+
+    result = result.replace(
+      /body::before\{[^}]*\}/g,
+      ''
+    );
+
+    result = result.replace(/:root/g, ':host');
+
+    result = result.replace(
+      /\bhtml(?=\s*\{)/g,
+      ':host'
+    );
+
+    result = result.replace(
+      /\bbody(?=\s*(?:\{|::))/g,
+      ':host'
+    );
+
+    result += `
+      :host {
+        display: block;
+        min-width: 0;
+      }
+
+      #pf,
+      #pn {
+        display: none !important;
+      }
+
+      .bar:has(#pf) {
+        display: none !important;
+      }
+    `;
+
+    return result;
+  }
+
+  function extractSource(html) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+
+    const styles = doc.querySelector('style');
+
+    const scripts = [...doc.querySelectorAll('script')]
+      .map(element => element.textContent || '')
+      .filter(source => source.trim().length > 0)
+      .sort((a, b) => b.length - a.length);
+
+    if (!styles || !doc.body || !scripts.length) {
+      throw new Error(
+        'The original optimizer source could not be parsed.'
+      );
+    }
+
+    const engine = scripts[0];
+
+    doc.querySelectorAll('script').forEach(element => {
+      element.remove();
+    });
+
+    let markup = doc.body.innerHTML;
+
+    markup = markup.replace(
+      '<h3>Character profile</h3>',
+      '<h3>Starting class</h3>'
+    );
+
+    markup = markup.replace(
+      'Up to 3 characters, each with its own attributes, found items and equipment. Applying a class sets your attributes, marks its starting items as found and equips them.',
+      'Applying a starting class sets your attributes, marks its starting items as found and equips them.'
+    );
+
+    return {
+      css: scopeStyles(styles.textContent),
+      markup: rewriteHandlers(markup),
+      script: rewriteHandlers(engine)
+    };
+  }
+
+  function adaptEngine(source) {
+    let script = source;
+
+    const domHelper =
+      'const $=id=>document.getElementById(id);';
+
+    if (!script.includes(domHelper)) {
+      throw new Error(
+        'Could not locate the original optimizer DOM helper.'
+      );
+    }
+
+    script = script.replace(
+      domHelper,
+      'const $=id=>root.getElementById(id);'
+    );
+
+    const profileInit =
+      'let S=Object.assign(DEF(),PR.data[PR.cur]||{});PR.data[PR.cur]=S;';
+
+    if (!script.includes(profileInit)) {
+      throw new Error(
+        'Could not locate the optimizer profile initialization.'
+      );
+    }
+
+    script = script.replace(
+      profileInit,
+      profileInit + '\nlet PK=null,PKA=false;'
+    );
+
+    script = script.replace(
+      'window.PK=pick;window.PKA=!!all;',
+      'PK=pick;PKA=!!all;'
+    );
+
+    script = script.replace(
+      'window.PK[j]',
+      'PK[j]'
+    );
+
+    script = script.replace(
+      'window.PKA',
+      'PKA'
+    );
+
+    const storageListener =
+      /\nwindow\.addEventListener\("storage",event=>\{[\s\S]*?\}\);\s*$/;
+
+    if (!storageListener.test(script)) {
+      throw new Error(
+        'Could not safely isolate the original storage listener.'
+      );
+    }
+
+    script = script.replace(storageListener, '\n');
+
+    const sharedSave =
+      'localStorage.setItem(sharedInventoryKey(),JSON.stringify(found));';
+
+    if (!script.includes(sharedSave)) {
+      throw new Error(
+        'Could not locate the original shared inventory writer.'
+      );
+    }
+
+    script = script.replace(
+      sharedSave,
+      sharedSave + `
+      window.dispatchEvent(new CustomEvent(
+        'erc:optimizer-inventory',
+        {
+          detail: {
+            characterIndex: PR.cur,
+            inventory: found
+          }
+        }
+      ));
+      `
+    );
+
+    return script;
+  }
+
+  async function loadNativeOptimizer() {
+    if (instance) return instance;
+
+    if (loading) return loading;
+
+    loading = (async () => {
+      const mount = document.getElementById('optimizerMount');
+
+      if (!mount) {
+        throw new Error(
+          'The native optimizer mount element is missing.'
+        );
+      }
+
+      setStatus('Loading native Equipment Optimizer…');
+
+      const response = await fetch(SOURCE_URL);
+
+      if (!response.ok) {
+        throw new Error(
+          'Could not load the original optimizer source.'
+        );
+      }
+
+      const parts = extractSource(await response.text());
+
+      const root = mount.shadowRoot ||
+        mount.attachShadow({ mode: 'open' });
+
+      root.innerHTML =
+        `<style>${parts.css}</style>${parts.markup}`;
+
+      const engine = adaptEngine(parts.script);
+
+      const factory = new Function(
+        'root',
+        engine + `
+
+        return {
+          get DB() { return DB; },
+          get S() { return S; },
+          get PR() { return PR; },
+          get U() { return U; },
+
+          tab,
+          swProf,
+          save,
+          pfOpts,
+          applyClass,
+          cOut,
+          rInv,
+          tickAll,
+          rEq,
+          modeUI,
+          run,
+          modeUI2,
+          uFilter,
+          rUp,
+          tg,
+          own,
+          wset,
+          wash,
+          setEq,
+          useSet,
+          budTxt,
+
+          syncInventory(found) {
+            applySharedInventory(found || {});
+            rInv();
+            rEq();
+          },
+
+          getInventory() {
+            try {
+              return JSON.parse(
+                localStorage.getItem(sharedInventoryKey()) || '{}'
+              ) || {};
+            } catch (e) {
+              return {};
+            }
+          }
+        };
+        `
+      );
+
+      const api = factory(root);
+
+      window[GLOBAL_NAME] = api;
+
+      instance = {
+        root,
+        api
+      };
+
+      window.addEventListener(
+        'erc:companion-inventory',
+        event => {
+          const detail = event.detail || {};
+
+          if (
+            Number(detail.characterIndex) !==
+            Number(api.PR.cur)
+          ) {
+            return;
+          }
+
+          api.syncInventory(detail.inventory);
+        }
+      );
+
+      window.dispatchEvent(
+        new CustomEvent('erc:optimizer-inventory', {
+          detail: {
+            characterIndex: api.PR.cur,
+            inventory: api.getInventory()
+          }
+        })
+      );
+
+      setStatus(
+        'Equipment Optimizer loaded and connected to the active character.'
+      );
+
+      return instance;
+    })();
+
+    try {
+      return await loading;
+    } catch (error) {
+      setStatus(
+        error.message || 'Could not initialize the Equipment Optimizer.',
+        true
+      );
+
+      throw error;
+    } finally {
+      loading = null;
+    }
+  }
+
+  window.loadNativeOptimizer = loadNativeOptimizer;
+
+})();
