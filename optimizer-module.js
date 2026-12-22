@@ -411,6 +411,126 @@ syncInventory(found) {
   return true;
 },
 
+syncProfile(profile) {
+  if (
+    !profile ||
+    typeof profile !== 'object' ||
+    Array.isArray(profile)
+  ) {
+    setStatus(
+      'Warning: Invalid character profile received. Current data was preserved.',
+      true
+    );
+    return false;
+  }
+
+  const isObject = value =>
+    value &&
+    typeof value === 'object' &&
+    !Array.isArray(value);
+
+  if (
+    (profile.att !== undefined && !isObject(profile.att)) ||
+    (profile.eq !== undefined && !isObject(profile.eq)) ||
+    (profile.kt !== undefined && !Array.isArray(profile.kt)) ||
+    (profile.sp !== undefined && !Array.isArray(profile.sp)) ||
+    (profile.th !== undefined && !isObject(profile.th)) ||
+    (profile.wa !== undefined && !isObject(profile.wa))
+  ) {
+    setStatus(
+      'Warning: Invalid character profile structure. Current data was preserved.',
+      true
+    );
+    return false;
+  }
+
+  const currentInventory = S.own;
+
+  const next = Object.assign(
+    {},
+    defaults,
+    profile
+  );
+
+  next.att = Object.assign(
+    {},
+    defaults.att,
+    profile.att || {}
+  );
+
+  next.eq = Object.assign(
+    {},
+    defaults.eq,
+    profile.eq || {}
+  );
+
+  ['rh', 'lh', 'tal'].forEach(slot => {
+    const length = slot === 'tal' ? 4 : 3;
+
+    if (!Array.isArray(next.eq[slot])) {
+      next.eq[slot] = defaults.eq[slot].slice();
+    } else {
+      next.eq[slot] = Array.from(
+        { length },
+        (_, i) => next.eq[slot][i] || null
+      );
+    }
+  });
+
+  ['head', 'chest', 'arms', 'legs'].forEach(slot => {
+    if (!(slot in next.eq)) {
+      next.eq[slot] = null;
+    }
+  });
+
+  next.own = currentInventory;
+
+  S = next;
+  PR.data[PR.cur] = S;
+
+  rChar();
+  rEq();
+  budTxt();
+
+  const controls = [
+    ['mode', S.mode],
+    ['dt', S.dt],
+    ['rs', S.rs],
+    ['pw', S.pw],
+    ['roll', S.roll],
+    ['a_mode', S.mode],
+    ['a_dt', S.dt],
+    ['a_rs', S.rs],
+    ['a_pw', S.pw],
+    ['a_roll', S.roll]
+  ];
+
+  controls.forEach(([id, value]) => {
+    const element = $(id);
+
+    if (element) {
+      element.value = value;
+    }
+  });
+
+  ['dtw', 'a_dtw'].forEach(id => {
+    const element = $(id);
+    if (element) {
+      element.style.display =
+        S.mode === 'type' ? '' : 'none';
+  });
+
+  ['rsw', 'a_rsw'].forEach(id => {
+    const element = $(id);
+    if (element) {
+      element.style.display =
+        S.mode === 'status' ? '' : 'none';
+    }
+  });
+
+  return true;
+},
+
           getInventory() {
             try {
               return JSON.parse(
@@ -496,6 +616,41 @@ syncInventory(found) {
         }
       );
       
+      window.addEventListener(
+        'storage',
+        event => {
+          const expectedKey =
+            `erc-character-${api.PR.cur}-optimizer-profile-v1`;
+
+          if (event.key !== expectedKey) {
+            return;
+          }
+
+          try {
+            if (event.newValue === null) {
+              throw new Error('Character profile was removed.');
+            }
+
+            const nextProfile = JSON.parse(event.newValue);
+
+            if (
+              !nextProfile ||
+              typeof nextProfile !== 'object' ||
+              Array.isArray(nextProfile)
+            ) {
+              throw new Error('Invalid character profile.');
+            }
+
+            api.syncProfile(nextProfile);
+
+          } catch (error) {
+            console.warn(
+              'Could not synchronize character profile from another tab. Current data was preserved.',
+              error
+            );
+          }
+        }
+      );
       window.dispatchEvent(
         new CustomEvent('erc:optimizer-inventory', {
           detail: {
