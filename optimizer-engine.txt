@@ -311,7 +311,23 @@ function rInv(){const L=vis();$("sdb").textContent=S.sd>0?"Ascending ↑":"Desce
 
 /* Equipment */
 function opts(kinds,cur){return '<option value="">— empty —</option>'+DB.filter(x=>kinds.includes(x.k)&&(S.own[x.id]||x.id==cur)).sort(byn).map(x=>`<option value="${x.ix}" ${x.id==cur?"selected":""}>${esc(x.n)}</option>`).join("")}
-function setEq(g,i,v){const k=v===""?null:DB[+v].id;if(i==null)S.eq[g]=k;else S.eq[g][i]=k;save();rEq()}
+function setEq(g,i,v){
+ const k=v===""?null:DB[+v]?.id||null;
+
+ if(k){
+  S.own[k]=1;
+ }
+
+ if(i==null){
+  S.eq[g]=k;
+ }else{
+  S.eq[g][i]=k;
+ }
+
+ save();
+ rInv();
+ rEq();
+}
 function wui(x,sl){const o=wsel(x,sl);if(!o)return"";const c=calc(x,sl,!!S.th[sl]);return`<div class="bar"><select onchange="wset('${sl}','af',this.value)">${o.E.map(z=>`<option value="${z[0]}" ${z[0]==o.e[0]?"selected":""}>${AFF[z[0]]}</option>`).join("")}</select><select onchange="wset('${sl}','up',this.value)">${Array.from({length:o.max+1},(_,u)=>`<option value="${u}" ${u==o.up?"selected":""}>+${u}</option>`).join("")}</select></div>${c?`<small><b>AR ${Math.floor(c.tot)}</b></small>`:""}${o.E.length==1&&o.E[0][0]==-1?"":`<select onchange="wash('${sl}',this.value)">${ashOpts(x,sl)}</select>`}${o.ash?`<small>${esc(o.ash.n)}: ${esc(o.ash.e)}</small>`:""}`}
 const spUsed=()=>S.sp.reduce((a,k)=>a+((M[k]||{}).sl||0),0);
 function spellsHTML(){const used=spUsed(),free=S.ms-used,A=att().t;
