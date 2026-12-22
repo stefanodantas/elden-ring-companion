@@ -996,10 +996,28 @@ window.addEventListener('erc:optimizer-inventory', event => {
     return;
   }
 
-  const nextInventory =
-    detail.inventory && typeof detail.inventory === 'object'
-      ? detail.inventory
-      : {};
+  if (
+    !detail.inventory ||
+    typeof detail.inventory !== 'object' ||
+    Array.isArray(detail.inventory)
+  ) {
+    console.warn(
+      'Invalid inventory update received from the Optimizer. The current inventory was preserved.'
+    );
+
+    return;
+  }
+
+  const nextInventory = {};
+
+  Object.keys(detail.inventory).forEach(key => {
+    if (
+      detail.inventory[key] === true ||
+      detail.inventory[key] === 1
+    ) {
+      nextInventory[key] = true;
+    }
+  });
 
   const currentKeys = Object.keys(inventory || {});
   const nextKeys = Object.keys(nextInventory);
