@@ -1025,13 +1025,74 @@ function setEq(g,i,v){
  rEq();
 }
 function wui(x,sl){const o=wsel(x,sl);if(!o)return"";const c=calc(x,sl,!!S.th[sl]);return`<div class="bar"><select onchange="wset('${sl}','af',this.value)">${o.E.map(z=>`<option value="${z[0]}" ${z[0]==o.e[0]?"selected":""}>${AFF[z[0]]}</option>`).join("")}</select><select onchange="wset('${sl}','up',this.value)">${Array.from({length:o.max+1},(_,u)=>`<option value="${u}" ${u==o.up?"selected":""}>+${u}</option>`).join("")}</select></div>${c?`<small><b>AR ${Math.floor(c.tot)}</b></small>`:""}${o.E.length==1&&o.E[0][0]==-1?"":`<select onchange="wash('${sl}',this.value)">${ashOpts(x,sl)}</select>`}${o.ash?`<small>${esc(o.ash.n)}: ${esc(o.ash.e)}</small>`:""}`}
-const spUsed=()=>S.sp.reduce((a,k)=>a+((M[k]||{}).sl||0),0);
+function setMemorySlots(value){
+ const previousValue=S.ms;
+ const nextValue=Number(value);
+
+ if(!Number.isInteger(nextValue)){
+  rEq();
+  return;
+ }
+
+ S.ms=Math.min(10,Math.max(2,nextValue));
+
+ if(!save()){
+  S.ms=previousValue;
+ }
+
+ rEq();
+}
+
+function removeSpell(index){
+ if(!Number.isInteger(index)||index<0||index>=S.sp.length)return;
+
+ const previousSpells=[...S.sp];
+
+ S.sp.splice(index,1);
+
+ if(!save()){
+  S.sp=previousSpells;
+ }
+
+ rEq();
+}
+
+function addSpell(index){
+ if(index==="")return;
+
+ const itemIndex=Number(index);
+
+ if(!Number.isInteger(itemIndex))return;
+
+ const item=DB[itemIndex];
+
+ if(
+  !item||
+  item.k!=="spell"||
+  !S.own[item.id]||
+  S.sp.includes(item.id)||
+  item.sl>S.ms-spUsed()
+ ){
+  rEq();
+  return;
+ }
+
+ const previousSpells=[...S.sp];
+
+ S.sp.push(item.id);
+
+ if(!save()){
+  S.sp=previousSpells;
+ }
+
+ rEq();
+}
 function spellsHTML(){const used=spUsed(),free=S.ms-used,A=att().t;
   const opts=DB.filter(x=>x.k=="spell"&&!S.sp.includes(x.id)&&x.sl<=free&&S.own[x.id]).sort(byn).map(x=>`<option value="${x.ix}">${esc(x.n)} (${x.t=="Sorceries"?"Sorcery":"Incantation"}, ${x.sl} slot${x.sl>1?"s":""}, FP ${x.fp})</option>`).join("");
  const need=x=>[x.q[2]>A.INT?"INT "+x.q[2]+" (you "+A.INT+")":"",x.q[3]>A.FAI?"FAI "+x.q[3]+" (you "+A.FAI+")":"",x.q[4]>A.ARC?"ARC "+x.q[4]+" (you "+A.ARC+")":""].filter(Boolean).join(", ");
- return `<h3>Spells</h3><div class="row"><div class="g"><small>Memory slots (2 at the start, +1 per Memory Stone, up to 10)</small><input type="number" min="2" max="10" value="${S.ms}" onchange="S.ms=Math.min(10,Math.max(2,+this.value||2));save();rEq()"></div></div><small>Slots used ${used} / ${S.ms}${used>S.ms?" (over the limit)":""}</small>`
- +S.sp.map((k,i)=>{const x=M[k];if(!x)return"";const n=need(x);return`<div class="row"><div class="g"><b>${esc(x.n)}</b><small>${x.t} · ${x.sub} · ${x.sl} slot${x.sl>1?"s":""} · FP ${x.fp}${reqT(x)}</small><small>${esc(x.e)}</small>${n?`<small class="bad">✗ Cannot cast. Needs ${n}</small>`:'<small class="ok">✓ You can cast this</small>'}</div><button class="x" onclick="S.sp.splice(${i},1);save();rEq()">✕</button></div>`}).join("")
- +`<div class="row"><div class="g"><select onchange="if(this.value!==''){const item=DB[+this.value];if(item&&item.k==='spell'&&S.own[item.id]&&!S.sp.includes(item.id)){S.sp.push(item.id);save();rEq()}else{rEq()}}"><option value="">Add a spell…</option>${opts}</select></div></div>`}
+ return `<h3>Spells</h3><div class="row"><div class="g"><small>Memory slots (2 at the start, +1 per Memory Stone, up to 10)</small><input type="number" min="2" max="10" value="${S.ms}" onchange="setMemorySlots(this.value)"></div></div><small>Slots used ${used} / ${S.ms}${used>S.ms?" (over the limit)":""}</small>`
+ +S.sp.map((k,i)=>{const x=M[k];if(!x)return"";const n=need(x);return`<div class="row"><div class="g"><b>${esc(x.n)}</b><small>${x.t} · ${x.sub} · ${x.sl} slot${x.sl>1?"s":""} · FP ${x.fp}${reqT(x)}</small><small>${esc(x.e)}</small>${n?`<small class="bad">✗ Cannot cast. Needs ${n}</small>`:'<small class="ok">✓ You can cast this</small>'}</div><button class="x" onclick="removeSpell(${i})">✕</button></div>`}).join("")
+ +`<div class="row"><div class="g"><select onchange="addSpell(this.value)"><option value="">Add a spell…</option>${opts}</select></div></div>`}
 function setTwoHand(slot,value){
  if(!/^(rh|lh)[0-2]$/.test(slot))return;
 
