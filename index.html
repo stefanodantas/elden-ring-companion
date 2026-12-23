@@ -1109,6 +1109,7 @@ window.addEventListener('erc:optimizer-inventory', event => {
   if (!changed) return;
 
   inventory = nextInventory;
+  writeStore(STORAGE.inventory, inventory);
 
   if (DB.length) {
     renderItems();
