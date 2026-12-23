@@ -872,7 +872,17 @@ async function loadCommunityMapData(){
 
  throw lastError||Error('Could not load community map data from available sources.');
 }
-async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');button.disabled=true;button.textContent='Refreshing map data…';try{if(!window.ER_DATA)await loadCommunityMapData();const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);loadPoiData(window.ER_DATA);const existing=new Map(locations.map(x=>[x.id,x]));incoming.forEach(x=>existing.set(x.id,x));locations=[...existing.values()];writeStore(STORAGE.dataset,locations);communityMapLoaded=true;$('communityDataStatus').textContent=`${incoming.length.toLocaleString('en-US')} individual collectible locations loaded across ${Object.keys(window.ER_DATA.markers).length} map layers.`;$('communityDataStatus').style.color='var(--green)';renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();}catch(err){
+async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');button.disabled=true;button.textContent='Refreshing map data…';try{if(!window.ER_DATA)await loadCommunityMapData();const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);loadPoiData(window.ER_DATA);const previousLocations=locations;
+const existing=new Map(locations.map(x=>[x.id,x]));
+incoming.forEach(x=>existing.set(x.id,x));
+locations=[...existing.values()];
+
+if(!writeStore(STORAGE.dataset,locations)){
+  locations=previousLocations;
+  throw Error('Map data could not be saved. Previously saved locations were preserved.');
+}
+
+communityMapLoaded=true;('communityDataStatus').textContent=`${incoming.length.toLocaleString('en-US')} individual collectible locations loaded across ${Object.keys(window.ER_DATA.markers).length} map layers.`;$('communityDataStatus').style.color='var(--green)';renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();}catch(err){
  const savedPoi=readStore('btll-poi-dataset-v1',[]);
  if(Array.isArray(savedPoi)&&savedPoi.length){poiData=savedPoi;$('poiStatus').textContent=`${savedPoi.length} saved NPC/boss locations restored`;}
  $('communityDataStatus').textContent=locations.length?'Offline fallback active. Previously saved collectible locations remain available.':'Map data unavailable: '+(err&&err.message?err.message:'unknown error');
