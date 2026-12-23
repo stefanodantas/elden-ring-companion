@@ -7,7 +7,7 @@
 
   const CALLBACKS = [
     'tab', 'swProf', 'save', 'pfOpts', 'applyClass',
-    'cOut', 'rInv', 'tickAll', 'rEq', 'modeUI',
+    'cOut', 'rInv', 'rEq', 'modeUI',
     'run', 'modeUI2', 'uFilter', 'rUp', 'tg',
     'own', 'wset', 'wash', 'setEq', 'useSet', 'budTxt'
   ];
