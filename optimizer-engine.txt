@@ -567,6 +567,8 @@ function wsel(x,sl){
  const candidate=w.ash&&S.own[w.ash]&&M[w.ash];
 
  const ash=candidate&&
+  candidate.k==="ash"&&
+  Array.isArray(candidate.cp)&&
   (S.ao||candidate.cp.includes(x.t))
   ?candidate:null;
 
@@ -854,7 +856,9 @@ function sanitizeEquippedInventory(){
   S.sp=[];
  }
 
- S.sp=S.sp.filter(id=>!!S.own[id]);
+ S.sp=[...new Set(S.sp)].filter(id=>
+  !!S.own[id]&&M[id]?.k==="spell"
+ );
 
  if(!S.wa||typeof S.wa!=="object"){
   S.wa={};
@@ -863,7 +867,10 @@ function sanitizeEquippedInventory(){
  Object.keys(S.wa).forEach(slot=>{
   const ash=S.wa[slot]?.ash;
 
-  if(ash&&!S.own[ash]){
+  if(
+   ash&&
+   (!S.own[ash]||M[ash]?.k!=="ash")
+  ){
    delete S.wa[slot].ash;
   }
  });
