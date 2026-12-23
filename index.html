@@ -1155,7 +1155,11 @@ if(event.key === sharedInventoryStorageKey){
     if(
       !nextInventory ||
       typeof nextInventory !== 'object' ||
-      Array.isArray(nextInventory)
+      Array.isArray(nextInventory) ||
+      !Object.entries(nextInventory).every(([key, value]) =>
+        /^\d+$/.test(key) &&
+        (value === true || value === 1)
+      )
     ){
       throw new Error('Invalid inventory data.');
     }
