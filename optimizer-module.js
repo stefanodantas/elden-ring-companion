@@ -625,8 +625,34 @@ syncProfile(profile) {
         new Set(profile.sp).size !== profile.sp.length
       )
     ) ||
-    (profile.th !== undefined && !isObject(profile.th)) ||
-    (profile.wa !== undefined && !isObject(profile.wa))
+    (
+      profile.th !== undefined &&
+      (
+        !isObject(profile.th) ||
+        !Object.entries(profile.th).every(([key, value]) =>
+          /^(rh|lh)[0-2]$/.test(key) &&
+          typeof value === 'boolean'
+        )
+      )
+    ) ||
+    (
+      profile.wa !== undefined &&
+      (
+        !isObject(profile.wa) ||
+        !Object.entries(profile.wa).every(([key, value]) =>
+          /^(rh|lh)[0-2]$/.test(key) &&
+          isObject(value) &&
+          Object.keys(value).every(field =>
+            ['af', 'up', 'ash'].includes(field)
+          ) &&
+          (value.af === undefined ||
+            (Number.isInteger(value.af) && value.af >= -1 && value.af <= 12)) &&
+          (value.up === undefined ||
+            (Number.isInteger(value.up) && value.up >= 0 && value.up <= 25)) &&
+          (value.ash === undefined || typeof value.ash === 'string')
+        )
+      )
+    )
   ) {
     setStatus(
       'Warning: Invalid character profile structure. Current data was preserved.',
