@@ -10,7 +10,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v169';
+const VERSION = 'erc-v170';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -102,17 +102,23 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // App shell: use the current-version cached copy first; fall back to the network if absent.
+  // App shell: use index.html as a fallback only for page navigation, never for assets.
   event.respondWith((async () => {
     const cache = await caches.open(SHELL);
-    const cached = await cache.match(request) || await cache.match('./index.html');
+    const cached = await cache.match(request);
     if (cached) return cached;
+
+    if (request.mode === 'navigate') {
+      const appShell = await cache.match('./index.html');
+      if (appShell) return appShell;
+    }
+
     try {
       const response = await fetch(request);
       if (response.ok) await cache.put(request, response.clone());
       return response;
     } catch (_) {
-      return new Response('This app page is not available offline yet. Reconnect once to finish installation.', {
+      return new Response('This resource is not available offline yet. Reconnect to load it.', {
         status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
     }
