@@ -931,7 +931,20 @@ function setTileLayer(layer){
 }
 function buildPoiData(data){if(!data||!data.poi||!Number.isFinite(data.size))throw Error('Named point-of-interest data is missing.');const out=[];const names={M00:'Lands Between',M01:'Underground',M10:'Land of Shadow'};for(const [layer,sets] of Object.entries(data.poi)){for(const [kind,rows] of [['npc',sets.npcs||[]],['boss',sets.bosses||[]]]){rows.forEach((r,i)=>{const x=Number(r[0]),y=Number(r[1]),name=String(r[2]||'').trim();if(!name||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>data.size||y>data.size)return;const id=`poi:${layer}:${kind}:${name}:${x.toFixed(1)}:${y.toFixed(1)}`;out.push({id,layer,kind,name,x:x/data.size,y:y/data.size,region:names[layer]||layer,sourceIndex:i,health:kind==='boss'?Number(r[3]||0):null});});}}return out;}
 function isPoiDone(p){return !!poiProgress[p.id];}
-function poiVisible(p){const layer=$('mapLayer').value,q=$('mapSearch').value.trim().toLowerCase(),game=$('mapGame').value,completion=$('mapCompletion').value;return p.layer===layer&&(p.kind==='npc'?$('showNpcs').checked:$('showBosses').checked)&&(game==='all'||(game==='SOTE'&&p.layer==='M10')||(game==='Base'&&p.layer!=='M10'))&&(completion==='all'||(completion==='done'?isPoiDone(p):!isPoiDone(p)))&&(!q||p.name.toLowerCase().includes(q)||p.region.toLowerCase().includes(q)||p.kind.includes(q));}
+function poiVisible(p){
+ const layer=$('mapLayer').value;
+ const q=$('mapSearch').value.trim().toLowerCase();
+ const game=$('mapGame').value;
+ const region=$('mapRegion').value;
+ const completion=$('mapCompletion').value;
+
+ return p.layer===layer&&
+  (region==='all'||p.region===region)&&
+  (p.kind==='npc'?$('showNpcs').checked:$('showBosses').checked)&&
+  (game==='all'||(game==='SOTE'&&p.layer==='M10')||(game==='Base'&&p.layer!=='M10'))&&
+  (completion==='all'||(completion==='done'?isPoiDone(p):!isPoiDone(p)))&&
+  (!q||p.name.toLowerCase().includes(q)||p.region.toLowerCase().includes(q)||p.kind.includes(q));
+}
 function loadPoiData(data){
   const previousPoiData=poiData;
   const incomingPoiData=buildPoiData(data);
@@ -958,6 +971,7 @@ function focusPoi(id){
 
   $('mapLayer').value=p.layer;
   $('mapGame').value=p.layer==='M10'?'SOTE':'Base';
+  $('mapRegion').value=[...$('mapRegion').options].some(o=>o.value===p.region)?p.region:'all';
   $('mapCompletion').value='all';
   $('mapSearch').value='';
 
