@@ -748,13 +748,34 @@ function opts(kinds,cur){
  .map(x=>`<option value="${x.ix}" ${x.id==cur?"selected":""}>${esc(x.n)}</option>`)
  .join("");
 }
+function isValidEquippedItem(slot,id){
+ if(!id)return true;
+
+ const item=M[id];
+
+ if(!item)return false;
+
+ if(slot==="rh"||slot==="lh"){
+  return item.k==="weapon"||item.k==="shield";
+ }
+
+ if(slot==="tal"){
+  return item.k==="talisman";
+ }
+
+ return SK.includes(slot)&&item.k===slot;
+}
 function setEq(g,i,v){
  let k=null;
 
  if(v!==""){
   const item=DB[+v];
 
-  if(!item||!S.own[item.id]){
+  if(
+   !item||
+   !S.own[item.id]||
+   !isValidEquippedItem(g,item.id)
+  ){
    rEq();
    return;
   }
@@ -845,9 +866,12 @@ function sanitizeEquippedInventory(){
 
   if(Array.isArray(value)){
    S.eq[slot]=value.map(id=>
-    id&&S.own[id]?id:null
+    id&&S.own[id]&&isValidEquippedItem(slot,id)?id:null
    );
-  }else if(value&&!S.own[value]){
+  }else if(
+   value&&
+   (!S.own[value]||!isValidEquippedItem(slot,value))
+  ){
    S.eq[slot]=null;
   }
  });
