@@ -724,12 +724,23 @@ function own(i,v){
    }
   });
 
-  // Unequip the item from every equipment slot.
+  // Unequip the item and clear settings from affected hand slots.
   Object.keys(S.eq||{}).forEach(slot=>{
    const value=S.eq[slot];
 
    if(Array.isArray(value)){
-    S.eq[slot]=value.map(id=>id===item.id?null:id);
+    S.eq[slot]=value.map((id,index)=>{
+     if(id!==item.id)return id;
+
+     if(slot==="rh"||slot==="lh"){
+      const handSlot=slot+index;
+
+      if(S.th)delete S.th[handSlot];
+      if(S.wa)delete S.wa[handSlot];
+     }
+
+     return null;
+    });
    }else if(value===item.id){
     S.eq[slot]=null;
    }
