@@ -494,7 +494,11 @@ if (
     status.classList.add('warn');
   }
 
-  return;
+  return [
+    'Character 1',
+    'Character 2',
+    'Character 3'
+  ];
 }
   const names = Array.isArray(PR.names)
     ? PR.names.slice(0, 3)
