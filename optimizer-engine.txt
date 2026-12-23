@@ -516,7 +516,6 @@ function cOut(){
  $("cout").innerHTML=h}
 
 /* Inventory compatibility */
-function cats(){}
 
 function own(i,v){
  const item=DB[i];
