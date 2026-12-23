@@ -832,6 +832,18 @@ function sanitizeEquippedInventory(){
  }
 
  S.sp=S.sp.filter(id=>!!S.own[id]);
+
+ if(!S.wa||typeof S.wa!=="object"){
+  S.wa={};
+ }
+
+ Object.keys(S.wa).forEach(slot=>{
+  const ash=S.wa[slot]?.ash;
+
+  if(ash&&!S.own[ash]){
+   delete S.wa[slot].ash;
+  }
+ });
 }
 
 const inventoryLoaded=loadSharedInventory();
@@ -875,6 +887,8 @@ window.addEventListener("storage",event=>{
   }
 
   applySharedInventory(parsed);
+
+  sanitizeEquippedInventory();
 
   rInv();
   rEq();
