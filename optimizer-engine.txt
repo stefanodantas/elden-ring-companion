@@ -562,7 +562,16 @@ Confessor:{a:[10,13,10,12,12,9,14,9],rh:["Broadsword","Finger Seal"],lh:["Blue C
 "Idus Knight":{a:[10,12,11,13,15,8,11,6],rh:["Idus Sword"],lh:["Silver Grooved Shield"],arm:["Silver Grooved Helm","Silver Grooved Armor","Silver Grooved Gauntlets","Silver Grooved Greaves"]},
 Wretch:{a:[10,10,10,10,10,10,10,10],rh:["Spiked Club"]}};
 const nz=s=>s.toLowerCase().replace(/[^a-z0-9]/g,""),fnd=(k,n)=>DB.find(x=>x.k==k&&nz(x.n)==nz(n));
-function pfOpts(){$("pf").innerHTML=PR.names.map((n,i)=>`<option value="${i}" ${i==PR.cur?"selected":""}>${i+1}. ${esc(n||"Character "+(i+1))}</option>`).join("");$("pn").value=PR.names[PR.cur];$("cl").innerHTML='<option value="">Starting class…</option>'+Object.keys(CLS).map(k=>`<option value="${k}" ${k==S.cls?"selected":""}>${k}</option>`).join("")}function swProf(i){
+function pfOpts(){
+ const pf=$("pf");
+ if(pf)pf.innerHTML=PR.names.map((n,i)=>`<option value="${i}" ${i==PR.cur?"selected":""}>${i+1}. ${esc(n||"Character "+(i+1))}</option>`).join("");
+
+ const pn=$("pn");
+ if(pn)pn.value=PR.names[PR.cur];
+
+ const cl=$("cl");
+ if(cl)cl.innerHTML='<option value="">Starting class…</option>'+Object.keys(CLS).map(k=>`<option value="${k}" ${k==S.cls?"selected":""}>${k}</option>`).join("");
+}function swProf(i){
  if(typeof window.switchCharacter==="function"){
   window.switchCharacter(i);
  }
@@ -575,10 +584,23 @@ function applyClass(){const c=$("cl").value;if(!c||!CLS[c])return;const C=CLS[c]
  (C.sp||[]).forEach(n=>{const x=fnd("spell",n);if(x){S.own[x.id]=1;S.sp.push(x.id)}});
  save();rChar()}
 /* Character */
-function rChar(){pfOpts();
- $("attrs").innerHTML=AN.map(a=>`<div><small>${ANF[a]}</small><input type="number" min="1" max="99" value="${S.att[a]}" oninput="S.att['${a}']=+this.value||0;save();cOut()"></div>`).join("");rBoost();cOut()}
+function rChar(){
+ pfOpts();
+
+ const attrs=$("attrs");
+ if(attrs)attrs.innerHTML=AN.map(a=>`<div><small>${ANF[a]}</small><input type="number" min="1" max="99" value="${S.att[a]}" oninput="S.att['${a}']=+this.value||0;save();cOut()"></div>`).join("");
+
+ rBoost();
+ cOut();
+}
 function tg(a,v){if(v){if(!S.kt.includes(a))S.kt.push(a);if(S.kt.length>2)S.kt.shift()}else S.kt=S.kt.filter(x=>x!=a);save();rBoost();cOut()}
-function rBoost(){$("gr").value=S.gr||"";$("kts").innerHTML=["STR","DEX","INT","FAI"].map(a=>`<label class="sm"><input type="checkbox" ${S.kt.includes(a)?"checked":""} onchange="tg('${a}',this.checked)">${ANF[a]}-knot</label>`).join("")}
+function rBoost(){
+ const gr=$("gr");
+ if(gr)gr.value=S.gr||"";
+
+ const kts=$("kts");
+ if(kts)kts.innerHTML=["STR","DEX","INT","FAI"].map(a=>`<label class="sm"><input type="checkbox" ${S.kt.includes(a)?"checked":""} onchange="tg('${a}',this.checked)">${ANF[a]}-knot</label>`).join("");
+}
 function cOut(){
  const A=att(),L=load(),pct=L.used/L.max*100,roll=pct<30?"Light":pct<70?"Medium":pct<100?"Heavy":"Overloaded";
  const E=eqi(),arm=E.filter(x=>SK.includes(x.k));
@@ -592,7 +614,7 @@ function cOut(){
  h+=`<div class="card"><h3>Defense (armor)</h3><table>${DT.map((n,i)=>`<tr><td>${n} negation</td><td>${neg[i].toFixed(1)}%</td></tr>`).join("")}${RS.map((n,i)=>`<tr><td>${n} (armor)</td><td>${rs[i]}</td></tr>`).join("")}<tr><td>Poise</td><td>${po.toFixed(1)}</td></tr></table><small>Negation is combined piece by piece. Defense gained from attributes and level is not included: no verified formulas.</small></div>`;
  const hands=[["rh","R"],["lh","L"]].flatMap(([g,t])=>S.eq[g].map((k,i)=>M[k]?{x:M[k],th:!!S.th[g+i],s:t+(i+1),sl:g+i}:null)).filter(Boolean);
  h+=`<div class="card"><h3>Offense (weapons and shields)</h3>${hands.length?hands.map(o=>`<div class="row"><div class="g"><b>${esc(o.x.n)}</b><small>${o.s}${o.th?" · 2H":""} · ${esc(o.x.t)}</small>${offT(o)}${o.x.sk&&!(S.wa[o.sl]||{}).ash?`<small>Skill: ${esc(o.x.sk)}</small>`:""}${badge(o.x,o.th)}</div></div>`).join(""):'<p class="m">No weapons equipped.</p>'}<small>Attack rating comes from the game parameter tables: upgrade level, affinity, your attributes and two-handing. Status buildup is not included. Choose affinity and upgrade in the Equipment tab.</small></div>`;
- $("cout").innerHTML=h}
+ const cout=$("cout");if(cout)cout.innerHTML=h}
 
 /* Inventory compatibility */
 
