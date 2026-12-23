@@ -204,6 +204,21 @@ for(let i=0;i<3;i++){
   const migratedProfile={...legacyProfile};
   const legacyInventory=migratedProfile.own;
 
+  if(
+   Object.prototype.hasOwnProperty.call(migratedProfile,"own")&&
+   !isProfileObject(legacyInventory)
+  ){
+   console.warn(
+    `Character ${i+1} legacy inventory has an invalid format. Original data was preserved.`
+   );
+
+   if(i===PR.cur){
+    currentProfileWriteBlocked=true;
+   }
+
+   continue;
+  }
+
   delete migratedProfile.own;
 
   if(isProfileObject(legacyInventory)){
