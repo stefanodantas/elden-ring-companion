@@ -987,21 +987,41 @@ function run(all){const P_=all?"a_":"";S.mode=$(P_+"mode").value;S.dt=+$(P_+"dt"
  const neg=DT.map((n,i)=>(1-P.reduce((a,x)=>a*(1-x.d[i]/100),1))*100),rs=RS.map((n,i)=>P.reduce((a,x)=>a+x.r[i],0)),po=P.reduce((a,x)=>a+x.p,0);
  out.innerHTML=`<div class="card"><h3>Best set</h3>`+SK.map((k,j)=>`<div class="row"><div class="g"><small>${KN[k]}</small><b>${pick[j]?esc(pick[j].n):"— none —"}</b>${all&&pick[j]?`<small class="${S.own[pick[j].id]?"ok":"bad"}">${S.own[pick[j].id]?"✓ found":"not found yet"}</small>${pick[j].l?`<details><summary><small>Where to get</small></summary><small>${esc(pick[j].l)}</small></details>`:""}`:""}</div><small>${pick[j]?pick[j].w+" wt":""}</small></div>`).join("")+`<p>Armor weight <b>${tw.toFixed(1)}</b> of ${bud.toFixed(1)} budget<br>Total load <b>${tot.toFixed(1)}</b> / ${L.max.toFixed(1)} (${(tot/L.max*100).toFixed(1)}%)<br>Poise <b>${po.toFixed(1)}</b></p><button class="pri" onclick="useSet()">Equip this set</button></div><div class="card"><h3>Totals</h3><table>${DT.map((n,i)=>`<tr><td>${n} negation</td><td>${neg[i].toFixed(1)}%</td></tr>`).join("")}${RS.map((n,i)=>`<tr><td>${n}</td><td>${rs[i]}</td></tr>`).join("")}</table><small>Negation is combined piece by piece (multiplicatively), like the game does.</small></div>`}
 function useSet(){
+ const previousEquipment=JSON.parse(JSON.stringify(S.eq));
+
  SK.forEach((k,j)=>{
   const item=window.PK[j];
 
   S.eq[k]=item&&S.own[item.id]?item.id:null;
  });
 
- save();
+ if(!save()){
+  S.eq=previousEquipment;
+  rEq();
+
+  const output=$(window.PKA?"a_res":"res");
+
+  if(output){
+   output.insertAdjacentHTML(
+    "afterbegin",
+    '<p class="bad">Could not save the equipment changes. Your previous equipment was restored.</p>'
+   );
+  }
+
+  return;
+ }
+
  rEq();
 
- $(window.PKA?"a_res":"res").insertAdjacentHTML(
-  "afterbegin",
-  '<p class="ok">Owned items equipped. Items not found in your inventory were skipped.</p>'
- );
-}
+ const output=$(window.PKA?"a_res":"res");
 
+ if(output){
+  output.insertAdjacentHTML(
+   "afterbegin",
+   '<p class="ok">Owned items equipped. Items not found in your inventory were skipped.</p>'
+  );
+ }
+}
 function sanitizeEquippedInventory(){
  if(!S.eq||typeof S.eq!=="object"||Array.isArray(S.eq)){
   S.eq={};
