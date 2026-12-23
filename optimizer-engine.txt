@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
 
 <div class="sec" id="s2"><h2>Equipment</h2>
  <small>Choose from the items you have found. Two-handing counts STR ×1.5 (rounded down). Each hand has 3 slots, as in the game.</small>
- <label class="sm"><input type="checkbox" id="ao" onchange="S.ao=this.checked;save();rEq()"> Show all owned Ashes of War (ignore compatibility)</label>
+ <label class="sm"><input type="checkbox" id="ao" onchange="setShowAllAshes(this.checked)"> Show all owned Ashes of War (ignore compatibility)</label>
  <div id="eqx"></div></div>
 
 <div class="sec" id="s3"><h2>Optimize armor</h2>
@@ -1093,6 +1093,17 @@ function spellsHTML(){const used=spUsed(),free=S.ms-used,A=att().t;
  return `<h3>Spells</h3><div class="row"><div class="g"><small>Memory slots (2 at the start, +1 per Memory Stone, up to 10)</small><input type="number" min="2" max="10" value="${S.ms}" onchange="setMemorySlots(this.value)"></div></div><small>Slots used ${used} / ${S.ms}${used>S.ms?" (over the limit)":""}</small>`
  +S.sp.map((k,i)=>{const x=M[k];if(!x)return"";const n=need(x);return`<div class="row"><div class="g"><b>${esc(x.n)}</b><small>${x.t} · ${x.sub} · ${x.sl} slot${x.sl>1?"s":""} · FP ${x.fp}${reqT(x)}</small><small>${esc(x.e)}</small>${n?`<small class="bad">✗ Cannot cast. Needs ${n}</small>`:'<small class="ok">✓ You can cast this</small>'}</div><button class="x" onclick="removeSpell(${i})">✕</button></div>`}).join("")
  +`<div class="row"><div class="g"><select onchange="addSpell(this.value)"><option value="">Add a spell…</option>${opts}</select></div></div>`}
+function setShowAllAshes(value){
+ const previousValue=!!S.ao;
+ S.ao=!!value;
+
+ if(!save()){
+  S.ao=previousValue;
+ }
+
+ $("ao").checked=!!S.ao;
+ rEq();
+}
 function setTwoHand(slot,value){
  if(!/^(rh|lh)[0-2]$/.test(slot))return;
 
@@ -1140,7 +1151,36 @@ function setRoll(value,advanced){
 }
 function budTxt(){const L=load(true),b=L.max*S.roll-L.used,tx=`Max load ${L.max.toFixed(1)} · weapons and talismans ${L.used.toFixed(1)} · armor budget ${b.toFixed(1)}`;$("bud").textContent=tx;if($("a_bud"))$("a_bud").textContent=tx}
 function initOpt2(){$("a_roll").value=S.roll;$("a_dt").innerHTML=DT.map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("a_rs").innerHTML=RS.map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("a_mode").value=S.mode;$("a_dt").value=S.dt;$("a_rs").value=S.rs;$("a_pw").value=S.pw;modeUI2();budTxt()}
-function modeUI2(){S.mode=$("a_mode").value;$("a_dtw").style.display=S.mode=="type"?"":"none";$("a_rsw").style.display=S.mode=="status"?"":"none";save()}
+function setMode(value){
+ const allowed=["type","phys","status","poise"];
+ const previousValue=S.mode;
+
+ if(!allowed.includes(value)){
+  value=previousValue;
+ }
+
+ S.mode=value;
+
+ if(!save()){
+  S.mode=previousValue;
+ }
+
+ if($("mode"))$("mode").value=S.mode;
+ if($("a_mode"))$("a_mode").value=S.mode;
+
+ if($("dtw"))$("dtw").style.display=S.mode=="type"?"":"none";
+ if($("rsw"))$("rsw").style.display=S.mode=="status"?"":"none";
+ if($("a_dtw"))$("a_dtw").style.display=S.mode=="type"?"":"none";
+ if($("a_rsw"))$("a_rsw").style.display=S.mode=="status"?"":"none";
+}
+
+function modeUI2(){
+ setMode($("a_mode").value);
+}
+
+function modeUI(){
+ setMode($("mode").value);
+}
 function initOpt(){
  const dt=$("dt"),rs=$("rs"),mode=$("mode"),pw=$("pw");
 
@@ -1156,7 +1196,36 @@ function initOpt(){
 
  modeUI();
 }
-function modeUI(){S.mode=$("mode").value;$("dtw").style.display=S.mode=="type"?"":"none";$("rsw").style.display=S.mode=="status"?"":"none";save()}
+function setMode(value){
+ const allowed=["type","phys","status","poise"];
+ const previousValue=S.mode;
+
+ if(!allowed.includes(value)){
+  value=previousValue;
+ }
+
+ S.mode=value;
+
+ if(!save()){
+  S.mode=previousValue;
+ }
+
+ if($("mode"))$("mode").value=S.mode;
+ if($("a_mode"))$("a_mode").value=S.mode;
+
+ if($("dtw"))$("dtw").style.display=S.mode=="type"?"":"none";
+ if($("rsw"))$("rsw").style.display=S.mode=="status"?"":"none";
+ if($("a_dtw"))$("a_dtw").style.display=S.mode=="type"?"":"none";
+ if($("a_rsw"))$("a_rsw").style.display=S.mode=="status"?"":"none";
+}
+
+function modeUI2(){
+ setMode($("a_mode").value);
+}
+
+function modeUI(){
+ setMode($("mode").value);
+}
 const sd=v=>-100*Math.log(1-Math.min(v,98)/100);
 function score(x){if(S.mode=="poise")return x.p;let s=S.mode=="type"?sd(x.d[S.dt]):S.mode=="phys"?(sd(x.d[0])+sd(x.d[1])+sd(x.d[2])+sd(x.d[3]))/4:x.r[S.rs];return s+S.pw*x.p}
 function run(all){const P_=all?"a_":"";S.mode=$(P_+"mode").value;S.dt=+$(P_+"dt").value;S.rs=+$(P_+"rs").value;S.pw=parseFloat($(P_+"pw").value)||0;S.roll=+$(P_+"roll").value;save();
