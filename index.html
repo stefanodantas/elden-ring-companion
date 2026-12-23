@@ -663,7 +663,16 @@ function switchCharacter(index) {
         ) ||
         (
           parsedProfile.data !== undefined &&
-          !Array.isArray(parsedProfile.data)
+          (
+            !Array.isArray(parsedProfile.data) ||
+            parsedProfile.data.some(entry =>
+              entry !== null &&
+              (
+                typeof entry !== 'object' ||
+                Array.isArray(entry)
+              )
+            )
+          )
         )
         )
       ) {
