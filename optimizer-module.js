@@ -517,9 +517,33 @@ syncProfile(profile) {
     typeof value === 'object' &&
     !Array.isArray(value);
 
+  const validItemSlots = (slots, expectedLength) =>
+    slots === undefined ||
+    (
+      Array.isArray(slots) &&
+      slots.length === expectedLength &&
+      slots.every(item => item === null || typeof item === 'string')
+    );
+
+  const validArmorSlots = eq =>
+    ['head', 'chest', 'arms', 'legs'].every(slot =>
+      eq[slot] === undefined ||
+      eq[slot] === null ||
+      typeof eq[slot] === 'string'
+    );
+
   if (
     (profile.att !== undefined && !isObject(profile.att)) ||
     (profile.eq !== undefined && !isObject(profile.eq)) ||
+    (
+      isObject(profile.eq) &&
+      (
+        !validItemSlots(profile.eq.rh, 3) ||
+        !validItemSlots(profile.eq.lh, 3) ||
+        !validItemSlots(profile.eq.tal, 4) ||
+        !validArmorSlots(profile.eq)
+      )
+    ) ||
     (profile.kt !== undefined && !Array.isArray(profile.kt)) ||
     (profile.sp !== undefined && !Array.isArray(profile.sp)) ||
     (profile.th !== undefined && !isObject(profile.th)) ||
