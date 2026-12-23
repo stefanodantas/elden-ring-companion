@@ -559,7 +559,30 @@ const reqT=x=>{const r=x.q.map((q,i)=>q?AT[i]+" "+q:"").filter(Boolean);return r
 
 const STAT=["str","dex","int","fai","arc"],AFF={"-1":"Unique",0:"Standard",1:"Heavy",2:"Keen",3:"Quality",4:"Fire",5:"Flame Art",6:"Lightning",7:"Sacred",8:"Magic",9:"Cold",10:"Poison",11:"Blood",12:"Occult"};
 function cv(P,v){if(!P)return 0;if(v<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[m,g,j]=P[i];if(v<=m){let r=(v-a)/(m-a);r=j>0?Math.pow(r,j):1-Math.pow(1-r,-j);return b+(g-b)*r}}return P[P.length-1][1]}
-function wsel(x,sl){const E=WCX[x.ix];if(!E)return null;const w=S.wa[sl]||{},ash=w.ash&&S.own[w.ash]&&M[w.ash],af=ash&&E.some(z=>z[0]==ash.af)?ash.af:w.af,e=E.find(z=>z[0]==af)||E.find(z=>z[0]==0)||E[0],rt=WT.rf[e[3]],max=rt?rt.length-1:0;return{e,E,max,ash,up:Math.min(w.up==null?max:w.up,max)}}
+function wsel(x,sl){
+ const E=WCX[x.ix];
+ if(!E)return null;
+
+ const w=S.wa[sl]||{};
+ const candidate=w.ash&&S.own[w.ash]&&M[w.ash];
+
+ const ash=candidate&&
+  (S.ao||candidate.cp.includes(x.t))
+  ?candidate:null;
+
+ const af=ash&&E.some(z=>z[0]==ash.af)?ash.af:w.af;
+ const e=E.find(z=>z[0]==af)||E.find(z=>z[0]==0)||E[0];
+ const rt=WT.rf[e[3]];
+ const max=rt?rt.length-1:0;
+
+ return{
+  e,
+  E,
+  max,
+  ash,
+  up:Math.min(w.up==null?max:w.up,max)
+ };
+}
 function calc(x,sl,th){const o=wsel(x,sl);if(!o||!WT.rf[o.e[3]])return null;const A=att().t,V={str:A.STR,dex:A.DEX,int:A.INT,fai:A.FAI,arc:A.ARC};if(th)V.str=Math.floor(V.str*1.5);
  const lv=WT.rf[o.e[3]][o.up],ok=!miss(x,th).length,aec=WT.aec[o.e[4]]||{},sc={};o.e[2].forEach(([s,c])=>{sc[s]=c*lv[5+STAT.indexOf(s)]});
  const ar=[0,0,0,0,0];o.e[1].forEach(([t,v])=>{const b=v*lv[t];let bo=0;if(ok)(aec[t]||[]).forEach(s=>{if(sc[s])bo+=b*sc[s]*cv(WT.cg[o.e[5][t]||0],V[s])});ar[t]=ok?b+bo:b*0.6});
