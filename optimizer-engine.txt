@@ -868,7 +868,7 @@ function useSet(){
 }
 
 function sanitizeEquippedInventory(){
- if(!S.eq||typeof S.eq!=="object"){
+ if(!S.eq||typeof S.eq!=="object"||Array.isArray(S.eq)){
   S.eq={};
  }
 
@@ -895,18 +895,58 @@ function sanitizeEquippedInventory(){
   !!S.own[id]&&M[id]?.k==="spell"
  );
 
- if(!S.wa||typeof S.wa!=="object"){
+ if(!S.th||typeof S.th!=="object"||Array.isArray(S.th)){
+  S.th={};
+ }
+
+ Object.keys(S.th).forEach(slot=>{
+  if(
+   !/^(rh|lh)[0-2]$/.test(slot)||
+   typeof S.th[slot]!=="boolean"
+  ){
+   delete S.th[slot];
+  }
+ });
+
+ if(!S.wa||typeof S.wa!=="object"||Array.isArray(S.wa)){
   S.wa={};
  }
 
  Object.keys(S.wa).forEach(slot=>{
-  const ash=S.wa[slot]?.ash;
+  const settings=S.wa[slot];
+
+  if(
+   !/^(rh|lh)[0-2]$/.test(slot)||
+   !settings||
+   typeof settings!=="object"||
+   Array.isArray(settings)||
+   !Object.keys(settings).every(field=>
+    ["af","up","ash"].includes(field)
+   )||
+   (
+    settings.af!==undefined&&
+    (!Number.isInteger(settings.af)||settings.af< -1||settings.af>12)
+   )||
+   (
+    settings.up!==undefined&&
+    (!Number.isInteger(settings.up)||settings.up<0||settings.up>25)
+   )||
+   (
+    settings.ash!==undefined&&
+    typeof settings.ash!=="string"
+   )
+  ){
+   delete S.wa[slot];
+   return;
+  }
+
+  const ash=settings.ash;
 
   if(
    ash&&
    (!S.own[ash]||M[ash]?.k!=="ash")
   ){
-   delete S.wa[slot].ash;
+   delete settings.ash;
   }
  });
 }
