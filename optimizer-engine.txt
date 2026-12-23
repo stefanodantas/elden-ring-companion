@@ -161,11 +161,19 @@ PR.data=Array.from({length:3},(_,i)=>
 
 // Restore only independently stored character profiles.
 // Legacy shared profiles must never be assigned to a character.
+// Preserve legacy profiles before restoring individual character profiles.
+const legacyProfiles=Array.isArray(PR.data)
+ ?Array.from({length:3},(_,i)=>
+   isProfileObject(PR.data[i])?PR.data[i]:null
+  )
+ :[null,null,null];
+
+// Restore or safely migrate each character independently.
+PR.data=Array.from({length:3},()=>null);
+
 for(let i=0;i<3;i++){
  const profileKey=
   `erc-character-${i}-optimizer-profile-v1`;
-
- PR.data[i]=null;
 
  try{
   const raw=localStorage.getItem(profileKey);
@@ -180,10 +188,51 @@ for(let i=0;i<3;i++){
      `Character ${i+1} optimizer profile has an invalid format.`
     );
    }
+
+   continue;
   }
+
+  const legacyProfile=legacyProfiles[i];
+
+  if(!isProfileObject(legacyProfile))continue;
+
+  const migratedProfile={...legacyProfile};
+  const legacyInventory=migratedProfile.own;
+
+  delete migratedProfile.own;
+
+  if(isProfileObject(legacyInventory)){
+   const inventoryKey=
+    `erc-character-${i}-btll-inventory-v1`;
+
+   if(localStorage.getItem(inventoryKey)===null){
+    const found={};
+
+    Object.entries(legacyInventory).forEach(([id,value])=>{
+     const item=M[id];
+
+     if(value&&item){
+      found[String(item.ix)]=true;
+     }
+    });
+
+    localStorage.setItem(
+     inventoryKey,
+     JSON.stringify(found)
+    );
+   }
+  }
+
+  localStorage.setItem(
+   profileKey,
+   JSON.stringify(migratedProfile)
+  );
+
+  PR.data[i]=migratedProfile;
+
  }catch(e){
   console.warn(
-   `Character ${i+1} optimizer profile could not be restored.`,
+   `Character ${i+1} legacy profile could not be safely migrated. Original data was preserved.`,
    e
   );
  }
