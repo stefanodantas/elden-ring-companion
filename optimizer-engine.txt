@@ -439,8 +439,6 @@ const save=()=>{
 
   const profile={...S};
 
-  const profile={...S};
-
   delete profile.own;
 
   const currentIndex=expectedCharacterIndex;
