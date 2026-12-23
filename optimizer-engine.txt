@@ -736,13 +736,73 @@ function pfOpts(){
   window.switchCharacter(i);
  }
 }
-function applyClass(){const c=$("cl").value;if(!c||!CLS[c])return;const C=CLS[c];AN.forEach((a,i)=>S.att[a]=C.a[i]);S.cls=c;
- S.eq={rh:[null,null,null],lh:[null,null,null],head:null,chest:null,arms:null,legs:null,tal:[null,null,null,null]};S.th={};S.wa={};S.sp=[];S.ms=2;
- (C.rh||[]).forEach((n,i)=>{const x=fnd("weapon",n)||fnd("shield",n);if(x&&i<3){S.own[x.id]=1;S.eq.rh[i]=x.id}});
- (C.lh||[]).forEach((n,i)=>{const x=fnd("shield",n)||fnd("weapon",n);if(x&&i<3){S.own[x.id]=1;S.eq.lh[i]=x.id}});
- SK.forEach((k,i)=>{const n=C.arm&&C.arm[i],x=n&&fnd(k,n);if(x){S.own[x.id]=1;S.eq[k]=x.id}});
- (C.sp||[]).forEach(n=>{const x=fnd("spell",n);if(x){S.own[x.id]=1;S.sp.push(x.id)}});
- save();rChar()}
+function applyClass(){
+ const c=$("cl").value;
+ if(!c||!CLS[c])return;
+
+ const C=CLS[c];
+
+ // Start with only the selected class's starting inventory.
+ S.own={};
+
+ AN.forEach((a,i)=>S.att[a]=C.a[i]);
+ S.cls=c;
+
+ S.eq={
+  rh:[null,null,null],
+  lh:[null,null,null],
+  head:null,
+  chest:null,
+  arms:null,
+  legs:null,
+  tal:[null,null,null,null]
+ };
+
+ S.th={};
+ S.wa={};
+ S.sp=[];
+ S.ms=2;
+
+ (C.rh||[]).forEach((n,i)=>{
+  const x=fnd("weapon",n)||fnd("shield",n);
+
+  if(x&&i<3){
+   S.own[x.id]=1;
+   S.eq.rh[i]=x.id;
+  }
+ });
+
+ (C.lh||[]).forEach((n,i)=>{
+  const x=fnd("shield",n)||fnd("weapon",n);
+
+  if(x&&i<3){
+   S.own[x.id]=1;
+   S.eq.lh[i]=x.id;
+  }
+ });
+
+ SK.forEach((k,i)=>{
+  const n=C.arm&&C.arm[i];
+  const x=n&&fnd(k,n);
+
+  if(x){
+   S.own[x.id]=1;
+   S.eq[k]=x.id;
+  }
+ });
+
+ (C.sp||[]).forEach(n=>{
+  const x=fnd("spell",n);
+
+  if(x){
+   S.own[x.id]=1;
+   S.sp.push(x.id);
+  }
+ });
+
+ save();
+ rChar();
+}
 /* Character */
 function rChar(){
  pfOpts();
