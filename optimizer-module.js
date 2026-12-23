@@ -424,7 +424,6 @@ const factory = new Function(
           applyClass,
           cOut,
           rInv,
-          tickAll,
           rEq,
           modeUI,
           run,
