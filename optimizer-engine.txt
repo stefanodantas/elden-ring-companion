@@ -647,6 +647,21 @@ function wset(sl,f,v){
  rEq();
 }
 function wash(sl,v){
+ if(!/^(rh|lh)[0-2]$/.test(sl)){
+  rEq();
+  return;
+ }
+
+ const hand=sl.slice(0,2);
+ const index=Number(sl[2]);
+ const weaponId=S.eq?.[hand]?.[index];
+ const weapon=weaponId&&M[weaponId];
+
+ if(!weapon||weapon.k!=="weapon"||!S.own[weaponId]){
+  rEq();
+  return;
+ }
+
  const w=S.wa[sl]=S.wa[sl]||{};
 
  if(v===""){
@@ -654,7 +669,13 @@ function wash(sl,v){
  }else{
   const item=DB[+v];
 
-  if(!item||item.k!=="ash"||!S.own[item.id]){
+  if(
+   !item||
+   item.k!=="ash"||
+   !S.own[item.id]||
+   !Array.isArray(item.cp)||
+   (!S.ao&&!item.cp.includes(weapon.t))
+  ){
    rEq();
    return;
   }
