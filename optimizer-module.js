@@ -485,7 +485,7 @@ syncInventory(found) {
     validInventory[key] = true;
   });
 
-  const previousProfile = { ...S };
+const previousProfile = JSON.parse(JSON.stringify(S));
   delete previousProfile.own;
 
   const previousProfileJSON =
