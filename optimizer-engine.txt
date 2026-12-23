@@ -754,13 +754,35 @@ window.addEventListener("storage",event=>{
  if(event.key!==sharedInventoryKey())return;
 
  try{
-  applySharedInventory(JSON.parse(event.newValue||"{}"));
- }catch(e){
-  applySharedInventory({});
- }
+  if(event.newValue===null){
+   throw new Error("Saved inventory was removed.");
+  }
 
- rInv();
- rEq();
+  const parsed=JSON.parse(event.newValue);
+
+  if(
+   !parsed||
+   typeof parsed!=="object"||
+   Array.isArray(parsed)||
+   !Object.entries(parsed).every(([ix,value])=>
+    DB.some(item=>String(item.ix)===ix)&&
+    (value===true||value===1)
+   )
+  ){
+   throw new Error("Invalid saved inventory structure.");
+  }
+
+  applySharedInventory(parsed);
+
+  rInv();
+  rEq();
+
+ }catch(e){
+  console.warn(
+   "Invalid inventory update received. The current inventory was preserved.",
+   e
+  );
+ }
 });
 </script><script>
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
