@@ -439,6 +439,7 @@ const factory = new Function(
           useSet,
           budTxt,
 
+
 syncInventory(found) {
   if (
     !Number.isInteger(expectedCharacterIndex) ||
@@ -450,6 +451,7 @@ syncInventory(found) {
     );
     return false;
   }
+
   if (
     !found ||
     typeof found !== 'object' ||
@@ -459,12 +461,10 @@ syncInventory(found) {
       'Warning: Invalid inventory data received. The current inventory was preserved.',
       true
     );
-
     return false;
   }
 
   const validInventory = {};
-
   const inventoryEntries = Object.entries(found);
 
   if (
@@ -478,7 +478,6 @@ syncInventory(found) {
       'Warning: Invalid inventory entries received. The current inventory was preserved.',
       true
     );
-
     return false;
   }
 
@@ -486,16 +485,48 @@ syncInventory(found) {
     validInventory[key] = true;
   });
 
-  applySharedInventory(validInventory);
+  const previousProfile = { ...S };
+  delete previousProfile.own;
 
+  const previousProfileJSON =
+    JSON.stringify(previousProfile);
+
+  applySharedInventory(validInventory);
   sanitizeEquippedInventory();
 
-  if (!save()) {
-    setStatus(
-      'Warning: Inventory was synchronized, but the updated equipment could not be saved.',
-      true
-    );
-    return false;
+  const nextProfile = { ...S };
+  delete nextProfile.own;
+
+  const nextProfileJSON =
+    JSON.stringify(nextProfile);
+
+  if (nextProfileJSON !== previousProfileJSON) {
+    if (currentProfileWriteBlocked) {
+      setStatus(
+        'Warning: Equipment was updated in memory, but the existing character profile could not be safely saved.',
+        true
+      );
+      return false;
+    }
+
+    try {
+      const profileKey =
+        `erc-character-${expectedCharacterIndex}-optimizer-profile-v1`;
+
+      localStorage.setItem(
+        profileKey,
+        nextProfileJSON
+      );
+
+      PR.data[expectedCharacterIndex] = nextProfile;
+
+    } catch (error) {
+      setStatus(
+        'Warning: Updated equipment could not be saved.',
+        true
+      );
+      return false;
+    }
   }
 
   rInv();
