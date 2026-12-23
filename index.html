@@ -1571,10 +1571,19 @@ document.querySelectorAll('[data-item]').forEach(c=>
     const itemKey=c.dataset.item;
     const previousValue=!!inventory[itemKey];
 
-    inventory[itemKey]=c.checked;
+    if(c.checked){
+      inventory[itemKey]=true;
+    }else{
+      delete inventory[itemKey];
+    }
 
     if(!writeStore(STORAGE.inventory,inventory)){
-      inventory[itemKey]=previousValue;
+      if(previousValue){
+        inventory[itemKey]=true;
+      }else{
+        delete inventory[itemKey];
+      }
+
       c.checked=previousValue;
       return;
     }
@@ -1667,7 +1676,22 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 $('installApp').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installApp').hidden=true;});
 window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;});
 
-async function init(){try{initLeafletMap()}catch(e){$('mapCaption').textContent='Map renderer unavailable. Reload with an internet connection.';console.error(e)}renderLayers();renderMap();renderCollectibles();updateSummary();try{await loadCommunityCoordinates();}catch(e){console.warn(e)}try{await loadQuestlines();}catch(e){console.warn(e)}try{const r=await fetch(DB_URL);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected database format');DB=data.map((x,i)=>({...x,ix:x.ix??String(i)}));$('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';renderItems();updateSummary();}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
+async function init(){try{initLeafletMap()}catch(e){$('mapCaption').textContent='Map renderer unavailable. Reload with an internet connection.';console.error(e)}renderLayers();renderMap();renderCollectibles();updateSummary();try{await loadCommunityCoordinates();}catch(e){console.warn(e)}try{await loadQuestlines();}catch(e){console.warn(e)}try{const r=await fetch(DB_URL);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected database format');DB=data.map((x,i)=>({...x,ix:x.ix??String(i)}));const cleanInventory=Object.fromEntries(
+  Object.entries(inventory).filter(([key,value])=>
+    DB.some(item=>String(item.ix)===key)&&
+    (value===true||value===1)
+  )
+);
+
+if(JSON.stringify(cleanInventory)!==JSON.stringify(inventory)){
+  const previousInventory=inventory;
+  inventory=cleanInventory;
+
+  if(!writeStore(STORAGE.inventory,inventory)){
+    inventory=previousInventory;
+  }
+}
+                                                                                                                                                                                                                                                                                                                                                         $('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';renderItems();updateSummary();}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
 init();
 </script>
 <script src="./optimizer-module.js"></script>
