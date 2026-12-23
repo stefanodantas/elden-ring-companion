@@ -573,6 +573,7 @@ syncProfile(profile) {
   next.own = currentInventory;
 
   S = next;
+  sanitizeEquippedInventory();
   PR.data[PR.cur] = S;
 
   rChar();
