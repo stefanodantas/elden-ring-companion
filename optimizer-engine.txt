@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
 
 <div class="sec" id="s2"><h2>Equipment</h2>
  <small>Choose from the items you have found. Two-handing counts STR ×1.5 (rounded down). Each hand has 3 slots, as in the game.</small>
- <label class="sm"><input type="checkbox" id="ao" onchange="S.ao=this.checked;save();rEq()"> Show all Ashes of War (ignore found and compatibility)</label>
+ <label class="sm"><input type="checkbox" id="ao" onchange="S.ao=this.checked;save();rEq()"> Show all owned Ashes of War (ignore compatibility)</label>
  <div id="eqx"></div></div>
 
 <div class="sec" id="s3"><h2>Optimize armor</h2>
@@ -559,7 +559,7 @@ const reqT=x=>{const r=x.q.map((q,i)=>q?AT[i]+" "+q:"").filter(Boolean);return r
 
 const STAT=["str","dex","int","fai","arc"],AFF={"-1":"Unique",0:"Standard",1:"Heavy",2:"Keen",3:"Quality",4:"Fire",5:"Flame Art",6:"Lightning",7:"Sacred",8:"Magic",9:"Cold",10:"Poison",11:"Blood",12:"Occult"};
 function cv(P,v){if(!P)return 0;if(v<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[m,g,j]=P[i];if(v<=m){let r=(v-a)/(m-a);r=j>0?Math.pow(r,j):1-Math.pow(1-r,-j);return b+(g-b)*r}}return P[P.length-1][1]}
-function wsel(x,sl){const E=WCX[x.ix];if(!E)return null;const w=S.wa[sl]||{},ash=w.ash&&M[w.ash],af=ash&&E.some(z=>z[0]==ash.af)?ash.af:w.af,e=E.find(z=>z[0]==af)||E.find(z=>z[0]==0)||E[0],rt=WT.rf[e[3]],max=rt?rt.length-1:0;return{e,E,max,ash,up:Math.min(w.up==null?max:w.up,max)}}
+function wsel(x,sl){const E=WCX[x.ix];if(!E)return null;const w=S.wa[sl]||{},ash=w.ash&&S.own[w.ash]&&M[w.ash],af=ash&&E.some(z=>z[0]==ash.af)?ash.af:w.af,e=E.find(z=>z[0]==af)||E.find(z=>z[0]==0)||E[0],rt=WT.rf[e[3]],max=rt?rt.length-1:0;return{e,E,max,ash,up:Math.min(w.up==null?max:w.up,max)}}
 function calc(x,sl,th){const o=wsel(x,sl);if(!o||!WT.rf[o.e[3]])return null;const A=att().t,V={str:A.STR,dex:A.DEX,int:A.INT,fai:A.FAI,arc:A.ARC};if(th)V.str=Math.floor(V.str*1.5);
  const lv=WT.rf[o.e[3]][o.up],ok=!miss(x,th).length,aec=WT.aec[o.e[4]]||{},sc={};o.e[2].forEach(([s,c])=>{sc[s]=c*lv[5+STAT.indexOf(s)]});
  const ar=[0,0,0,0,0];o.e[1].forEach(([t,v])=>{const b=v*lv[t];let bo=0;if(ok)(aec[t]||[]).forEach(s=>{if(sc[s])bo+=b*sc[s]*cv(WT.cg[o.e[5][t]||0],V[s])});ar[t]=ok?b+bo:b*0.6});
@@ -567,8 +567,27 @@ function calc(x,sl,th){const o=wsel(x,sl);if(!o||!WT.rf[o.e[3]])return null;cons
  return{ar,tot:ar.reduce((a,b)=>a+b,0),L,o,ok}}
 const offT=o=>{const c=calc(o.x,o.sl,o.th);if(!c)return`<small>Attack ${o.x.a||"–"}</small>`;const n=["Phy","Mag","Fire","Light","Holy"];return`<small><b>AR ${Math.floor(c.tot)}</b> · ${c.ar.map((v,i)=>v>=1?n[i]+" "+Math.floor(v):"").filter(Boolean).join(" · ")} · ${AFF[c.o.e[0]]} +${c.o.up}${c.ok?"":" · requirements not met"}</small><small>Scaling ${c.L||"–"}${o.x.c?" · Crit "+o.x.c:""}</small>${c.o.ash?`<small>Ash of War: ${esc(c.o.ash.n)}</small>`:""}`};
 function wset(sl,f,v){const w=S.wa[sl]=S.wa[sl]||{};w[f]=+v;if(f=="af"){delete w.up;delete w.ash}save();rEq()}
-function wash(sl,v){const w=S.wa[sl]=S.wa[sl]||{};if(v==="")delete w.ash;else{w.ash=DB[+v].id;delete w.up}save();rEq()}
-function ashOpts(x,sl){const w=S.wa[sl]||{},all=S.ao;return'<option value="">Ash of War: default skill</option>'+DB.filter(a=>a.k=="ash"&&(all||(S.own[a.id]&&a.cp.includes(x.t)))).sort(byn).map(a=>`<option value="${a.ix}" ${a.id==w.ash?"selected":""}>${esc(a.n)} (${AFF[a.af]})</option>`).join("")}
+function wash(sl,v){
+ const w=S.wa[sl]=S.wa[sl]||{};
+
+ if(v===""){
+  delete w.ash;
+ }else{
+  const item=DB[+v];
+
+  if(!item||item.k!=="ash"||!S.own[item.id]){
+   rEq();
+   return;
+  }
+
+  w.ash=item.id;
+  delete w.up;
+ }
+
+ save();
+ rEq();
+}
+function ashOpts(x,sl){const w=S.wa[sl]||{},all=S.ao;return'<option value="">Ash of War: default skill</option>'+DB.filter(a=>a.k=="ash"&&S.own[a.id]&&(all||a.cp.includes(x.t))).sort(byn).map(a=>`<option value="${a.ix}" ${a.id==w.ash?"selected":""}>${esc(a.n)} (${AFF[a.af]})</option>`).join("")}
 const U={w:null,a:null,l:null,th:false};
 function calcE(x,e,up,th){const rt=WT.rf[e[3]];if(!rt)return null;const A=att().t,V={str:A.STR,dex:A.DEX,int:A.INT,fai:A.FAI,arc:A.ARC};if(th)V.str=Math.floor(V.str*1.5);
  const lv=rt[Math.min(up,rt.length-1)],ok=!miss(x,th).length,aec=WT.aec[e[4]]||{},sc={};e[2].forEach(([s,c])=>{sc[s]=c*lv[5+STAT.indexOf(s)]});
@@ -673,6 +692,13 @@ function own(i,v){
    S.sp=S.sp.filter(id=>id!==item.id);
   }
 
+  // Remove the item from every Ash of War slot.
+  Object.keys(S.wa||{}).forEach(slot=>{
+   if(S.wa[slot]&&S.wa[slot].ash===item.id){
+    delete S.wa[slot].ash;
+   }
+  });
+
   // Unequip the item from every equipment slot.
   Object.keys(S.eq||{}).forEach(slot=>{
    const value=S.eq[slot];
@@ -682,8 +708,7 @@ function own(i,v){
    }else if(value===item.id){
     S.eq[slot]=null;
    }
-  });
- }
+  }); }
 
  save();
  rEq();
