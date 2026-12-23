@@ -481,7 +481,21 @@ function writeStore(k,v){
 }
 
 function getCharacterNames() {
-  const PR = getOptimizerProfile() || {};
+const PR = getOptimizerProfile() || {};
+
+if (
+  PR.data !== undefined &&
+  !Array.isArray(PR.data)
+) {
+  const status = $('optimizerStatus');
+
+  if (status) {
+    status.textContent = 'Warning: Character profiles could not be validated. Existing data was preserved.';
+    status.classList.add('warn');
+  }
+
+  return;
+}
   const names = Array.isArray(PR.names)
     ? PR.names.slice(0, 3)
     : [];
