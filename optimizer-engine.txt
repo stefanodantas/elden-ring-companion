@@ -615,6 +615,7 @@ function wset(sl,f,v){
   return;
  }
 
+ const previousSettings=JSON.parse(JSON.stringify(S.wa));
  const w=S.wa[sl]||{};
  const selected=entries.find(z=>z[0]===w.af)||
   entries.find(z=>z[0]===0)||entries[0];
@@ -643,7 +644,12 @@ function wset(sl,f,v){
   w.up=value;
  }
 
- save();
+ if(!save()){
+  S.wa=previousSettings;
+  rEq();
+  return;
+ }
+
  rEq();
 }
 function wash(sl,v){
@@ -662,6 +668,7 @@ function wash(sl,v){
   return;
  }
 
+ const previousSettings=JSON.parse(JSON.stringify(S.wa));
  const w=S.wa[sl]=S.wa[sl]||{};
 
  if(v===""){
@@ -684,7 +691,12 @@ function wash(sl,v){
   delete w.up;
  }
 
- save();
+ if(!save()){
+  S.wa=previousSettings;
+  rEq();
+  return;
+ }
+
  rEq();
 }
 function ashOpts(x,sl){const w=S.wa[sl]||{},all=S.ao;return'<option value="">Ash of War: default skill</option>'+DB.filter(a=>a.k=="ash"&&S.own[a.id]&&(all||a.cp.includes(x.t))).sort(byn).map(a=>`<option value="${a.ix}" ${a.id==w.ash?"selected":""}>${esc(a.n)} (${AFF[a.af]})</option>`).join("")}
