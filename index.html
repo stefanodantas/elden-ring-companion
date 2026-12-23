@@ -321,15 +321,6 @@ try {
   console.warn('Could not preserve the character selection for this tab:',error);
 }
   
-try {
-  localStorage.setItem(
-    CHARACTER_STORAGE_KEY,
-    String(activeCharacterIndex)
-  );
-} catch(error) {
-  console.error('Could not save the active character selection:',error);
-}
-
 function migrateLegacyProgress() {
   try {
     if (localStorage.getItem('erc-character-migration-v2')) return;
