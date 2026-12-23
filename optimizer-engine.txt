@@ -29,7 +29,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
 <meta name="theme-color" content="#17130c">
 <link rel="icon" type="image/png" href="icon-192.png">
 </head><body>
-<nav><button id="t0" class="on" onclick="tab(0)">Character</button><button id="t1" onclick="tab(1)">Inventory</button><button id="t2" onclick="tab(2)">Equipment</button><button id="t3" onclick="tab(3)">Optimize</button><button id="t4" onclick="tab(4)">Upgrades</button><button id="t5" onclick="tab(5)">Best set</button></nav>
+<nav><button id="t0" class="on" onclick="tab(0)">Character</button><button id="t1" style="display:none!important" onclick="tab(1)">Inventory</button><button id="t2" onclick="tab(2)">Equipment</button><button id="t3" onclick="tab(3)">Optimize</button><button id="t4" onclick="tab(4)">Upgrades</button><button id="t5" onclick="tab(5)">Best set</button></nav>
 
 <div class="sec on" id="s0"><div class="card"><h3>Character profile</h3><div class="bar"><select id="pf" onchange="swProf(+this.value)"></select><input id="pn" placeholder="Character name" oninput="PR.names[PR.cur]=this.value;save();pfOpts()"></div><div class="bar"><select id="cl"></select><button onclick="applyClass()">Apply starting class</button></div><small>Up to 3 characters, each with its own attributes, found items and equipment. Applying a class sets your attributes, marks its starting items as found and equips them.</small></div><h2>Attributes</h2>
  <div class="card"><div class="g8" id="attrs"></div><p class="m">Enter your base attributes. Equipment bonuses are added automatically.</p></div>
@@ -39,7 +39,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
   <div id="kts" class="bar"></div></div>
  <div id="cout"></div></div>
 
-<div class="sec" id="s1"><h2>Inventory</h2>
+<div class="sec" id="s1" style="display:none!important"><h2>Inventory</h2>
  <small>Tick everything you have found. The database is built in.</small>
  <div class="bar"><input id="q" placeholder="Search name, type or set" oninput="S.q=this.value;save();rInv()">
   <select id="cat" onchange="S.cat=this.value;save();rInv()"></select>
