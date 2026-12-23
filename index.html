@@ -724,7 +724,20 @@ function initLeafletMap(){
 }); L.control.zoom({position:'bottomleft'}).addTo(leafletMap);
  markerGroup=L.layerGroup().addTo(leafletMap);poiGroup=L.layerGroup().addTo(leafletMap);
  leafletMap.fitBounds(bounds);
- leafletMap.on('popupopen',e=>{const root=e.popup.getElement();const b=root?.querySelector('[data-map-toggle]');if(b)b.addEventListener('click',()=>{const id=b.dataset.mapToggle;saveLoc(id,!isLocDone(locations.find(x=>x.id===id)||{id}));});const p=root?.querySelector('[data-poi-toggle]');if(p)p.addEventListener('click',()=>{const id=p.dataset.poiToggle;poiProgress[id]=!poiProgress[id];writeStore('btll-poi-progress-v1',poiProgress);renderMap();renderProgressDashboard();const marker=poiGroup.getLayers().find(m=>m.options.poiId===id);if(marker)marker.openPopup();});});
+ leafletMap.on('popupopen',e=>{const root=e.popup.getElement();const b=root?.querySelector('[data-map-toggle]');if(b)b.addEventListener('click',()=>{const id=b.dataset.mapToggle;saveLoc(id,!isLocDone(locations.find(x=>x.id===id)||{id}));});const p=root?.querySelector('[data-poi-toggle]');if(p)p.addEventListener('click',()=>{
+  const id=p.dataset.poiToggle;
+  const previousValue=!!poiProgress[id];
+  poiProgress[id]=!previousValue;
+
+  if(!writeStore('btll-poi-progress-v1',poiProgress)){
+    poiProgress[id]=previousValue;
+  }
+
+  renderMap();
+  renderProgressDashboard();
+  const marker=poiGroup.getLayers().find(m=>m.options.poiId===id);
+  if(marker)marker.openPopup();
+});});
  setTileLayer($('mapLayer').value);
  setTimeout(()=>leafletMap.invalidateSize(),100);
 }
