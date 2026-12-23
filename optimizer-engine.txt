@@ -547,7 +547,6 @@ function own(i,v){
  save();
  rEq();
 }
-const cnt=()=>Object.keys(S.own).filter(k=>M[k]).length+" found of "+DB.length;
 function rInv(){}
 
 /* Equipment */
