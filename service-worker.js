@@ -66,8 +66,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
     }
   }));
 
-  // Activate the updated service worker immediately.
-  await self.skipWaiting();
+  // Wait for the user to accept the update before activating it.
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   const keys = await caches.keys();
