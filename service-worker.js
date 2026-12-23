@@ -1,8 +1,8 @@
 
 'use strict';
 
-/* Elden Ring Companion v1.4 1 — Android PWA service worker.
-   Keeps the v1.1 map-tile cache so previously downloaded map tiles survive upgrades. */
+/* Elden Ring Companion — Android PWA service worker.
+   Keeps the map-tile cache so previously downloaded map tiles survive upgrades. */
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
