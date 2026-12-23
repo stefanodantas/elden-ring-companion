@@ -447,9 +447,17 @@ function writeStore(k,v){
 
     const storageKey = characterStorageKey(k);
 
+    const characterScopedKeys = [
+      'btll-inventory-v1',
+      'btll-location-progress-v1',
+      'btll-poi-progress-v1',
+      'btll-quest-progress-v1'
+    ];
+
     if (
+      characterScopedKeys.includes(k) &&
       storageKey !==
-      `erc-character-${activeCharacterIndex}-${k}`
+        `erc-character-${activeCharacterIndex}-${k}`
     ) {
       throw new Error('Character storage mismatch. Saving was blocked.');
     }
