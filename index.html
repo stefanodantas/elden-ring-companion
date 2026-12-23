@@ -518,6 +518,16 @@ function switchCharacter(index) {
   let previousCharacter = null;
 
   try {
+if (
+  window.EROptimizer?.PR &&
+  Number(window.EROptimizer.PR.cur) !==
+    Number(activeCharacterIndex)
+) {
+  throw new Error(
+    'The loaded optimizer belongs to another character. Saving was blocked.'
+  );
+}
+
 if (window.EROptimizer?.save) {
   const saved = window.EROptimizer.save();
 
@@ -589,6 +599,16 @@ sessionStorage.setItem(CHARACTER_STORAGE_KEY, String(index));
 }
 function saveActiveCharacter() {
   try {
+if (
+  window.EROptimizer?.PR &&
+  Number(window.EROptimizer.PR.cur) !==
+    Number(activeCharacterIndex)
+) {
+  throw new Error(
+    'The loaded optimizer belongs to another character. Saving was blocked.'
+  );
+}
+
 if (window.EROptimizer?.save) {
   const saved = window.EROptimizer.save();
 
