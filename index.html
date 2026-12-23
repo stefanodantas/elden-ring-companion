@@ -1363,7 +1363,7 @@ function renderItems(){
     (setSelect.value==='all'||
       (Array.isArray(x.st)?x.st:(x.st?[x.st]:[]))
         .includes(setSelect.value))&&
-    (!q||(x.n+' '+(x.l||'')+' '+(x.t||'')).toLowerCase().includes(q))&&
+    (!q||(x.n+' '+(x.l||'')+' '+(x.t||'')+' '+(Array.isArray(x.st)?x.st.join(' '):(x.st||''))).toLowerCase().includes(q))&&
     (found==='all'||(found==='yes'?dbDone(x):!dbDone(x)))
   );
 
