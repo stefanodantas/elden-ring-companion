@@ -59,7 +59,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
   <div class="card">
     <h3>Boosts</h3>
     <small>Great Rune in use (only one can be active)</small>
-    <select id="gr" onchange="S.gr=this.value;save();cOut()">
+    <select id="gr" onchange="setGreatRune(this.value)">
       <option value="">None</option>
       <option value="godrick">Godrick’s Great Rune (+5 to all attributes)</option>
       <option value="radahn">Radahn’s Great Rune (+15% HP, FP and Stamina)</option>
@@ -822,6 +822,18 @@ function rChar(){
  const attrs=$("attrs");
  if(attrs)attrs.innerHTML=AN.map(a=>`<div><small>${ANF[a]}</small><input type="number" min="1" max="99" value="${S.att[a]}" oninput="S.att['${a}']=+this.value||0;save();cOut()"></div>`).join("");
 
+function setGreatRune(value){
+ const previousRune=S.gr;
+
+ S.gr=value;
+
+ if(!save()){
+  S.gr=previousRune;
+ }
+
+ rBoost();
+ cOut();
+}
  rBoost();
  cOut();
 }
