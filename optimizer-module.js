@@ -713,11 +713,15 @@ syncProfile(profile) {
             const validInventory = {};
 
             for (const [key, value] of Object.entries(nextInventory)) {
-              if (value === true || value === 1) {
-                validInventory[key] = true;
-              } else {
+              if (
+                !/^\d+$/.test(key) ||
+                !api.DB.some(item => String(item.ix) === key) ||
+                (value !== true && value !== 1)
+              ) {
                 throw new Error('Invalid inventory entry.');
               }
+
+              validInventory[key] = true;
             }
 
             api.syncInventory(validInventory);
