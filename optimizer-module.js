@@ -511,7 +511,7 @@ const previousProfile = JSON.parse(JSON.stringify(S));
 
     try {
       const profileKey =
-        `erc-character-${expectedCharacterIndex}-optimizer-profile-v1`;
+        'erc-character-' + expectedCharacterIndex + '-optimizer-profile-v1';
 
       localStorage.setItem(
         profileKey,
