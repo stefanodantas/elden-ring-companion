@@ -236,7 +236,16 @@ PR.data[PR.cur]=S;
 const $=id=>document.getElementById(id);
 
 function sharedInventoryKey(){
- return `erc-character-${PR.cur}-btll-inventory-v1`;
+ if (
+  !Number.isInteger(expectedCharacterIndex) ||
+  PR.cur !== expectedCharacterIndex
+ ){
+  throw new Error(
+   "Character identity mismatch. Inventory access was blocked."
+  );
+ }
+
+ return `erc-character-${expectedCharacterIndex}-btll-inventory-v1`;
 }
 
 function applySharedInventory(found){
@@ -290,26 +299,14 @@ function saveSharedInventory(){
 
 function loadSharedInventory(){
  let raw;
- const resetKey="erc-character-1-btll-inventory-reset-v1";
 
  try{
-  // Character 2 had no independent inventory before the
-  // contamination. Clear its inventory key exactly once.
-  if(
-   PR.cur===1&&
-   localStorage.getItem(resetKey)!=="1"
-  ){
-   localStorage.removeItem(sharedInventoryKey());
-   localStorage.setItem(resetKey,"1");
-  }
-
   raw=localStorage.getItem(sharedInventoryKey());
-
  }catch(e){
   inventoryWriteBlocked=true;
 
   console.error(
-   "Saved inventory could not be read or isolated. Original data was preserved.",
+   "Saved inventory could not be read. Inventory writing was blocked.",
    e
   );
 
@@ -318,22 +315,7 @@ function loadSharedInventory(){
 
  let found={};
 
- if(raw===null){
-
-  // Character 2 must never inherit another character's
-  // legacy inventory when its own key is absent.
-  if(PR.cur!==1){
-   Object.keys(S.own||{}).forEach(id=>{
-    const item=M[id];
-
-    if(item){
-     found[String(item.ix)]=true;
-    }
-   });
-  }
-
- }else{
-
+ if(raw!==null){
   let parsed;
 
   try{
@@ -376,38 +358,59 @@ function loadSharedInventory(){
 
  applySharedInventory(found);
 
- const normalized={};
-
- Object.keys(S.own||{}).forEach(id=>{
-  const item=M[id];
-
-  if(item){
-   normalized[String(item.ix)]=true;
-  }
- });
-
- try{
-  localStorage.setItem(
-   sharedInventoryKey(),
-   JSON.stringify(normalized)
-  );
-
-  return true;
-
- }catch(e){
-  inventoryWriteBlocked=true;
-
-  console.error("Saved inventory could not be updated:",e);
-
-  return false;
- }
+ return true;
 }
 
 
 
 const save=()=>{
  try{
+  if (
+   !Number.isInteger(expectedCharacterIndex) ||
+   PR.cur !== expectedCharacterIndex
+  ){
+   throw new Error(
+    "Character identity mismatch. Saving was blocked."
+   );
+  }
+
   const profile={...S};
+
+  delete profile.own;
+
+  const currentIndex=expectedCharacterIndex;
+
+  const profileKey=
+   `erc-character-${currentIndex}-optimizer-profile-v1`;
+
+  if(!saveSharedInventory()){
+   throw new Error(
+    "The character inventory could not be saved."
+   );
+  }
+
+  localStorage.setItem(
+   profileKey,
+   JSON.stringify(profile)
+  );
+
+  PR.data[currentIndex]=profile;
+
+  return true;
+
+ }catch(e){
+  console.error("Character data could not be saved:",e);
+
+  const status=document.getElementById("optimizerStatus");
+
+  if(status){
+   status.textContent="Warning: Character data could not be saved. Check the active character and browser storage.";
+   status.classList.add("warn");
+  }
+
+  return false;
+ }
+};
 
   delete profile.own;
 
@@ -700,16 +703,17 @@ function sanitizeEquippedInventory(){
 
 const inventoryLoaded=loadSharedInventory();
 
-sanitizeEquippedInventory();
-
-if(inventoryLoaded){
- save();
+if(!inventoryLoaded){
+ throw new Error(
+  "Character inventory could not be safely loaded. Saving was blocked."
+ );
 }
+
+sanitizeEquippedInventory();
 
 cats();
 initOpt();
 rChar();
-
 window.addEventListener("storage",event=>{
  if(event.key!==sharedInventoryKey())return;
 
