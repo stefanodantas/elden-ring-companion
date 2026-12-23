@@ -191,7 +191,12 @@
 </div>
 <main>
 <section id="map">
- <div class="toolbar"><div><h1>Interactive Map</h1><div class="sub">Explore locations, filter map layers, and track every individual pickup.</div></div><div class="toolbar-actions"><button class="btn primary" id="loadCommunityData">Refresh map data</button><button class="btn" id="downloadOfflineMaps">Download offline maps</button><button class="btn" id="exportData">Export progress</button><label class="btn filebtn">Import location data<input id="importData" type="file" accept="application/json"></label></div></div>
+ <div class="toolbar">
+  <div>
+    <h1>Interactive Map</h1>
+    <div class="sub">Explore locations, filter map layers, and track every individual pickup.</div>
+  </div>
+</div>
  <div id="offlineMapStatus" class="offline-progress" hidden><div id="offlineMapMessage">Preparing offline map tiles…</div><progress id="offlineMapProgress" max="100" value="0"></progress></div><div class="notice" id="communityDataStatus">Map tiles and collectible locations load automatically. Your completion progress stays in this browser.</div><div class="stats"><div class="stat"><b id="statFound">0</b><small>Locations completed</small></div><div class="stat"><b id="statMapped">0</b><small>Locations on map</small></div><div class="stat"><b id="statUnmapped">0</b><small>Additional records</small></div><div class="stat"><b id="statCategories">0</b><small>Active collectible categories</small></div></div>
  <div class="map-layout">
   <div> <div class="map-frame" id="mapFrame">
@@ -1026,8 +1031,8 @@ communityMapLoaded=true;$('communityDataStatus').textContent=`${incoming.length.
  $('communityDataStatus').textContent=locations.length?'Offline fallback active. Previously saved collectible locations remain available.':'Map data unavailable: '+(err&&err.message?err.message:'unknown error');
  renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();console.warn('Community map source unavailable; local data fallback used.',err)
 }finally{communityMapLoading=false;button.disabled=false;button.textContent='Refresh map data'}}
-$('loadCommunityData').addEventListener('click',loadCommunityCoordinates);
-$('importData').addEventListener('change', async e => {
+$('loadCommunityData')?.addEventListener('click',loadCommunityCoordinates);
+$('importData')?.addEventListener('change', async e => {
   const f = e.target.files[0];
   if (!f) return;
 
@@ -1548,7 +1553,7 @@ async function downloadOfflineMaps(){
  }catch(e){msg.textContent='Offline map download could not finish: '+e.message;}
  finally{offlineMapJob=false;button.disabled=false;button.textContent='Download offline maps';}
 }
-$('downloadOfflineMaps').addEventListener('click',downloadOfflineMaps);
+$('downloadOfflineMaps')?.addEventListener('click',downloadOfflineMaps);
 
 async function init(){try{initLeafletMap()}catch(e){$('mapCaption').textContent='Map renderer unavailable. Reload with an internet connection.';console.error(e)}renderLayers();renderMap();renderCollectibles();updateSummary();try{await loadCommunityCoordinates();}catch(e){console.warn(e)}try{await loadQuestlines();}catch(e){console.warn(e)}try{const r=await fetch(DB_URL);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected database format');DB=data.map((x,i)=>({...x,ix:x.ix??String(i)}));$('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';renderItems();updateSummary();}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
 init();
