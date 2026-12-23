@@ -657,8 +657,14 @@ function switchCharacter(index) {
         typeof parsedProfile !== 'object' ||
         Array.isArray(parsedProfile) ||
         (
+        (
+          parsedProfile.names !== undefined &&
+          !Array.isArray(parsedProfile.names)
+        ) ||
+        (
           parsedProfile.data !== undefined &&
           !Array.isArray(parsedProfile.data)
+        )
         )
       ) {
         throw new Error(
