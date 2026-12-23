@@ -1032,8 +1032,29 @@ function spellsHTML(){const used=spUsed(),free=S.ms-used,A=att().t;
  return `<h3>Spells</h3><div class="row"><div class="g"><small>Memory slots (2 at the start, +1 per Memory Stone, up to 10)</small><input type="number" min="2" max="10" value="${S.ms}" onchange="S.ms=Math.min(10,Math.max(2,+this.value||2));save();rEq()"></div></div><small>Slots used ${used} / ${S.ms}${used>S.ms?" (over the limit)":""}</small>`
  +S.sp.map((k,i)=>{const x=M[k];if(!x)return"";const n=need(x);return`<div class="row"><div class="g"><b>${esc(x.n)}</b><small>${x.t} · ${x.sub} · ${x.sl} slot${x.sl>1?"s":""} · FP ${x.fp}${reqT(x)}</small><small>${esc(x.e)}</small>${n?`<small class="bad">✗ Cannot cast. Needs ${n}</small>`:'<small class="ok">✓ You can cast this</small>'}</div><button class="x" onclick="S.sp.splice(${i},1);save();rEq()">✕</button></div>`}).join("")
  +`<div class="row"><div class="g"><select onchange="if(this.value!==''){const item=DB[+this.value];if(item&&item.k==='spell'&&S.own[item.id]&&!S.sp.includes(item.id)){S.sp.push(item.id);save();rEq()}else{rEq()}}"><option value="">Add a spell…</option>${opts}</select></div></div>`}
+function setTwoHand(slot,value){
+ if(!/^(rh|lh)[0-2]$/.test(slot))return;
+
+ const previousValue=!!S.th[slot];
+
+ if(value){
+  S.th[slot]=true;
+ }else{
+  delete S.th[slot];
+ }
+
+ if(!save()){
+  if(previousValue){
+   S.th[slot]=true;
+  }else{
+   delete S.th[slot];
+  }
+ }
+
+ rEq();
+}
 function rEq(){$("ao").checked=!!S.ao;const H=["weapon","shield"];
- const hand=(t,g)=>`<h3>${t} (3 slots)</h3>`+S.eq[g].map((k,i)=>`<div class="row"><div class="g"><select onchange="setEq('${g}',${i},this.value)">${opts(H,k)}</select>${M[k]?badge(M[k],!!S.th[g+i])+`<small>${M[k].w} wt</small>`+wui(M[k],g+i):""}</div><label class="sm"><input type="checkbox" ${S.th[g+i]?"checked":""} onchange="S.th['${g+i}']=this.checked;save();rEq()">2H</label></div>`).join("");
+ const hand=(t,g)=>`<h3>${t} (3 slots)</h3>`+S.eq[g].map((k,i)=>`<div class="row"><div class="g"><select onchange="setEq('${g}',${i},this.value)">${opts(H,k)}</select>${M[k]?badge(M[k],!!S.th[g+i])+`<small>${M[k].w} wt</small>`+wui(M[k],g+i):""}</div><label class="sm"><input type="checkbox" ${S.th[g+i]?"checked":""} onchange="setTwoHand('${g+i}',this.checked)">2H</label></div>`).join("");
  const one=(t,g,kinds)=>`<div class="row"><div class="g"><small>${t}</small><select onchange="setEq('${g}',null,this.value)">${opts(kinds,S[g]||S.eq[g])}</select></div></div>`;
  $("eqx").innerHTML=hand("Right hand","rh")+hand("Left hand","lh")+spellsHTML()+"<h3>Armor</h3>"+SK.map(k=>one(KN[k],k,[k])).join("")+"<h3>Talismans (4 slots)</h3>"+S.eq.tal.map((k,i)=>`<div class="row"><div class="g"><select onchange="setEq('tal',${i},this.value)">${opts(["talisman"],k)}</select></div></div>`).join("")+`<p class="m">${Object.keys(S.own).length?"":"Nothing owned yet. Mark items as found in the Item Database."}</p>`}
 
