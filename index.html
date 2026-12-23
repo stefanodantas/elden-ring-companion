@@ -642,6 +642,7 @@ function switchCharacter(index) {
 
   let previousProfile = null;
   let previousCharacter = null;
+  let previousSessionCharacter = null;
 
   try {
     const storedProfile = localStorage.getItem('erao4');
@@ -709,6 +710,7 @@ if (window.EROptimizer?.save) {
 
     previousProfile = localStorage.getItem('erao4');
     previousCharacter = localStorage.getItem(CHARACTER_STORAGE_KEY);
+    previousSessionCharacter = sessionStorage.getItem(CHARACTER_STORAGE_KEY);
 
     const PR = getOptimizerProfile() || {};
 
@@ -747,6 +749,16 @@ sessionStorage.setItem(CHARACTER_STORAGE_KEY, String(index));
         }
       } catch(restoreError) {
         console.error('Could not restore the previous character selection:',restoreError);
+      }
+
+      try {
+        if (previousSessionCharacter === null) {
+          sessionStorage.removeItem(CHARACTER_STORAGE_KEY);
+        } else {
+          sessionStorage.setItem(CHARACTER_STORAGE_KEY, previousSessionCharacter);
+        }
+      } catch(restoreError) {
+        console.error('Could not restore the previous session character selection:',restoreError);
       }
 
       throw error;
