@@ -130,9 +130,31 @@ try{
  );
 }
 
-// Normalize the character selection.
-if(!Number.isInteger(PR.cur)||PR.cur<0||PR.cur>2){
- PR.cur=0;
+// Validate the active character before loading any character data.
+if (
+ !Number.isInteger(expectedCharacterIndex) ||
+ expectedCharacterIndex < 0 ||
+ expectedCharacterIndex > 2
+) {
+ throw new Error(
+  "Invalid active character. Character data loading was blocked."
+ );
+}
+
+if (
+ !Number.isInteger(PR.cur) ||
+ PR.cur < 0 ||
+ PR.cur > 2
+) {
+ throw new Error(
+  "Saved character selection is invalid. Character data loading was blocked."
+ );
+}
+
+if (PR.cur !== expectedCharacterIndex) {
+ throw new Error(
+  "Character identity mismatch. Character data loading was blocked."
+ );
 }
 
 // Normalize character names.
