@@ -825,7 +825,23 @@ function rChar(){
  rBoost();
  cOut();
 }
-function tg(a,v){if(v){if(!S.kt.includes(a))S.kt.push(a);if(S.kt.length>2)S.kt.shift()}else S.kt=S.kt.filter(x=>x!=a);save();rBoost();cOut()}
+function tg(a,v){
+ const previousKnots=S.kt.slice();
+
+ if(v){
+  if(!S.kt.includes(a))S.kt.push(a);
+  if(S.kt.length>2)S.kt.shift();
+ }else{
+  S.kt=S.kt.filter(x=>x!==a);
+ }
+
+ if(!save()){
+  S.kt=previousKnots;
+ }
+
+ rBoost();
+ cOut();
+}
 function rBoost(){
  const gr=$("gr");
  if(gr)gr.value=S.gr||"";
