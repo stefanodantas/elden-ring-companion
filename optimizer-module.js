@@ -569,7 +569,20 @@ syncProfile(profile) {
         )
       )
     ) ||
-    (profile.sp !== undefined && !Array.isArray(profile.sp)) ||
+    (
+      profile.sp !== undefined &&
+      (
+        !Array.isArray(profile.sp) ||
+        !profile.sp.every(value =>
+          typeof value === 'string' &&
+          DB.some(item =>
+            item.id === value &&
+            item.k === 'spell'
+          )
+        ) ||
+        new Set(profile.sp).size !== profile.sp.length
+      )
+    ) ||
     (profile.th !== undefined && !isObject(profile.th)) ||
     (profile.wa !== undefined && !isObject(profile.wa))
   ) {
