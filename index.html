@@ -1268,18 +1268,44 @@ function renderQuestlines(){const q=$('questSearch').value.trim().toLowerCase(),
 function renderQuestDetail(){const q=questlines.find(x=>x.id===selectedQuestId);if(!q)return;const p=questProgressStats(q);$('questDetailTitle').textContent=q.name;$('questDetailProgress').textContent=`${p.done}/${p.total} · ${p.pct}%`;$('questDetail').innerHTML=`<p class="quest-overview">${esc(q.overview||'')}</p>${q.prereq?`<div class="quest-prereq"><strong>Important prerequisites & missables</strong><br>${esc(q.prereq)}</div>`:''}<div>${(q.steps||[]).map((step,i)=>`<div class="quest-step ${questStepDone(q.id,i)?'done':''}"><input class="done" type="checkbox" data-quest-step="${i}" ${questStepDone(q.id,i)?'checked':''} aria-label="Mark ${esc(step.title)} complete"><div><div class="quest-step-title">${i+1}. ${esc(step.title)}<span class="quest-type">${esc(step.type||'step')}</span></div><p>${esc(step.desc||'')}</p>${step.anchor?`<div class="quest-anchor">Location / anchor: ${esc(step.anchor)}${step.near?' · '+esc(step.near):''}${findPoiForAnchor(step.anchor)?` <button class="quest-map-link" data-focus-poi="${esc(findPoiForAnchor(step.anchor).id)}">Show on map</button>`:''}</div>`:''}${step.reward?`<div class="quest-reward">Reward: ${esc(step.reward)}</div>`:''}${step.warn?`<div class="quest-warning"><strong>Missable / caution:</strong> ${esc(step.warn)}</div>`:''}</div></div>`).join('')}</div>`;$('questDetail').querySelectorAll('[data-quest-step]').forEach(c=>c.addEventListener('change',()=>setQuestStep(q.id,Number(c.dataset.questStep),c.checked)));$('questDetail').querySelectorAll('[data-focus-poi]').forEach(b=>b.addEventListener('click',()=>focusPoi(b.dataset.focusPoi)));}
 async function loadQuestlines(){
  try{
-  const r=await fetch(QUESTLINES_URL);if(!r.ok)throw Error('HTTP '+r.status);
-  const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected questline format');
+  const r=await fetch(QUESTLINES_URL);
+  if(!r.ok)throw Error('HTTP '+r.status);
+
+  const data=await r.json();
+  if(!Array.isArray(data))throw Error('Unexpected questline format');
+
   questlines=data.filter(q=>q&&q.id&&q.name&&Array.isArray(q.steps));
-  writeStore('btll-quest-dataset-v1',questlines);
-  $('questStatus').textContent=questlines.length+' questlines loaded';$('questStatus').style.color='var(--green)';
+
+  const saved=writeStore('btll-quest-dataset-v1',questlines);
+
+  if(saved){
+   $('questStatus').textContent=questlines.length+' questlines loaded';
+   $('questStatus').style.color='var(--green)';
+  }else{
+   $('questStatus').textContent='Questlines loaded, but the offline copy could not be saved. Check browser storage.';
+   $('questStatus').style.color='var(--red)';
+  }
+
  }catch(e){
   const saved=readStore('btll-quest-dataset-v1',[]);
-  if(Array.isArray(saved)&&saved.length){questlines=saved;$('questStatus').textContent=questlines.length+' questlines · saved offline copy';$('questStatus').style.color='var(--green)';}
-  else{$('questStatus').textContent='Quest data unavailable';$('questList').innerHTML='<div class="empty">Connect once to load and save questline data for offline use.</div>';console.warn('Questline source unavailable and no local copy exists.',e);return;}
+
+  if(Array.isArray(saved)&&saved.length){
+   questlines=saved;
+   $('questStatus').textContent=questlines.length+' questlines · saved offline copy';
+   $('questStatus').style.color='var(--green)';
+  }else{
+   $('questStatus').textContent='Quest data unavailable';
+   $('questList').innerHTML='<div class="empty">Connect once to load and save questline data for offline use.</div>';
+   console.warn('Questline source unavailable and no local copy exists.',e);
+   return;
+  }
  }
+
  if(!selectedQuestId&&questlines.length)selectedQuestId=questlines[0].id;
- renderQuestlines();updateQuestSummary();renderProgressDashboard();
+
+ renderQuestlines();
+ updateQuestSummary();
+ renderProgressDashboard();
 }
 function dbKind(x){if(['chest','head','arms','legs'].includes(x.k))return'armor';return x.k||'other'}function dbDone(x){return !!inventory[x.ix]}
 
