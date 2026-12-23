@@ -30,6 +30,47 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
 <link rel="icon" type="image/png" href="icon-192.png">
 </head><body>
 
+<nav>
+  <button id="t0" class="on" onclick="tab(0)">Character</button>
+  <button id="t2" onclick="tab(2)">Equipment</button>
+  <button id="t3" onclick="tab(3)">Optimize</button>
+  <button id="t4" onclick="tab(4)">Upgrades</button>
+  <button id="t5" onclick="tab(5)">Best set</button>
+</nav>
+
+<div class="sec on" id="s0">
+  <div class="card">
+    <h3>Character profile</h3>
+    <div class="bar">
+      <select id="pf" onchange="swProf(+this.value)"></select>
+      <input id="pn" placeholder="Character name" oninput="PR.names[PR.cur]=this.value;save();pfOpts()">
+    </div>
+    <div class="bar">
+      <select id="cl"></select>
+      <button onclick="applyClass()">Apply starting class</button>
+    </div>
+    <small>Up to 3 characters, each with its own attributes, found items and equipment. Applying a class sets your attributes, marks its starting items as found and equips them.</small>
+  </div>
+  <h2>Attributes</h2>
+  <div class="card">
+    <div class="g8" id="attrs"></div>
+    <p class="m">Enter your base attributes. Equipment bonuses are added automatically.</p>
+  </div>
+  <div class="card">
+    <h3>Boosts</h3>
+    <small>Great Rune in use (only one can be active)</small>
+    <select id="gr" onchange="S.gr=this.value;save();cOut()">
+      <option value="">None</option>
+      <option value="godrick">Godrick’s Great Rune (+5 to all attributes)</option>
+      <option value="radahn">Radahn’s Great Rune (+15% HP, FP and Stamina)</option>
+      <option value="morgott">Morgott’s Great Rune (+25% HP)</option>
+    </select>
+    <p class="m">Knot Crystal Tears in the Flask of Wondrous Physick (up to two at a time, +10 to the attribute for 3 minutes)</p>
+    <div id="kts" class="bar"></div>
+  </div>
+  <div id="cout"></div>
+</div>
+
 <div class="sec" id="s2"><h2>Equipment</h2>
  <small>Choose from the items you have found. Two-handing counts STR ×1.5 (rounded down). Each hand has 3 slots, as in the game.</small>
  <label class="sm"><input type="checkbox" id="ao" onchange="S.ao=this.checked;save();rEq()"> Show all Ashes of War (ignore found and compatibility)</label>
