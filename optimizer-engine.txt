@@ -920,6 +920,29 @@ window.addEventListener("storage",event=>{
 
   sanitizeEquippedInventory();
 
+  if(!currentProfileWriteBlocked){
+   try{
+    const profile={...S};
+    delete profile.own;
+
+    const profileKey=
+     `erc-character-${expectedCharacterIndex}-optimizer-profile-v1`;
+
+    localStorage.setItem(
+     profileKey,
+     JSON.stringify(profile)
+    );
+
+    PR.data[expectedCharacterIndex]=profile;
+
+   }catch(profileError){
+    console.warn(
+     "Equipment cleanup could not be saved to the character profile.",
+     profileError
+    );
+   }
+  }
+
   rInv();
   rEq();
 
