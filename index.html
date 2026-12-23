@@ -259,6 +259,32 @@ function getOptimizerProfile() {
 
 function getInitialCharacter() {
   try {
+    const stored = localStorage.getItem(CHARACTER_STORAGE_KEY);
+    const saved = stored === null ? NaN : Number(stored);
+
+    if (
+      Number.isInteger(saved) &&
+      saved >= 0 &&
+      saved <= 2
+    ) {
+      return saved;
+    }
+  } catch(error) {
+    console.warn('Could not read the active character:',error);
+  }
+
+  const profile = getOptimizerProfile();
+
+  if (
+    profile &&
+    Number.isInteger(profile.cur) &&
+    profile.cur >= 0 &&
+    profile.cur <= 2
+  ) {
+    return profile.cur;
+  }
+
+  try {
     const sessionStored =
       sessionStorage.getItem(CHARACTER_STORAGE_KEY);
 
@@ -276,28 +302,7 @@ function getInitialCharacter() {
     console.warn('Could not read the tab character selection:',error);
   }
 
-  const profile = getOptimizerProfile();
-
-  if (
-    profile &&
-    Number.isInteger(profile.cur) &&
-    profile.cur >= 0 &&
-    profile.cur <= 2
-  ) {
-    return profile.cur;
-  }
-
-  try {
-    const stored = localStorage.getItem(CHARACTER_STORAGE_KEY);
-    const saved = stored === null ? NaN : Number(stored);
-
-    return Number.isInteger(saved) && saved >= 0 && saved <= 2
-      ? saved
-      : 0;
-  } catch(error) {
-    console.error('Could not read the active character:',error);
-    return 0;
-  }
+  return 0;
 }
 
 let activeCharacterIndex = getInitialCharacter();
@@ -323,9 +328,7 @@ function migrateLegacyProgress() {
   try {
     if (localStorage.getItem('erc-character-migration-v2')) return;
 
-    const legacyKeys = [
-      'btll-inventory-v1',
-      'er-companion-found-v1',
+const legacyKeys = [
       'btll-location-progress-v1',
       'btll-poi-progress-v1',
       'btll-quest-progress-v1'
