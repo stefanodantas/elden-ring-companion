@@ -352,7 +352,7 @@ try {
   
 function migrateLegacyProgress() {
   try {
-    if (localStorage.getItem('erc-character-migration-v2')) return;
+    if (localStorage.getItem('erc-character-migration-v3')) return;
 
 const legacyKeys = [
       'btll-inventory-v1',
@@ -378,7 +378,7 @@ const legacyKeys = [
       }
     });
 
-    localStorage.setItem('erc-character-migration-v2', 'true');
+    localStorage.setItem('erc-character-migration-v3', 'true');
 
   } catch(error) {
     console.error(
