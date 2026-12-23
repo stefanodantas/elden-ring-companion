@@ -1197,8 +1197,16 @@ function renderItems(){
 
 document.querySelectorAll('[data-item]').forEach(c=>
   c.addEventListener('change',()=>{
-    inventory[c.dataset.item]=c.checked;
-    writeStore(STORAGE.inventory,inventory);
+    const itemKey=c.dataset.item;
+    const previousValue=!!inventory[itemKey];
+
+    inventory[itemKey]=c.checked;
+
+    if(!writeStore(STORAGE.inventory,inventory)){
+      inventory[itemKey]=previousValue;
+      c.checked=previousValue;
+      return;
+    }
 
     window.dispatchEvent(new CustomEvent('erc:companion-inventory',{
       detail:{
