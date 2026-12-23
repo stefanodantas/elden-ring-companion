@@ -532,20 +532,7 @@ function cats(){const g=k=>[...new Set(DB.filter(x=>x.k==k).map(x=>x.t))].sort()
  $("cat").innerHTML=h;$("set").innerHTML=o("all","All sets")+SETS.map(s=>o(s,s)).join("")}
 const kf=x=>S.sb=="w"?x.w:S.sb=="p"?(x.p||0):S.sb=="g"?(x.gb||0):S.sb[0]=="q"?(x.q[+S.sb[1]]||0):0;
 function vis(){const q=S.q.toLowerCase();return DB.filter(x=>(S.cat=="all"||S.cat=="k:"+x.k||S.cat=="t:"+x.t)&&(S.set=="all"||sts(x).includes(S.set))&&(S.fs=="all"||(S.fs=="found")==!!S.own[x.id])&&(!q||(x.n+" "+x.t+" "+sts(x).join(" ")).toLowerCase().includes(q))).sort((a,b)=>(kf(a)-kf(b))*S.sd||byn(a,b)*S.sd)}
-function tickAll(v){
- vis().forEach(x=>{
-  if(v){
-   S.own[x.id]=1;
-  }else{
-   delete S.own[x.id];
-  }
- });
 
- sanitizeEquippedInventory();
- save();
- rInv();
- rEq();
-}
 function own(i,v){
  const item=DB[i];
  if(!item)return;
