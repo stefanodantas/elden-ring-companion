@@ -474,6 +474,14 @@ syncInventory(found) {
 
   sanitizeEquippedInventory();
 
+  if (!save()) {
+    setStatus(
+      'Warning: Inventory was synchronized, but the updated equipment could not be saved.',
+      true
+    );
+    return false;
+  }
+
   rInv();
   rEq();
 
