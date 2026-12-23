@@ -10,7 +10,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v170';
+const VERSION = 'erc-v171';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -44,12 +44,8 @@ self.addEventListener('install', event => event.waitUntil((async () => {
       if (response.ok && response.type !== 'opaque') await runtime.put(url, response.clone());
     } catch (_) { /* The app can retry these sources on its first online launch. */ }
   }));
-  // Automatically activate only when migrating from v1.4.1.
-  // Future versions wait for the user to confirm the update.
-  const previousCaches = await caches.keys();
-  if (previousCaches.includes('erc-v141-shell')) {
-    await self.skipWaiting();
-  }
+  // Activate the updated service worker immediately.
+  await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   const keys = await caches.keys();
