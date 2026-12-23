@@ -698,7 +698,21 @@ function rEq(){$("ao").checked=!!S.ao;const H=["weapon","shield"];
 function budTxt(){const L=load(true),b=L.max*S.roll-L.used,tx=`Max load ${L.max.toFixed(1)} · weapons and talismans ${L.used.toFixed(1)} · armor budget ${b.toFixed(1)}`;$("bud").textContent=tx;if($("a_bud"))$("a_bud").textContent=tx}
 function initOpt2(){$("a_roll").value=S.roll;$("a_dt").innerHTML=DT.map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("a_rs").innerHTML=RS.map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("a_mode").value=S.mode;$("a_dt").value=S.dt;$("a_rs").value=S.rs;$("a_pw").value=S.pw;modeUI2();budTxt()}
 function modeUI2(){S.mode=$("a_mode").value;$("a_dtw").style.display=S.mode=="type"?"":"none";$("a_rsw").style.display=S.mode=="status"?"":"none";save()}
-function initOpt(){$("dt").innerHTML=DT.map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("rs").innerHTML=RS.map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("mode").value=S.mode;$("dt").value=S.dt;$("rs").value=S.rs;$("pw").value=S.pw;modeUI()}
+function initOpt(){
+ const dt=$("dt"),rs=$("rs"),mode=$("mode"),pw=$("pw");
+
+ if(!dt||!rs||!mode||!pw)return;
+
+ dt.innerHTML=DT.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+ rs.innerHTML=RS.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+
+ mode.value=S.mode;
+ dt.value=S.dt;
+ rs.value=S.rs;
+ pw.value=S.pw;
+
+ modeUI();
+}
 function modeUI(){S.mode=$("mode").value;$("dtw").style.display=S.mode=="type"?"":"none";$("rsw").style.display=S.mode=="status"?"":"none";save()}
 const sd=v=>-100*Math.log(1-Math.min(v,98)/100);
 function score(x){if(S.mode=="poise")return x.p;let s=S.mode=="type"?sd(x.d[S.dt]):S.mode=="phys"?(sd(x.d[0])+sd(x.d[1])+sd(x.d[2])+sd(x.d[3]))/4:x.r[S.rs];return s+S.pw*x.p}
