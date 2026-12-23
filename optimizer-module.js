@@ -652,6 +652,42 @@ syncProfile(profile) {
           (value.ash === undefined || typeof value.ash === 'string')
         )
       )
+    ) ||
+    (
+      profile.mode !== undefined &&
+      !['type', 'phys', 'status', 'poise'].includes(profile.mode)
+    ) ||
+    (
+      profile.dt !== undefined &&
+      (!Number.isInteger(profile.dt) || profile.dt < 0 || profile.dt >= DT.length)
+    ) ||
+    (
+      profile.rs !== undefined &&
+      (!Number.isInteger(profile.rs) || profile.rs < 0 || profile.rs >= RS.length)
+    ) ||
+    (
+      profile.pw !== undefined &&
+      (typeof profile.pw !== 'number' || !Number.isFinite(profile.pw) || profile.pw < 0)
+    ) ||
+    (
+      profile.roll !== undefined &&
+      ![0.3, 0.7, 1].includes(profile.roll)
+    ) ||
+    (
+      profile.ms !== undefined &&
+      (!Number.isInteger(profile.ms) || profile.ms < 2 || profile.ms > 10)
+    ) ||
+    (
+      profile.gr !== undefined &&
+      !['', 'godrick', 'radahn', 'morgott'].includes(profile.gr)
+    ) ||
+    (
+      profile.ao !== undefined &&
+      typeof profile.ao !== 'boolean'
+    ) ||
+    (
+      profile.kt !== undefined &&
+      new Set(profile.kt).size !== profile.kt.length
     )
   ) {
     setStatus(
