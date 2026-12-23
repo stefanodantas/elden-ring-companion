@@ -441,6 +441,16 @@ const factory = new Function(
 
 syncInventory(found) {
   if (
+    !Number.isInteger(expectedCharacterIndex) ||
+    PR.cur !== expectedCharacterIndex
+  ) {
+    setStatus(
+      'Warning: Character identity mismatch. Inventory synchronization was blocked.',
+      true
+    );
+    return false;
+  }
+  if (
     !found ||
     typeof found !== 'object' ||
     Array.isArray(found)
@@ -472,6 +482,16 @@ syncInventory(found) {
 },
 
 syncProfile(profile) {
+  if (
+    !Number.isInteger(expectedCharacterIndex) ||
+    PR.cur !== expectedCharacterIndex
+  ) {
+    setStatus(
+      'Warning: Character identity mismatch. Profile synchronization was blocked.',
+      true
+    );
+    return false;
+  }
   if (
     !profile ||
     typeof profile !== 'object' ||
