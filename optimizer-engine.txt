@@ -819,8 +819,9 @@ function applyClass(){
 function rChar(){
  pfOpts();
 
- const attrs=$("attrs");
- if(attrs)attrs.innerHTML=AN.map(a=>`<div><small>${ANF[a]}</small><input type="number" min="1" max="99" value="${S.att[a]}" oninput="S.att['${a}']=+this.value||0;save();cOut()"></div>`).join("");
+  const attrs=$("attrs");
+  if(attrs)attrs.innerHTML=AN.map(a=>`<div><small>${ANF[a]}</small><input type="number" min="1" max="99" value="${S.att[a]}" oninput="S.att['${a}']=+this.value||0;save();cOut()"></div>`).join("");
+}
 
 function setGreatRune(value){
  const previousRune=S.gr;
