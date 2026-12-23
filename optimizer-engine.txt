@@ -912,6 +912,7 @@ function isValidEquippedItem(slot,id){
  return SK.includes(slot)&&item.k===slot;
 }
 function setEq(g,i,v){
+ const previousEquipment=JSON.parse(JSON.stringify(S.eq));
  let k=null;
 
  if(v!==""){
@@ -935,7 +936,13 @@ function setEq(g,i,v){
   S.eq[g][i]=k;
  }
 
- save();
+ if(!save()){
+  S.eq=previousEquipment;
+  rInv();
+  rEq();
+  return;
+ }
+
  rInv();
  rEq();
 }
