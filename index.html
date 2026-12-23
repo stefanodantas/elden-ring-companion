@@ -793,7 +793,23 @@ function setTileLayer(layer){
 function buildPoiData(data){if(!data||!data.poi||!Number.isFinite(data.size))throw Error('Named point-of-interest data is missing.');const out=[];const names={M00:'Lands Between',M01:'Underground',M10:'Land of Shadow'};for(const [layer,sets] of Object.entries(data.poi)){for(const [kind,rows] of [['npc',sets.npcs||[]],['boss',sets.bosses||[]]]){rows.forEach((r,i)=>{const x=Number(r[0]),y=Number(r[1]),name=String(r[2]||'').trim();if(!name||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>data.size||y>data.size)return;const id=`poi:${layer}:${kind}:${name}:${x.toFixed(1)}:${y.toFixed(1)}`;out.push({id,layer,kind,name,x:x/data.size,y:y/data.size,region:names[layer]||layer,sourceIndex:i,health:kind==='boss'?Number(r[3]||0):null});});}}return out;}
 function isPoiDone(p){return !!poiProgress[p.id];}
 function poiVisible(p){const layer=$('mapLayer').value,q=$('mapSearch').value.trim().toLowerCase(),game=$('mapGame').value,completion=$('mapCompletion').value;return p.layer===layer&&(p.kind==='npc'?$('showNpcs').checked:$('showBosses').checked)&&(game==='all'||(game==='SOTE'&&p.layer==='M10')||(game==='Base'&&p.layer!=='M10'))&&(completion==='all'||(completion==='done'?isPoiDone(p):!isPoiDone(p)))&&(!q||p.name.toLowerCase().includes(q)||p.region.toLowerCase().includes(q)||p.kind.includes(q));}
-function loadPoiData(data){poiData=buildPoiData(data);writeStore('btll-poi-dataset-v1',poiData);const n=poiData.filter(x=>x.kind==='npc').length,b=poiData.filter(x=>x.kind==='boss').length;$('poiStatus').textContent=`${n} NPC locations · ${b} boss encounters loaded`;$('poiStatus').style.color='var(--green)';}
+function loadPoiData(data){
+  const previousPoiData=poiData;
+  const incomingPoiData=buildPoiData(data);
+
+  if(!writeStore('btll-poi-dataset-v1',incomingPoiData)){
+    poiData=previousPoiData;
+    $('poiStatus').textContent='Warning: NPC and boss data could not be saved. Previous data was preserved.';
+    $('poiStatus').style.color='var(--red)';
+    return;
+  }
+
+  poiData=incomingPoiData;
+  const n=poiData.filter(x=>x.kind==='npc').length;
+  const b=poiData.filter(x=>x.kind==='boss').length;
+  $('poiStatus').textContent=`${n} NPC locations · ${b} boss encounters loaded`;
+  $('poiStatus').style.color='var(--green)';
+}
 function focusPoi(id){const p=poiData.find(x=>x.id===id);if(!p)return;switchTab('map');$('mapLayer').value=p.layer;if(p.kind==='npc')$('showNpcs').checked=true;else $('showBosses').checked=true;renderMap();const scale=64;leafletMap?.setView([-p.y*COMMUNITY_MAP_SIZE/scale,p.x*COMMUNITY_MAP_SIZE/scale],Math.max(leafletMap.getZoom(),4));const marker=poiGroup?.getLayers().find(m=>m.options.poiId===id);if(marker)marker.openPopup();}
 function findPoiForAnchor(anchor){const q=String(anchor||'').toLowerCase().trim();if(!q)return null;return poiData.find(p=>p.name.toLowerCase()===q)||poiData.find(p=>p.name.toLowerCase().includes(q)||q.includes(p.name.toLowerCase()))||null;}
 function renderMap(){
