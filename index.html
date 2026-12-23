@@ -590,12 +590,17 @@ if (window.EROptimizer?.save) {
 
     const PR = getOptimizerProfile() || {};
 
-    PR.names = getCharacterNames();
-    PR.data = Array.isArray(PR.data)
-      ? PR.data
-      : [null, null, null];
+PR.names = getCharacterNames();
 
-    PR.cur = index;
+PR.data = Array.isArray(PR.data)
+  ? PR.data.slice(0, 3)
+  : [];
+
+while (PR.data.length < 3) {
+  PR.data.push(null);
+}
+
+PR.cur = index;
 
     try {
 localStorage.setItem('erao4', JSON.stringify(PR));
