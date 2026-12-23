@@ -1015,7 +1015,7 @@ async function loadCommunityMapData(){
 
  throw lastError||Error('Could not load community map data from available sources.');
 }
-async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');button.disabled=true;button.textContent='Refreshing map data…';try{if(!window.ER_DATA)await loadCommunityMapData();const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);loadPoiData(window.ER_DATA);const previousLocations=locations;
+async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');if(button){button.disabled=true;button.textContent='Refreshing map data…';}try{if(!window.ER_DATA)await loadCommunityMapData();const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);loadPoiData(window.ER_DATA);const previousLocations=locations;
 const existing=new Map(locations.map(x=>[x.id,x]));
 incoming.forEach(x=>existing.set(x.id,x));
 locations=[...existing.values()];
@@ -1030,7 +1030,7 @@ communityMapLoaded=true;$('communityDataStatus').textContent=`${incoming.length.
  if(Array.isArray(savedPoi)&&savedPoi.length){poiData=savedPoi;$('poiStatus').textContent=`${savedPoi.length} saved NPC/boss locations restored`;}
  $('communityDataStatus').textContent=locations.length?'Offline fallback active. Previously saved collectible locations remain available.':'Map data unavailable: '+(err&&err.message?err.message:'unknown error');
  renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();console.warn('Community map source unavailable; local data fallback used.',err)
-}finally{communityMapLoading=false;button.disabled=false;button.textContent='Refresh map data'}}
+}finally{communityMapLoading=false;if(button){button.disabled=false;button.textContent='Refresh map data'}}}
 $('loadCommunityData')?.addEventListener('click',loadCommunityCoordinates);
 $('importData')?.addEventListener('change', async e => {
   const f = e.target.files[0];
