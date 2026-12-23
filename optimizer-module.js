@@ -12,8 +12,9 @@
     'own', 'wset', 'wash', 'setEq', 'useSet', 'budTxt'
   ];
 
-  let instance = null;
-  let loading = null;
+let instance = null;
+let loading = null;
+let loadingCharacterIndex = null;
 
   function setStatus(message, warning = false) {
     const status = document.getElementById('optimizerStatus');
@@ -311,10 +312,38 @@ function syncProfile(activeIndex, characterNames) {
     return script;
   }
 
-  async function loadNativeOptimizer(activeIndex, characterNames) {
-    if (instance) return instance;
+async function loadNativeOptimizer(activeIndex, characterNames) {
+    const requestedIndex = Number(activeIndex);
 
-    if (loading) return loading;
+    if (
+      !Number.isInteger(requestedIndex) ||
+      requestedIndex < 0 ||
+      requestedIndex > 2
+    ) {
+      throw new Error('Invalid active character index.');
+    }
+
+    if (instance) {
+      if (Number(instance.api.PR.cur) !== requestedIndex) {
+        throw new Error(
+          'Optimizer character mismatch. Reload the application before continuing.'
+        );
+      }
+
+      return instance;
+    }
+
+    if (loading) {
+      if (loadingCharacterIndex !== requestedIndex) {
+        throw new Error(
+          'Another character is currently initializing. Please reload the application.'
+        );
+      }
+
+      return loading;
+    }
+
+    loadingCharacterIndex = requestedIndex;
 
     loading = (async () => {
       const mount = document.getElementById('optimizerMount');
@@ -347,8 +376,9 @@ function syncProfile(activeIndex, characterNames) {
 
       const engine = adaptEngine(parts.script);
 
-      const factory = new Function(
+const factory = new Function(
         'root',
+        'expectedCharacterIndex',
         engine + `
 
         return {
@@ -546,7 +576,7 @@ syncProfile(profile) {
         `
       );
 
-      const api = factory(root);
+      const api = factory(root, requestedIndex);
 
       window[GLOBAL_NAME] = api;
 
@@ -680,6 +710,7 @@ syncProfile(profile) {
       throw error;
     } finally {
       loading = null;
+      loadingCharacterIndex = null;
     }
   }
 
