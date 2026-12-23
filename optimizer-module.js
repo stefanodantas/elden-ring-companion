@@ -559,7 +559,16 @@ syncProfile(profile) {
         !validArmorSlots(profile.eq)
       )
     ) ||
-    (profile.kt !== undefined && !Array.isArray(profile.kt)) ||
+    (
+      profile.kt !== undefined &&
+      (
+        !Array.isArray(profile.kt) ||
+        profile.kt.length > 2 ||
+        !profile.kt.every(value =>
+          ['STR', 'DEX', 'INT', 'FAI'].includes(value)
+        )
+      )
+    ) ||
     (profile.sp !== undefined && !Array.isArray(profile.sp)) ||
     (profile.th !== undefined && !isObject(profile.th)) ||
     (profile.wa !== undefined && !isObject(profile.wa))
