@@ -407,16 +407,33 @@ function readStore(k,fallback){
 
 function writeStore(k,v){
   try {
+    if (
+      !Number.isInteger(activeCharacterIndex) ||
+      activeCharacterIndex < 0 ||
+      activeCharacterIndex > 2
+    ) {
+      throw new Error('Invalid active character. Saving was blocked.');
+    }
+
     const storageKey = characterStorageKey(k);
+
+    if (
+      storageKey !==
+      `erc-character-${activeCharacterIndex}-${k}`
+    ) {
+      throw new Error('Character storage mismatch. Saving was blocked.');
+    }
+
     localStorage.setItem(storageKey,JSON.stringify(v));
     return true;
+
   } catch(error) {
     console.error('Progress could not be saved:',error);
 
     const status=$('optimizerStatus');
 
     if(status){
-      status.textContent='Warning: Progress could not be saved. Check your browser storage.';
+      status.textContent='Warning: Progress could not be saved. Check the active character and browser storage.';
       status.classList.add('warn');
     }
 
