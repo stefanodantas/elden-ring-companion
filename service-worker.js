@@ -10,7 +10,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v175';
+const VERSION = 'erc-v176';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -35,15 +35,37 @@ const EXTERNAL_PRECACHE = [
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const shell = await caches.open(SHELL);
-  await shell.addAll(SHELL_URLS);
+
+  // Always fetch the latest app files, bypassing the browser HTTP cache.
+  await Promise.all(SHELL_URLS.map(async url => {
+    const request = new Request(url, { cache: 'reload' });
+    const response = await fetch(request);
+
+    if (!response.ok) {
+      throw new Error(`Failed to update app file: ${url} (${response.status})`);
+    }
+
+    await shell.put(request, response);
+  }));
+
   const runtime = await caches.open(RUNTIME);
+
   // Optional sources must never prevent the app shell from installing.
   await Promise.all(EXTERNAL_PRECACHE.map(async url => {
     try {
-      const response = await fetch(new Request(url, { mode: 'cors', cache: 'no-cache' }));
-      if (response.ok && response.type !== 'opaque') await runtime.put(url, response.clone());
-    } catch (_) { /* The app can retry these sources on its first online launch. */ }
+      const response = await fetch(new Request(url, {
+        mode: 'cors',
+        cache: 'no-cache'
+      }));
+
+      if (response.ok && response.type !== 'opaque') {
+        await runtime.put(url, response.clone());
+      }
+    } catch (_) {
+      // The app can retry these sources on its first online launch.
+    }
   }));
+
   // Activate the updated service worker immediately.
   await self.skipWaiting();
 })()));
