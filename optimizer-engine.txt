@@ -29,25 +29,6 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
 <meta name="theme-color" content="#17130c">
 <link rel="icon" type="image/png" href="icon-192.png">
 </head><body>
-<nav><button id="t0" class="on" onclick="tab(0)">Character</button><button id="t1" style="display:none!important" onclick="tab(1)">Inventory</button><button id="t2" onclick="tab(2)">Equipment</button><button id="t3" onclick="tab(3)">Optimize</button><button id="t4" onclick="tab(4)">Upgrades</button><button id="t5" onclick="tab(5)">Best set</button></nav>
-
-<div class="sec on" id="s0"><div class="card"><h3>Character profile</h3><div class="bar"><select id="pf" onchange="swProf(+this.value)"></select><input id="pn" placeholder="Character name" oninput="PR.names[PR.cur]=this.value;save();pfOpts()"></div><div class="bar"><select id="cl"></select><button onclick="applyClass()">Apply starting class</button></div><small>Up to 3 characters, each with its own attributes, found items and equipment. Applying a class sets your attributes, marks its starting items as found and equips them.</small></div><h2>Attributes</h2>
- <div class="card"><div class="g8" id="attrs"></div><p class="m">Enter your base attributes. Equipment bonuses are added automatically.</p></div>
- <div class="card"><h3>Boosts</h3><small>Great Rune in use (only one can be active)</small>
-  <select id="gr" onchange="S.gr=this.value;save();cOut()"><option value="">None</option><option value="godrick">Godrick’s Great Rune (+5 to all attributes)</option><option value="radahn">Radahn’s Great Rune (+15% HP, FP and Stamina)</option><option value="morgott">Morgott’s Great Rune (+25% HP)</option></select>
-  <p class="m">Knot Crystal Tears in the Flask of Wondrous Physick (up to two at a time, +10 to the attribute for 3 minutes)</p>
-  <div id="kts" class="bar"></div></div>
- <div id="cout"></div></div>
-
-<div class="sec" id="s1" style="display:none!important"><h2>Inventory</h2>
- <small>Tick everything you have found. The database is built in.</small>
- <div class="bar"><input id="q" placeholder="Search name, type or set" oninput="S.q=this.value;save();rInv()">
-  <select id="cat" onchange="S.cat=this.value;save();rInv()"></select>
-  <select id="set" onchange="S.set=this.value;save();rInv()"></select>
-  <select id="sb" onchange="S.sb=this.value;save();rInv()"><option value="n">Sort by name</option><option value="w">Sort by weight</option><option value="p">Sort by poise</option><option value="g">Sort by Guard Boost</option><option value="q0">Sort by STR requirement</option><option value="q1">Sort by DEX requirement</option><option value="q2">Sort by INT requirement</option><option value="q3">Sort by FAI requirement</option><option value="q4">Sort by ARC requirement</option></select>
-  <button onclick="S.sd*=-1;save();rInv()" id="sdb"></button>
-  <select id="fs" onchange="S.fs=this.value;save();rInv()"><option value="all">All items</option><option value="found">Found only</option><option value="not">Not found only</option></select></div>
- <small id="icount"></small><div id="ilist"></div></div>
 
 <div class="sec" id="s2"><h2>Equipment</h2>
  <small>Choose from the items you have found. Two-handing counts STR ×1.5 (rounded down). Each hand has 3 slots, as in the game.</small>
@@ -432,7 +413,18 @@ const save=()=>{
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byn=(a,b)=>a.n.localeCompare(b.n);
-function tab(i){CT=i;for(let k=0;k<6;k++){$("s"+k).classList.toggle("on",k==i);$("t"+k).classList.toggle("on",k==i)}if(i==0)rChar();if(i==1)rInv();if(i==2)rEq();if(i==3){$("roll").value=S.roll;budTxt()}if(i==4)uFilter();if(i==5)initOpt2()}
+function tab(i){
+ CT=i;
+ [0,2,3,4,5].forEach(k=>{
+  $("s"+k).classList.toggle("on",k==i);
+  $("t"+k).classList.toggle("on",k==i);
+ });
+ if(i==0)rChar();
+ if(i==2)rEq();
+ if(i==3){$("roll").value=S.roll;budTxt()}
+ if(i==4)uFilter();
+ if(i==5)initOpt2();
+}
 
 const slots=()=>[...S.eq.rh,...S.eq.lh,S.eq.head,S.eq.chest,S.eq.arms,S.eq.legs,...S.eq.tal];
 const eqi=()=>slots().map(k=>M[k]).filter(Boolean);
@@ -526,7 +518,7 @@ function cOut(){
 /* Inventory */
 const sts=x=>Array.isArray(x.st)?x.st:x.st?[x.st]:[];
 const SETS=[...new Set(DB.flatMap(sts))].sort((a,b)=>(a=="Uncategorized")-(b=="Uncategorized")||a.localeCompare(b));
-function cats(){const g=k=>[...new Set(DB.filter(x=>x.k==k).map(x=>x.t))].sort(),o=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+function cats(){}">${esc(t)}</option>`;
  let h=o("all","All categories")+SK.map(k=>o("k:"+k,KN[k])).join("")+o("k:talisman","Talismans")+o("k:ash","Ashes of War")+o("k:spell","All spells")+o("t:Sorceries","Sorceries")+o("t:Incantations","Incantations")+o("k:cookbook","Cookbooks");
  h+='<optgroup label="Weapons">'+o("k:weapon","All weapons")+g("weapon").map(t=>o("t:"+t,t)).join("")+'</optgroup><optgroup label="Shields">'+o("k:shield","All shields")+g("shield").map(t=>o("t:"+t,t)).join("")+"</optgroup>";
  $("cat").innerHTML=h;$("set").innerHTML=o("all","All sets")+SETS.map(s=>o(s,s)).join("")}
@@ -560,13 +552,10 @@ function own(i,v){
  }
 
  save();
- $("icount").textContent=cnt();
  rEq();
 }
 const cnt=()=>Object.keys(S.own).filter(k=>M[k]).length+" found of "+DB.length;
-function rInv(){const L=vis();$("sdb").textContent=S.sd>0?"Ascending ↑":"Descending ↓";$("sb").value=S.sb;$("cat").value=S.cat;$("set").value=S.set;$("fs").value=S.fs;$("q").value=S.q;
- $("icount").textContent=L.length+" matching · "+cnt();
- $("ilist").innerHTML=L.slice(0,300).map(x=>`<div class="row"><input type="checkbox" ${S.own[x.id]?"checked":""} onchange="own(${x.ix},this.checked)"><div class="g"><b>${esc(x.n)}</b><small>${esc(x.t)}${x.sub?" · "+esc(x.sub):""}${x.st?" · "+esc(sts(x).join(" / ")):""} · ${esc(x.g)}${x.k=="ash"||x.k=="cookbook"?"":x.k=="spell"?" · FP "+x.fp+" · "+x.sl+" slot"+(x.sl>1?"s":""):" · "+x.w+" wt"}${x.a?" · "+esc(x.a):""}${SK.includes(x.k)?" · Phy "+x.d[0]+" · Poise "+x.p:""}${reqT(x)}${x.lb?" · +"+x.lb+"% equip load":""}</small>${badge(x,false)}${x.e?`<small>${esc(x.e)}</small>`:""}${x.av?`<small>Usable on: ${esc(x.av)}</small>`:""}${x.l?`<details><summary><small>Where to get</small></summary><small>${esc(x.l)}</small></details>`:""}</div></div>`).join("")+(L.length>300?'<p class="m">Showing the first 300. Use search or filters.</p>':"")||'<p class="m">No items match.</p>'}
+function rInv(){}
 
 /* Equipment */
 function opts(kinds,cur){
