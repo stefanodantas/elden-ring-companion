@@ -247,26 +247,7 @@
   <option value="asc">Ascending</option>
   <option value="desc">Descending</option>
 </select>
-<label class="filter-label">Equipment set</label>
-<select id="itemSet">
-  <option value="all">All sets</option>
-</select>
-<label class="filter-label">Sort by</label>
-<select id="itemSort">
-  <option value="name">Name</option>
-  <option value="weight">Weight</option>
-  <option value="poise">Poise</option>
-  <option value="guard">Guard Boost</option>
-  <option value="str">Strength</option>
-  <option value="dex">Dexterity</option>
-  <option value="int">Intelligence</option>
-  <option value="fai">Faith</option>
-  <option value="arc">Arcane</option>
-</select>
-<select id="itemSortDirection">
-  <option value="asc">Ascending</option>
-  <option value="desc">Descending</option>
-</select>
+
 <div class="notice">Your equipment inventory progress is stored separately from map-location progress.</div></div></aside><div><div class="status" id="itemCount">Waiting for database…</div><div class="item-list" id="itemList"></div></div></div></section>
 <section id="collectibles" class="hidden"><div class="toolbar"><div><h1>Collectibles</h1><div class="sub">Unique pickup occurrences, grouped by category for filtering—not merged into a single checklist entry.</div></div><div class="toolbar-actions"><button class="btn" id="collectExport">Export collectible progress</button></div></div><div class="metric-grid" id="collectMetrics"></div><div class="notice">Every pickup occurrence has its own map pin, ID, and completion state. Category icons group similar items visually without merging their records.</div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Collectible categories</h3></div><div class="panelbody"><input class="search" id="collectSearch" placeholder="Search categories…"><div id="collectCategoryList"></div></div></aside><div class="panel"><div class="panelhead"><h3 id="collectTitle">All collectibles</h3><span class="pill" id="collectCount">0 locations</span></div><div class="panelbody" id="collectList"><div class="empty">Loading collectible locations…</div></div></div></div></section>
 <section id="quests" class="hidden"><div class="toolbar"><div><h1>Quests & Progress</h1><div class="sub">Track NPC questlines, key steps, rewards, and missable progression points.</div></div><span class="pill" id="questStatus">Loading questlines…</span></div><div class="stats"><div class="stat"><b id="questlineTotal">0</b><small>Questlines</small></div><div class="stat"><b id="questStepsDone">0</b><small>Steps completed</small></div><div class="stat"><b id="questStepsTotal">0</b><small>Total steps</small></div><div class="stat"><b id="questCompletion">0%</b><small>Overall quest progress</small></div></div><div class="quest-layout"><aside class="panel"><div class="panelhead"><h3>Questlines</h3><span class="pill" id="questListCount">0</span></div><div class="panelbody"><input class="search" id="questSearch" placeholder="Search NPC or questline…"><div id="questList"><div class="empty">Loading questline data…</div></div></div></aside><div class="panel"><div class="panelhead"><h3 id="questDetailTitle">Select a questline</h3><span class="pill" id="questDetailProgress">—</span></div><div class="panelbody" id="questDetail"><div class="empty">Choose a questline to see its ordered steps.</div></div></div></div><div class="footnote">Questline data is loaded from a community-maintained Elden Ring guide dataset. Completion checkboxes are stored separately from collectible and equipment progress.</div></section>
