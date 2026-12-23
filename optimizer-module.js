@@ -513,11 +513,13 @@ syncProfile(profile) {
     }
   });
 
-  ['dtw', 'a_dtw'].forEach(id => {
+ ['dtw', 'a_dtw'].forEach(id => {
     const element = $(id);
+
     if (element) {
       element.style.display =
         S.mode === 'type' ? '' : 'none';
+    }
   });
 
   ['rsw', 'a_rsw'].forEach(id => {
