@@ -353,15 +353,16 @@ async function loadNativeOptimizer(activeIndex, characterNames) {
       throw new Error('Invalid active character index.');
     }
 
-    if (instance) {
-      if (Number(instance.api.PR.cur) !== requestedIndex) {
-        throw new Error(
-          'Optimizer character mismatch. Reload the application before continuing.'
-        );
-      }
+if (instance) {
+  if (Number(instance.api.PR.cur) !== requestedIndex) {
+    instance = null;
+    throw new Error(
+      'Optimizer character mismatch. Reload the application before continuing.'
+    );
+  }
 
-      return instance;
-    }
+  return instance;
+}
 
     if (loading) {
       if (loadingCharacterIndex !== requestedIndex) {
