@@ -518,10 +518,7 @@ function cOut(){
 /* Inventory */
 const sts=x=>Array.isArray(x.st)?x.st:x.st?[x.st]:[];
 const SETS=[...new Set(DB.flatMap(sts))].sort((a,b)=>(a=="Uncategorized")-(b=="Uncategorized")||a.localeCompare(b));
-function cats(){}">${esc(t)}</option>`;
- let h=o("all","All categories")+SK.map(k=>o("k:"+k,KN[k])).join("")+o("k:talisman","Talismans")+o("k:ash","Ashes of War")+o("k:spell","All spells")+o("t:Sorceries","Sorceries")+o("t:Incantations","Incantations")+o("k:cookbook","Cookbooks");
- h+='<optgroup label="Weapons">'+o("k:weapon","All weapons")+g("weapon").map(t=>o("t:"+t,t)).join("")+'</optgroup><optgroup label="Shields">'+o("k:shield","All shields")+g("shield").map(t=>o("t:"+t,t)).join("")+"</optgroup>";
- $("cat").innerHTML=h;$("set").innerHTML=o("all","All sets")+SETS.map(s=>o(s,s)).join("")}
+function cats(){}
 const kf=x=>S.sb=="w"?x.w:S.sb=="p"?(x.p||0):S.sb=="g"?(x.gb||0):S.sb[0]=="q"?(x.q[+S.sb[1]]||0):0;
 function vis(){const q=S.q.toLowerCase();return DB.filter(x=>(S.cat=="all"||S.cat=="k:"+x.k||S.cat=="t:"+x.t)&&(S.set=="all"||sts(x).includes(S.set))&&(S.fs=="all"||(S.fs=="found")==!!S.own[x.id])&&(!q||(x.n+" "+x.t+" "+sts(x).join(" ")).toLowerCase().includes(q))).sort((a,b)=>(kf(a)-kf(b))*S.sd||byn(a,b)*S.sd)}
 
