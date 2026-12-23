@@ -465,10 +465,25 @@ syncInventory(found) {
 
   const validInventory = {};
 
-  Object.keys(found).forEach(key => {
-    if (found[key] === true || found[key] === 1) {
-      validInventory[key] = true;
-    }
+  const inventoryEntries = Object.entries(found);
+
+  if (
+    !inventoryEntries.every(([key, value]) =>
+      /^\d+$/.test(key) &&
+      DB.some(item => String(item.ix) === key) &&
+      (value === true || value === 1)
+    )
+  ) {
+    setStatus(
+      'Warning: Invalid inventory entries received. The current inventory was preserved.',
+      true
+    );
+
+    return false;
+  }
+
+  inventoryEntries.forEach(([key]) => {
+    validInventory[key] = true;
   });
 
   applySharedInventory(validInventory);
