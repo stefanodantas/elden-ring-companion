@@ -681,7 +681,23 @@ function switchTab(id){document.querySelectorAll('main section').forEach(s=>s.cl
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 function cat(id){return CATEGORY_REGISTRY.find(x=>x.id===id)||{id,name:id,icon:'✦',group:'Other'}}
 function isLocDone(x){return !!locationProgress[x.id]}
-function saveLoc(id,checked){locationProgress[id]=checked;writeStore(STORAGE.locations,locationProgress);renderMap();renderCollectibles();updateSummary()}
+function saveLoc(id,checked){
+  const previousValue=!!locationProgress[id];
+
+  locationProgress[id]=checked;
+
+  if(!writeStore(STORAGE.locations,locationProgress)){
+    locationProgress[id]=previousValue;
+    renderMap();
+    renderCollectibles();
+    updateSummary();
+    return;
+  }
+
+  renderMap();
+  renderCollectibles();
+  updateSummary();
+}
 function visibleLocations(){const q=$('mapSearch').value.trim().toLowerCase(),game=$('mapGame').value,region=$('mapRegion').value,completion=$('mapCompletion').value,layer=$('mapLayer').value;return locations.filter(x=>(!x.mapLayer||x.mapLayer===layer)&&(!activeMapCategories||activeMapCategories.has(x.category))&&(game==='all'||x.game===game)&&(region==='all'||x.region===region)&&(completion==='all'||(completion==='done'?isLocDone(x):!isLocDone(x)))&&(!q||[x.name,x.location,x.region,x.category].join(' ').toLowerCase().includes(q)))}
 function coordsValid(x){return x.coordinates&&Number.isFinite(x.coordinates.x)&&Number.isFinite(x.coordinates.y)&&x.coordinates.x>=0&&x.coordinates.x<=1&&x.coordinates.y>=0&&x.coordinates.y<=1&&x.coordinateStatus==='verified'}
 function initLeafletMap(){
