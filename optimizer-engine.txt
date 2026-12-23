@@ -170,6 +170,7 @@ const legacyProfiles=Array.isArray(PR.data)
 
 // Restore or safely migrate each character independently.
 PR.data=Array.from({length:3},()=>null);
+let currentProfileWriteBlocked=false;
 
 for(let i=0;i<3;i++){
  const profileKey=
@@ -183,10 +184,14 @@ for(let i=0;i<3;i++){
 
    if(isProfileObject(storedProfile)){
     PR.data[i]=storedProfile;
-   }else{
+     }else{
     console.warn(
      `Character ${i+1} optimizer profile has an invalid format.`
     );
+
+    if(i===PR.cur){
+     currentProfileWriteBlocked=true;
+    }
    }
 
    continue;
@@ -231,6 +236,10 @@ for(let i=0;i<3;i++){
   PR.data[i]=migratedProfile;
 
  }catch(e){
+  if(i===PR.cur){
+   currentProfileWriteBlocked=true;
+  }
+
   console.warn(
    `Character ${i+1} legacy profile could not be safely migrated. Original data was preserved.`,
    e
@@ -421,6 +430,14 @@ const save=()=>{
     "Character identity mismatch. Saving was blocked."
    );
   }
+
+  if(currentProfileWriteBlocked){
+   throw new Error(
+    "The existing character profile could not be validated. Saving was blocked to protect existing data."
+   );
+  }
+
+  const profile={...S};
 
   const profile={...S};
 
