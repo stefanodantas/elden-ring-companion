@@ -579,7 +579,18 @@ syncProfile(profile) {
     );
 
   if (
-    (profile.att !== undefined && !isObject(profile.att)) ||
+    (
+      profile.att !== undefined &&
+      (
+        !isObject(profile.att) ||
+        !Object.entries(profile.att).every(([key, value]) =>
+          ['VIG', 'MIN', 'END', 'STR', 'DEX', 'INT', 'FAI', 'ARC'].includes(key) &&
+          Number.isInteger(value) &&
+          value >= 1 &&
+          value <= 99
+        )
+      )
+    ) ||
     (profile.eq !== undefined && !isObject(profile.eq)) ||
     (
       isObject(profile.eq) &&
