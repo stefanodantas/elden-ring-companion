@@ -639,6 +639,34 @@ function switchCharacter(index) {
   let previousCharacter = null;
 
   try {
+    const storedProfile = localStorage.getItem('erao4');
+
+    if (storedProfile !== null) {
+      let parsedProfile;
+
+      try {
+        parsedProfile = JSON.parse(storedProfile);
+      } catch (error) {
+        throw new Error(
+          'The existing character profile is invalid. Switching was blocked to protect your data.'
+        );
+      }
+
+      if (
+        !parsedProfile ||
+        typeof parsedProfile !== 'object' ||
+        Array.isArray(parsedProfile) ||
+        (
+          parsedProfile.data !== undefined &&
+          !Array.isArray(parsedProfile.data)
+        )
+      ) {
+        throw new Error(
+          'The existing character profile is invalid. Switching was blocked to protect your data.'
+        );
+      }
+    }
+
 if (
   window.EROptimizer?.PR &&
   Number(window.EROptimizer.PR.cur) !==
