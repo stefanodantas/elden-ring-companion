@@ -854,6 +854,12 @@ function own(i,v){
  const item=DB[i];
  if(!item)return;
 
+ const previousOwn=JSON.parse(JSON.stringify(S.own));
+ const previousSp=JSON.parse(JSON.stringify(S.sp));
+ const previousWa=JSON.parse(JSON.stringify(S.wa));
+ const previousEq=JSON.parse(JSON.stringify(S.eq));
+ const previousTh=JSON.parse(JSON.stringify(S.th));
+
  if(v){
   S.own[item.id]=1;
  }else{
@@ -891,9 +897,20 @@ function own(i,v){
    }else if(value===item.id){
     S.eq[slot]=null;
    }
-  }); }
+  });
+ }
 
- save();
+ if(!save()){
+  S.own=previousOwn;
+  S.sp=previousSp;
+  S.wa=previousWa;
+  S.eq=previousEq;
+  S.th=previousTh;
+
+  rEq();
+  return;
+ }
+
  rEq();
 }
 function rInv(){}
