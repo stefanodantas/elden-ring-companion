@@ -949,7 +949,38 @@ function loadPoiData(data){
   $('poiStatus').textContent=`${n} NPC locations · ${b} boss encounters loaded`;
   $('poiStatus').style.color='var(--green)';
 }
-function focusPoi(id){const p=poiData.find(x=>x.id===id);if(!p)return;switchTab('map');$('mapLayer').value=p.layer;if(p.kind==='npc')$('showNpcs').checked=true;else $('showBosses').checked=true;renderMap();const scale=64;leafletMap?.setView([-p.y*COMMUNITY_MAP_SIZE/scale,p.x*COMMUNITY_MAP_SIZE/scale],Math.max(leafletMap.getZoom(),4));const marker=poiGroup?.getLayers().find(m=>m.options.poiId===id);if(marker)marker.openPopup();}
+function focusPoi(id){
+  const p=poiData.find(x=>x.id===id);
+  if(!p)return;
+
+  switchTab('map');
+
+  $('mapLayer').value=p.layer;
+  $('mapGame').value=p.layer==='M10'?'SOTE':'Base';
+  $('mapCompletion').value='all';
+  $('mapSearch').value='';
+
+  if(p.kind==='npc'){
+    $('showNpcs').checked=true;
+  }else{
+    $('showBosses').checked=true;
+  }
+
+  renderMap();
+
+  const scale=64;
+
+  leafletMap?.setView(
+    [-p.y*COMMUNITY_MAP_SIZE/scale,p.x*COMMUNITY_MAP_SIZE/scale],
+    Math.max(leafletMap.getZoom(),4)
+  );
+
+  const marker=poiGroup?.getLayers().find(
+    m=>m.options.poiId===id
+  );
+
+  if(marker)marker.openPopup();
+}
 function findPoiForAnchor(anchor){const q=String(anchor||'').toLowerCase().trim();if(!q)return null;return poiData.find(p=>p.name.toLowerCase()===q)||poiData.find(p=>p.name.toLowerCase().includes(q)||q.includes(p.name.toLowerCase()))||null;}
 function renderMap(){
  const rows=visibleLocations(),mapped=rows.filter(coordsValid),unmapped=rows.filter(x=>!coordsValid(x));
