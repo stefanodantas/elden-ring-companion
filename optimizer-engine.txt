@@ -834,9 +834,6 @@ function setGreatRune(value){
  rBoost();
  cOut();
 }
- rBoost();
- cOut();
-}
 function tg(a,v){
  const previousKnots=S.kt.slice();
 
