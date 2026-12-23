@@ -47,7 +47,6 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
   <select id="sb" onchange="S.sb=this.value;save();rInv()"><option value="n">Sort by name</option><option value="w">Sort by weight</option><option value="p">Sort by poise</option><option value="g">Sort by Guard Boost</option><option value="q0">Sort by STR requirement</option><option value="q1">Sort by DEX requirement</option><option value="q2">Sort by INT requirement</option><option value="q3">Sort by FAI requirement</option><option value="q4">Sort by ARC requirement</option></select>
   <button onclick="S.sd*=-1;save();rInv()" id="sdb"></button>
   <select id="fs" onchange="S.fs=this.value;save();rInv()"><option value="all">All items</option><option value="found">Found only</option><option value="not">Not found only</option></select></div>
- <div class="bar"><button onclick="tickAll(true)">Tick all matching</button><button onclick="tickAll(false)">Untick all matching</button></div>
  <small id="icount"></small><div id="ilist"></div></div>
 
 <div class="sec" id="s2"><h2>Equipment</h2>
