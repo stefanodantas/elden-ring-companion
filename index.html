@@ -1059,7 +1059,13 @@ async function loadCommunityMapData(){
 
  throw lastError||Error('Could not load community map data from available sources.');
 }
-async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');if(button){button.disabled=true;button.textContent='Refreshing map data…';}try{if(!window.ER_DATA)await loadCommunityMapData();const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);if(!loadPoiData(window.ER_DATA))throw Error('NPC and boss data could not be saved. Previously saved data was preserved.');const previousLocations=locations;
+async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');if(button){button.disabled=true;button.textContent='Refreshing map data…';}try{if(!window.ER_DATA)await loadCommunityMapData();let facts={};
+try{
+  const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);
+  if(factsResponse.ok)facts=await factsResponse.json();
+}catch(error){
+  console.warn('Optional community pin facts unavailable; continuing without placeholder metadata.',error);
+}const incoming=convertCommunityMapData(window.ER_DATA,facts);if(!loadPoiData(window.ER_DATA))throw Error('NPC and boss data could not be saved. Previously saved data was preserved.');const previousLocations=locations;
 const existing=new Map(locations.map(x=>[x.id,x]));
 incoming.forEach(x=>existing.set(x.id,x));
 locations=[...existing.values()];
