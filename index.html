@@ -939,7 +939,6 @@ function poiVisible(p){
  const completion=$('mapCompletion').value;
 
  return p.layer===layer&&
-  (region==='all'||p.region===region)&&
   (p.kind==='npc'?$('showNpcs').checked:$('showBosses').checked)&&
   (game==='all'||(game==='SOTE'&&p.layer==='M10')||(game==='Base'&&p.layer!=='M10'))&&
   (completion==='all'||(completion==='done'?isPoiDone(p):!isPoiDone(p)))&&
@@ -971,7 +970,7 @@ function focusPoi(id){
 
   $('mapLayer').value=p.layer;
   $('mapGame').value=p.layer==='M10'?'SOTE':'Base';
-  $('mapRegion').value=[...$('mapRegion').options].some(o=>o.value===p.region)?p.region:'all';
+  $('mapRegion').value='all';
   $('mapCompletion').value='all';
   $('mapSearch').value='';
 
