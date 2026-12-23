@@ -197,7 +197,7 @@
     <div class="sub">Explore locations, filter map layers, and track every individual pickup.</div>
   </div>
 </div>
- <div id="offlineMapStatus" class="offline-progress" hidden><div id="offlineMapMessage">Preparing offline map tiles…</div><progress id="offlineMapProgress" max="100" value="0"></progress></div><div class="notice" id="communityDataStatus">Collectible locations load automatically when connected. Map tiles are cached as you explore, allowing previously viewed areas to remain available offline. Your completion progress is saved on this device.</div><div class="stats"><div class="stat"><b id="statFound">0</b><small>Locations completed</small></div><div class="stat"><b id="statMapped">0</b><small>Locations on map</small></div><div class="stat"><b id="statUnmapped">0</b><small>Additional records</small></div><div class="stat"><b id="statCategories">0</b><small>Active collectible categories</small></div></div>
+ <div class="notice" id="communityDataStatus">Collectible locations load automatically when connected. Map tiles are cached as you explore, allowing previously viewed areas to remain available offline. Your completion progress is saved on this device.</div><div class="stats"><div class="stat"><b id="statFound">0</b><small>Locations completed</small></div><div class="stat"><b id="statMapped">0</b><small>Locations on map</small></div><div class="stat"><b id="statUnmapped">0</b><small>Additional records</small></div><div class="stat"><b id="statCategories">0</b><small>Active collectible categories</small></div></div>
  <div class="map-layout">
   <div> <div class="map-frame" id="mapFrame">
   <div id="leafletMap" aria-label="Interactive Elden Ring map"></div>
@@ -1589,7 +1589,7 @@ function renderCollectibles(){const q=$('collectSearch').value.toLowerCase(),cat
 
 // v1.3 offline-first Android PWA layer with integrated optimizer. Existing v1.0 localStorage keys are intentionally preserved.
 const V11_TILE_BASE='https://raw.githubusercontent.com/EthanShoeDev/elden-ring-compass/main/packages/data/images/map-tiles';
-let offlineMapJob=false;
+
 function updateConnectionStatus(){
  const online=navigator.onLine;
  const el=$('connectionState'); el.textContent=online?'Online · offline cache active':'Offline mode · using saved app data';el.className=online?'ok':'warn';
@@ -1653,31 +1653,6 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=$('installApp');if(b && /Android/i.test(navigator.userAgent))b.hidden=false;});
 $('installApp').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installApp').hidden=true;});
 window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;});
-async function downloadOfflineMaps(){
- if(offlineMapJob)return;
- if(!('caches' in window)){alert('This browser does not support offline map storage.');return;}
- if(!navigator.onLine){alert('Connect to the internet before downloading the offline map package.');return;}
- const status=$('offlineMapStatus'),msg=$('offlineMapMessage'),bar=$('offlineMapProgress'),button=$('downloadOfflineMaps');
- offlineMapJob=true;status.hidden=false;button.disabled=true;button.textContent='Downloading maps…';
- try{
-  if(navigator.storage?.persist)await navigator.storage.persist();
-  const cache=await caches.open('btl-v11-map-tiles');
-  const jobs=[];
-  // Full native zoom pyramid for all three game-map layers (z=0..6).
-  for(const layer of ['M00','M01','M10'])for(let z=0;z<=6;z++){
-   const n=Math.ceil(COMMUNITY_MAP_SIZE/(256*Math.pow(2,6-z)));
-   for(let y=0;y<n;y++)for(let x=0;x<n;x++)jobs.push(`${V11_TILE_BASE}/${layer}/base/${z}/${y}/${x}.webp`);
-  }
-  let done=0,failed=0;const total=jobs.length;let cursor=0;
-  msg.textContent=`Downloading ${total.toLocaleString('en-US')} map tiles for all three regions…`;
-  const worker=async()=>{while(true){const i=cursor++;if(i>=total)return;const url=jobs[i];try{const req=new Request(url,{mode:'cors'});if(!(await cache.match(req))){const res=await fetch(req);if(res.ok||res.type==='opaque')await cache.put(req,res);else failed++;}}catch(e){failed++;}done++;if(done%20===0||done===total){bar.value=Math.round(done/total*100);msg.textContent=`Map tiles: ${done.toLocaleString('en-US')} / ${total.toLocaleString('en-US')} · ${failed} unavailable`;}}};
-  await Promise.all(Array.from({length:6},worker));
-  msg.textContent=`Offline map download finished. ${done-failed} tiles saved; ${failed} unavailable. Open each map layer while offline to verify coverage.`;
-  bar.value=100;
- }catch(e){msg.textContent='Offline map download could not finish: '+e.message;}
- finally{offlineMapJob=false;button.disabled=false;button.textContent='Download offline maps';}
-}
-$('downloadOfflineMaps')?.addEventListener('click',downloadOfflineMaps);
 
 async function init(){try{initLeafletMap()}catch(e){$('mapCaption').textContent='Map renderer unavailable. Reload with an internet connection.';console.error(e)}renderLayers();renderMap();renderCollectibles();updateSummary();try{await loadCommunityCoordinates();}catch(e){console.warn(e)}try{await loadQuestlines();}catch(e){console.warn(e)}try{const r=await fetch(DB_URL);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data))throw Error('Unexpected database format');DB=data.map((x,i)=>({...x,ix:x.ix??String(i)}));$('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';renderItems();updateSummary();}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
 init();
