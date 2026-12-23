@@ -591,7 +591,61 @@ function calc(x,sl,th){const o=wsel(x,sl);if(!o||!WT.rf[o.e[3]])return null;cons
  const L=STAT.map(s=>{const c=sc[s];if(!c)return"";const T=WT.tiers.find(t=>c>=t[0]);return T?s.toUpperCase()+" "+T[1]:""}).filter(Boolean).join(" · ");
  return{ar,tot:ar.reduce((a,b)=>a+b,0),L,o,ok}}
 const offT=o=>{const c=calc(o.x,o.sl,o.th);if(!c)return`<small>Attack ${o.x.a||"–"}</small>`;const n=["Phy","Mag","Fire","Light","Holy"];return`<small><b>AR ${Math.floor(c.tot)}</b> · ${c.ar.map((v,i)=>v>=1?n[i]+" "+Math.floor(v):"").filter(Boolean).join(" · ")} · ${AFF[c.o.e[0]]} +${c.o.up}${c.ok?"":" · requirements not met"}</small><small>Scaling ${c.L||"–"}${o.x.c?" · Crit "+o.x.c:""}</small>${c.o.ash?`<small>Ash of War: ${esc(c.o.ash.n)}</small>`:""}`};
-function wset(sl,f,v){const w=S.wa[sl]=S.wa[sl]||{};w[f]=+v;if(f=="af"){delete w.up;delete w.ash}save();rEq()}
+function wset(sl,f,v){
+ if(!/^(rh|lh)[0-2]$/.test(sl)||!["af","up"].includes(f)){
+  rEq();
+  return;
+ }
+
+ const hand=sl.slice(0,2);
+ const index=Number(sl[2]);
+ const weaponId=S.eq?.[hand]?.[index];
+ const weapon=weaponId&&M[weaponId];
+ const entries=weapon&&WCX[weapon.ix];
+
+ if(!weapon||weapon.k!=="weapon"||!S.own[weaponId]||!entries){
+  rEq();
+  return;
+ }
+
+ const value=Number(v);
+
+ if(!Number.isInteger(value)){
+  rEq();
+  return;
+ }
+
+ const w=S.wa[sl]||{};
+ const selected=entries.find(z=>z[0]===w.af)||
+  entries.find(z=>z[0]===0)||entries[0];
+
+ if(f==="af"){
+  if(!entries.some(z=>z[0]===value)){
+   rEq();
+   return;
+  }
+
+  S.wa[sl]=w;
+  w.af=value;
+  delete w.up;
+  delete w.ash;
+
+ }else{
+  const affinity=entries.find(z=>z[0]===w.af)||selected;
+  const levels=WT.rf[affinity[3]];
+
+  if(!levels||value<0||value>=levels.length){
+   rEq();
+   return;
+  }
+
+  S.wa[sl]=w;
+  w.up=value;
+ }
+
+ save();
+ rEq();
+}
 function wash(sl,v){
  const w=S.wa[sl]=S.wa[sl]||{};
 
