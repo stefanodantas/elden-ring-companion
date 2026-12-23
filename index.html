@@ -537,7 +537,50 @@ function closeCharacterManager() {
 }
 
 function saveCharacterNames() {
-  const PR = getOptimizerProfile() || {};
+  let rawProfile;
+  let PR;
+
+  try {
+    rawProfile = localStorage.getItem('erao4');
+    PR = getOptimizerProfile();
+  } catch (error) {
+    console.error('Character profile could not be read:', error);
+    return;
+  }
+
+  if (
+    rawProfile !== null &&
+    (
+      !PR ||
+      typeof PR !== 'object' ||
+      Array.isArray(PR)
+    )
+  ) {
+    const status = $('optimizerStatus');
+
+    if (status) {
+      status.textContent = 'Warning: Character profile data is invalid. Existing data was preserved.';
+      status.classList.add('warn');
+    }
+
+    return;
+  }
+
+  PR = PR || {};
+
+  if (
+    PR.data !== undefined &&
+    !Array.isArray(PR.data)
+  ) {
+    const status = $('optimizerStatus');
+
+    if (status) {
+      status.textContent = 'Warning: Character profiles could not be validated. Existing data was preserved.';
+      status.classList.add('warn');
+    }
+
+    return;
+  }
 
   const names = [0, 1, 2].map(i =>
     $(`characterName${i}`).value.trim() ||
