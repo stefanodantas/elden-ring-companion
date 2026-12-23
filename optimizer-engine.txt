@@ -287,15 +287,31 @@ function saveSharedInventory(){
 }
 
 
+
 function loadSharedInventory(){
  let raw;
+ const resetKey="erc-character-1-btll-inventory-reset-v1";
 
  try{
+  // Character 2 had no independent inventory before the
+  // contamination. Clear its inventory key exactly once.
+  if(
+   PR.cur===1&&
+   localStorage.getItem(resetKey)!=="1"
+  ){
+   localStorage.removeItem(sharedInventoryKey());
+   localStorage.setItem(resetKey,"1");
+  }
+
   raw=localStorage.getItem(sharedInventoryKey());
+
  }catch(e){
   inventoryWriteBlocked=true;
 
-  console.error("Saved inventory could not be read:",e);
+  console.error(
+   "Saved inventory could not be read or isolated. Original data was preserved.",
+   e
+  );
 
   return false;
  }
@@ -304,15 +320,17 @@ function loadSharedInventory(){
 
  if(raw===null){
 
-  // No inventory key exists: preserve any legacy inventory
-  // already restored into the current profile.
-  Object.keys(S.own||{}).forEach(id=>{
-   const item=M[id];
+  // Character 2 must never inherit another character's
+  // legacy inventory when its own key is absent.
+  if(PR.cur!==1){
+   Object.keys(S.own||{}).forEach(id=>{
+    const item=M[id];
 
-   if(item){
-    found[String(item.ix)]=true;
-   }
-  });
+    if(item){
+     found[String(item.ix)]=true;
+    }
+   });
+  }
 
  }else{
 
@@ -384,6 +402,7 @@ function loadSharedInventory(){
   return false;
  }
 }
+
 
 
 const save=()=>{
