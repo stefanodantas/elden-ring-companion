@@ -998,7 +998,26 @@ function exportProgress(){
   downloadJson('elden-ring-companion-progress.json', payload);
 }
 function questStepDone(questId,index){return !!(questProgress[questId]&&questProgress[questId][index]);}
-function setQuestStep(questId,index,checked){if(!questProgress[questId])questProgress[questId]={};questProgress[questId][index]=checked;writeStore('btll-quest-progress-v1',questProgress);renderQuestlines();updateQuestSummary();renderProgressDashboard();}
+function setQuestStep(questId,index,checked){
+  const previousQuest=questProgress[questId]
+    ? {...questProgress[questId]}
+    : null;
+
+  if(!questProgress[questId])questProgress[questId]={};
+  questProgress[questId][index]=checked;
+
+  if(!writeStore('btll-quest-progress-v1',questProgress)){
+    if(previousQuest){
+      questProgress[questId]=previousQuest;
+    }else{
+      delete questProgress[questId];
+    }
+  }
+
+  renderQuestlines();
+  updateQuestSummary();
+  renderProgressDashboard();
+}
 function questProgressStats(q){const steps=q.steps||[],done=steps.filter((_,i)=>questStepDone(q.id,i)).length;return {done,total:steps.length,pct:steps.length?Math.round(done/steps.length*100):0};}
 function updateQuestSummary(){const total=questlines.reduce((n,q)=>n+(q.steps||[]).length,0),done=questlines.reduce((n,q)=>n+(q.steps||[]).filter((_,i)=>questStepDone(q.id,i)).length,0);$('questlineTotal').textContent=questlines.length;$('questStepsDone').textContent=done;$('questStepsTotal').textContent=total;$('questCompletion').textContent=total?Math.round(done/total*100)+'%':'0%';}
 function renderQuestlines(){const q=$('questSearch').value.trim().toLowerCase(),rows=questlines.filter(x=>x.name.toLowerCase().includes(q)||(x.overview||'').toLowerCase().includes(q));$('questListCount').textContent=rows.length;$('questList').innerHTML=rows.map(x=>{const p=questProgressStats(x);return `<button class="quest-choice ${selectedQuestId===x.id?'active':''}" data-quest="${esc(x.id)}"><strong>${esc(x.name)}</strong><small>${p.done}/${p.total} steps · ${p.pct}%</small><div class="quest-mini"><span style="width:${p.pct}%"></span></div></button>`}).join('')||'<div class="empty">No matching questlines.</div>';$('questList').querySelectorAll('[data-quest]').forEach(b=>b.addEventListener('click',()=>{selectedQuestId=b.dataset.quest;renderQuestlines();renderQuestDetail()}));if(!selectedQuestId&&rows.length)selectedQuestId=rows[0].id;if(selectedQuestId&&questlines.some(x=>x.id===selectedQuestId))renderQuestDetail();else{$('questDetailTitle').textContent='Select a questline';$('questDetailProgress').textContent='—';$('questDetail').innerHTML='<div class="empty">Choose a questline to see its ordered steps.</div>'}}
