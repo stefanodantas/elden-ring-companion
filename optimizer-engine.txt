@@ -669,7 +669,6 @@ if (!save()) {
  );
 }
 
-cats();
 initOpt();
 rChar();
 window.addEventListener("storage",event=>{
