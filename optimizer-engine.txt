@@ -179,10 +179,13 @@ PR.data=Array.from({length:3},(_,i)=>
  isProfileObject(PR.data[i])?PR.data[i]:null
 );
 
-// Restore each character's independent optimizer profile.
+// Restore only independently stored character profiles.
+// Legacy shared profiles must never be assigned to a character.
 for(let i=0;i<3;i++){
  const profileKey=
   `erc-character-${i}-optimizer-profile-v1`;
+
+ PR.data[i]=null;
 
  try{
   const raw=localStorage.getItem(profileKey);
@@ -197,16 +200,10 @@ for(let i=0;i<3;i++){
      `Character ${i+1} optimizer profile has an invalid format.`
     );
    }
-  }else if(isProfileObject(PR.data[i])){
-   // Migrate profiles from the former shared storage structure.
-   localStorage.setItem(
-    profileKey,
-    JSON.stringify(PR.data[i])
-   );
   }
  }catch(e){
   console.warn(
-   `Character ${i+1} optimizer profile could not be restored or migrated.`,
+   `Character ${i+1} optimizer profile could not be restored.`,
    e
   );
  }
