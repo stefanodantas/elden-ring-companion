@@ -940,7 +940,7 @@ function loadPoiData(data){
     poiData=previousPoiData;
     $('poiStatus').textContent='Warning: NPC and boss data could not be saved. Previous data was preserved.';
     $('poiStatus').style.color='var(--red)';
-    return;
+    return false;
   }
 
   poiData=incomingPoiData;
@@ -948,6 +948,7 @@ function loadPoiData(data){
   const b=poiData.filter(x=>x.kind==='boss').length;
   $('poiStatus').textContent=`${n} NPC locations · ${b} boss encounters loaded`;
   $('poiStatus').style.color='var(--green)';
+  return true;
 }
 function focusPoi(id){
   const p=poiData.find(x=>x.id===id);
@@ -1058,7 +1059,7 @@ async function loadCommunityMapData(){
 
  throw lastError||Error('Could not load community map data from available sources.');
 }
-async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');if(button){button.disabled=true;button.textContent='Refreshing map data…';}try{if(!window.ER_DATA)await loadCommunityMapData();const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);loadPoiData(window.ER_DATA);const previousLocations=locations;
+async function loadCommunityCoordinates(){if(communityMapLoading)return;communityMapLoading=true;const button=$('loadCommunityData');if(button){button.disabled=true;button.textContent='Refreshing map data…';}try{if(!window.ER_DATA)await loadCommunityMapData();const factsResponse=await fetch(COMMUNITY_PIN_FACTS_URL);const facts=factsResponse.ok?await factsResponse.json():{};const incoming=convertCommunityMapData(window.ER_DATA,facts);if(!loadPoiData(window.ER_DATA))throw Error('NPC and boss data could not be saved. Previously saved data was preserved.');const previousLocations=locations;
 const existing=new Map(locations.map(x=>[x.id,x]));
 incoming.forEach(x=>existing.set(x.id,x));
 locations=[...existing.values()];
