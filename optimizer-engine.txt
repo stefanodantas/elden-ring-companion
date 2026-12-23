@@ -683,6 +683,12 @@ if(!inventoryLoaded){
 
 sanitizeEquippedInventory();
 
+if (!save()) {
+ throw new Error(
+  "Character equipment could not be safely saved after inventory validation."
+ );
+}
+
 cats();
 initOpt();
 rChar();
