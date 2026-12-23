@@ -10,7 +10,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v171';
+const VERSION = 'erc-v172';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -104,7 +104,10 @@ self.addEventListener('fetch', event => {
     const cached = await cache.match(request);
     if (cached) return cached;
 
-    if (request.mode === 'navigate') {
+    const isStaticAsset =
+      /\.(?:txt|js|json|webmanifest|css|png|svg|ico)$/i.test(url.pathname);
+
+    if (request.mode === 'navigate' && !isStaticAsset) {
       const appShell = await cache.match('./index.html');
       if (appShell) return appShell;
     }
