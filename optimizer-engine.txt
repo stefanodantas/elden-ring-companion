@@ -78,7 +78,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
 
 <div class="sec" id="s3"><h2>Optimize armor</h2>
  <div class="card"><small>Roll type</small>
-  <select id="roll" onchange="S.roll=+this.value;save()"><option value="0.3">Fast roll (up to 30%)</option><option value="0.7">Medium roll (up to 70%)</option><option value="1">Fat roll (up to 100%)</option></select>
+  <select id="roll" onchange="setRoll(this.value,false)"><option value="0.3">Fast roll (up to 30%)</option><option value="0.7">Medium roll (up to 70%)</option><option value="1">Fat roll (up to 100%)</option></select>
   <small>Goal</small>
   <select id="mode" onchange="modeUI()"><option value="type">One damage type</option><option value="phys">Average of physical damage types</option><option value="status">One status resistance</option><option value="poise">Poise</option></select>
   <div id="dtw"><small>Damage type</small><select id="dt"></select></div>
@@ -89,7 +89,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;b
 <div class="sec" id="s5"><h2>Best armor set in the game</h2>
  <small>Finds the best combination among all armor pieces in the game that fits your equip load, found or not. Pieces you have not found show where to get them.</small>
  <div class="card"><small>Roll type</small>
-  <select id="a_roll" onchange="S.roll=+this.value;save();budTxt()"><option value="0.3">Fast roll (up to 30%)</option><option value="0.7">Medium roll (up to 70%)</option><option value="1">Fat roll (up to 100%)</option></select>
+  <select id="a_roll" onchange="setRoll(this.value,true)"><option value="0.3">Fast roll (up to 30%)</option><option value="0.7">Medium roll (up to 70%)</option><option value="1">Fat roll (up to 100%)</option></select>
   <small>Goal</small>
   <select id="a_mode" onchange="modeUI2()"><option value="type">One damage type</option><option value="phys">Average of physical damage types</option><option value="status">One status resistance</option><option value="poise">Poise</option></select>
   <div id="a_dtw"><small>Damage type</small><select id="a_dt"></select></div>
@@ -1120,6 +1120,24 @@ function rEq(){$("ao").checked=!!S.ao;const H=["weapon","shield"];
  $("eqx").innerHTML=hand("Right hand","rh")+hand("Left hand","lh")+spellsHTML()+"<h3>Armor</h3>"+SK.map(k=>one(KN[k],k,[k])).join("")+"<h3>Talismans (4 slots)</h3>"+S.eq.tal.map((k,i)=>`<div class="row"><div class="g"><select onchange="setEq('tal',${i},this.value)">${opts(["talisman"],k)}</select></div></div>`).join("")+`<p class="m">${Object.keys(S.own).length?"":"Nothing owned yet. Mark items as found in the Item Database."}</p>`}
 
 /* Optimize */
+function setRoll(value,advanced){
+ const nextValue=Number(value);
+ const previousValue=S.roll;
+
+ if(![0.3,0.7,1].includes(nextValue)){
+  $(advanced?"a_roll":"roll").value=String(previousValue);
+  return;
+ }
+
+ S.roll=nextValue;
+
+ if(!save()){
+  S.roll=previousValue;
+  $(advanced?"a_roll":"roll").value=String(previousValue);
+ }
+
+ if(advanced)budTxt();
+}
 function budTxt(){const L=load(true),b=L.max*S.roll-L.used,tx=`Max load ${L.max.toFixed(1)} · weapons and talismans ${L.used.toFixed(1)} · armor budget ${b.toFixed(1)}`;$("bud").textContent=tx;if($("a_bud"))$("a_bud").textContent=tx}
 function initOpt2(){$("a_roll").value=S.roll;$("a_dt").innerHTML=DT.map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("a_rs").innerHTML=RS.map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("a_mode").value=S.mode;$("a_dt").value=S.dt;$("a_rs").value=S.rs;$("a_pw").value=S.pw;modeUI2();budTxt()}
 function modeUI2(){S.mode=$("a_mode").value;$("a_dtw").style.display=S.mode=="type"?"":"none";$("a_rsw").style.display=S.mode=="status"?"":"none";save()}
