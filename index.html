@@ -1333,6 +1333,7 @@ window.addEventListener('erc:optimizer-inventory', event => {
     updateSummary();
   }
 });
+let itemDisplayLimit=50;
 function renderItems(){
   const q=$('itemSearch').value.toLowerCase();
   const kind=$('itemKind').value;
@@ -1390,7 +1391,7 @@ function renderItems(){
   $('itemCount').textContent=
     `${rows.length.toLocaleString('en-US')} items · ${rows.filter(dbDone).length} marked found`;
 
-  $('itemList').innerHTML=rows.slice(0,250).map(x=>
+  $('itemList').innerHTML=rows.slice(0,50).map(x=>
     `<article class="item">
       <div class="ico">${({weapon:'⚔️',armor:'🛡️',talisman:'💍',spell:'✨',ash:'🔥',shield:'🛡️',cookbook:'📖'})[dbKind(x)]||'✦'}</div>
       <div style="min-width:0;flex:1">
@@ -1409,7 +1410,7 @@ function renderItems(){
   ).join('')||'<div class="empty">No matching items.</div>';
 
   if(rows.length>250){
-    $('itemCount').textContent+=' · showing first 250; refine your search';
+    $('itemCount').textContent+=' · showing first 50; refine your search';
   }
 
 document.querySelectorAll('[data-item]').forEach(c=>
