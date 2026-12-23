@@ -522,9 +522,13 @@ function saveCharacterNames() {
   );
 
   PR.names = names;
-  PR.data = Array.isArray(PR.data)
-    ? PR.data
-    : [null, null, null];
+PR.data = Array.isArray(PR.data)
+  ? PR.data.slice(0, 3)
+  : [];
+
+while (PR.data.length < 3) {
+  PR.data.push(null);
+}
 
   PR.cur = activeCharacterIndex;
 
