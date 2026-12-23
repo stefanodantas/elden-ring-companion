@@ -116,6 +116,36 @@ function syncProfile(activeIndex, characterNames) {
     profile.data.push(null);
   }
 
+  const storedCharacter =
+    localStorage.getItem('erc-active-character-v1');
+
+  const storedCharacterIndex =
+    storedCharacter === null ? NaN : Number(storedCharacter);
+
+  if (
+    !Number.isInteger(storedCharacterIndex) ||
+    storedCharacterIndex !== index
+  ) {
+    throw new Error(
+      'Active character selection mismatch. Optimizer loading was blocked.'
+    );
+  }
+
+  if (profile.cur !== undefined && profile.cur !== null) {
+    const savedCharacterIndex = Number(profile.cur);
+
+    if (
+      !Number.isInteger(savedCharacterIndex) ||
+      savedCharacterIndex < 0 ||
+      savedCharacterIndex > 2 ||
+      savedCharacterIndex !== index
+    ) {
+      throw new Error(
+        'Saved character identity mismatch. Optimizer loading was blocked.'
+      );
+    }
+  }
+
   profile.cur = index;
 
   localStorage.setItem('erao4', JSON.stringify(profile));
