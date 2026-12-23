@@ -1242,15 +1242,25 @@ window.addEventListener('erc:optimizer-inventory', event => {
     return;
   }
 
+  const inventoryEntries = Object.entries(detail.inventory);
+
+  const validInventory = inventoryEntries.every(([key, value]) =>
+    /^\d+$/.test(key) &&
+    DB.some(item => String(item.ix) === key) &&
+    (value === true || value === 1)
+  );
+
+  if (!validInventory) {
+    console.warn(
+      'Invalid inventory entries received from the Optimizer. The current inventory was preserved.'
+    );
+    return;
+  }
+
   const nextInventory = {};
 
-  Object.keys(detail.inventory).forEach(key => {
-    if (
-      detail.inventory[key] === true ||
-      detail.inventory[key] === 1
-    ) {
-      nextInventory[key] = true;
-    }
+  inventoryEntries.forEach(([key]) => {
+    nextInventory[key] = true;
   });
 
   const currentKeys = Object.keys(inventory || {});
