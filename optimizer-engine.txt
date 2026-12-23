@@ -515,12 +515,8 @@ function cOut(){
  h+=`<div class="card"><h3>Offense (weapons and shields)</h3>${hands.length?hands.map(o=>`<div class="row"><div class="g"><b>${esc(o.x.n)}</b><small>${o.s}${o.th?" · 2H":""} · ${esc(o.x.t)}</small>${offT(o)}${o.x.sk&&!(S.wa[o.sl]||{}).ash?`<small>Skill: ${esc(o.x.sk)}</small>`:""}${badge(o.x,o.th)}</div></div>`).join(""):'<p class="m">No weapons equipped.</p>'}<small>Attack rating comes from the game parameter tables: upgrade level, affinity, your attributes and two-handing. Status buildup is not included. Choose affinity and upgrade in the Equipment tab.</small></div>`;
  $("cout").innerHTML=h}
 
-/* Inventory */
-const sts=x=>Array.isArray(x.st)?x.st:x.st?[x.st]:[];
-const SETS=[...new Set(DB.flatMap(sts))].sort((a,b)=>(a=="Uncategorized")-(b=="Uncategorized")||a.localeCompare(b));
+/* Inventory compatibility */
 function cats(){}
-const kf=x=>S.sb=="w"?x.w:S.sb=="p"?(x.p||0):S.sb=="g"?(x.gb||0):S.sb[0]=="q"?(x.q[+S.sb[1]]||0):0;
-function vis(){const q=S.q.toLowerCase();return DB.filter(x=>(S.cat=="all"||S.cat=="k:"+x.k||S.cat=="t:"+x.t)&&(S.set=="all"||sts(x).includes(S.set))&&(S.fs=="all"||(S.fs=="found")==!!S.own[x.id])&&(!q||(x.n+" "+x.t+" "+sts(x).join(" ")).toLowerCase().includes(q))).sort((a,b)=>(kf(a)-kf(b))*S.sd||byn(a,b)*S.sd)}
 
 function own(i,v){
  const item=DB[i];
