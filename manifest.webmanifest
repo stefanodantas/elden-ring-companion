@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Elden Ring Companion",
-  "short_name": "Elden Ring",
+  "short_name": "Elden Ring Companion",
   "description": "Offline-first Elden Ring companion for Android.",
   "lang": "en",
   "start_url": "./index.html",
