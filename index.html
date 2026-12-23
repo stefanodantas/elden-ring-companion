@@ -1144,6 +1144,44 @@ $('importData')?.addEventListener('change', async e => {
 
   e.target.value = '';
 });
+function downloadJson(filename, data){
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    {type:'application/json'}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportCollectibleProgress(){
+  const characterNames = getCharacterNames();
+
+  const payload = {
+    schemaVersion: 1,
+    coordinateSystem: 'ERDB-MASTER-10496',
+    exportedAt: new Date().toISOString(),
+    characterIndex: activeCharacterIndex,
+    characterName: characterNames[activeCharacterIndex],
+    locations,
+    locationProgress
+  };
+
+  downloadJson(
+    'elden-ring-companion-collectibles.json',
+    payload
+  );
+}
+
 function exportProgress(){
   const characterNames = getCharacterNames();
 
@@ -1162,6 +1200,16 @@ function exportProgress(){
 
   downloadJson('elden-ring-companion-progress.json', payload);
 }
+
+$('collectExport').addEventListener(
+  'click',
+  exportCollectibleProgress
+);
+
+$('progressExport').addEventListener(
+  'click',
+  exportProgress
+);
 function questStepDone(questId,index){return !!(questProgress[questId]&&questProgress[questId][index]);}
 function setQuestStep(questId,index,checked){
   const previousQuest=questProgress[questId]
