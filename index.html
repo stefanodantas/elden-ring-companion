@@ -882,7 +882,7 @@ if(!writeStore(STORAGE.dataset,locations)){
   throw Error('Map data could not be saved. Previously saved locations were preserved.');
 }
 
-communityMapLoaded=true;('communityDataStatus').textContent=`${incoming.length.toLocaleString('en-US')} individual collectible locations loaded across ${Object.keys(window.ER_DATA.markers).length} map layers.`;$('communityDataStatus').style.color='var(--green)';renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();}catch(err){
+communityMapLoaded=true;$('communityDataStatus').textContent=`${incoming.length.toLocaleString('en-US')} individual collectible locations loaded across ${Object.keys(window.ER_DATA.markers).length} map layers.`;$('communityDataStatus').style.color='var(--green)';renderLayers();renderMap();renderCollectibles();updateSummary();renderProgressDashboard();}catch(err){
  const savedPoi=readStore('btll-poi-dataset-v1',[]);
  if(Array.isArray(savedPoi)&&savedPoi.length){poiData=savedPoi;$('poiStatus').textContent=`${savedPoi.length} saved NPC/boss locations restored`;}
  $('communityDataStatus').textContent=locations.length?'Offline fallback active. Previously saved collectible locations remain available.':'Map data unavailable: '+(err&&err.message?err.message:'unknown error');
