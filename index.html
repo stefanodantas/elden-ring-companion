@@ -259,32 +259,6 @@ function getOptimizerProfile() {
 
 function getInitialCharacter() {
   try {
-    const stored = localStorage.getItem(CHARACTER_STORAGE_KEY);
-    const saved = stored === null ? NaN : Number(stored);
-
-    if (
-      Number.isInteger(saved) &&
-      saved >= 0 &&
-      saved <= 2
-    ) {
-      return saved;
-    }
-  } catch(error) {
-    console.warn('Could not read the active character:',error);
-  }
-
-  const profile = getOptimizerProfile();
-
-  if (
-    profile &&
-    Number.isInteger(profile.cur) &&
-    profile.cur >= 0 &&
-    profile.cur <= 2
-  ) {
-    return profile.cur;
-  }
-
-  try {
     const sessionStored =
       sessionStorage.getItem(CHARACTER_STORAGE_KEY);
 
@@ -299,7 +273,39 @@ function getInitialCharacter() {
       return sessionIndex;
     }
   } catch(error) {
-    console.warn('Could not read the tab character selection:',error);
+    console.warn(
+      'Could not read the tab character selection:',
+      error
+    );
+  }
+
+  try {
+    const stored = localStorage.getItem(CHARACTER_STORAGE_KEY);
+    const saved = stored === null ? NaN : Number(stored);
+
+    if (
+      Number.isInteger(saved) &&
+      saved >= 0 &&
+      saved <= 2
+    ) {
+      return saved;
+    }
+  } catch(error) {
+    console.warn(
+      'Could not read the active character:',
+      error
+    );
+  }
+
+  const profile = getOptimizerProfile();
+
+  if (
+    profile &&
+    Number.isInteger(profile.cur) &&
+    profile.cur >= 0 &&
+    profile.cur <= 2
+  ) {
+    return profile.cur;
   }
 
   return 0;
