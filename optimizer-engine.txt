@@ -819,8 +819,31 @@ function applyClass(){
 function rChar(){
  pfOpts();
 
-  const attrs=$("attrs");
-  if(attrs)attrs.innerHTML=AN.map(a=>`<div><small>${ANF[a]}</small><input type="number" min="1" max="99" value="${S.att[a]}" oninput="S.att['${a}']=+this.value||0;save();cOut()"></div>`).join("");
+ const attrs=$("attrs");
+ if(attrs)attrs.innerHTML=AN.map(a=>`<div><small>${ANF[a]}</small><input type="number" min="1" max="99" value="${S.att[a]}" onchange="setAttribute('${a}',this.value)"></div>`).join("");
+}
+
+function setAttribute(attribute,value){
+ if(!AN.includes(attribute))return;
+
+ const previousValue=S.att[attribute];
+ const nextValue=Number(value);
+
+ if(!Number.isInteger(nextValue)||nextValue<1||nextValue>99){
+  rChar();
+  return;
+ }
+
+ S.att[attribute]=nextValue;
+
+ if(!save()){
+  S.att[attribute]=previousValue;
+  rChar();
+  cOut();
+  return;
+ }
+
+ cOut();
 }
 
 function setGreatRune(value){
