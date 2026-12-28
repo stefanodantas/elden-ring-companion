@@ -6,6 +6,43 @@
   const CATS = {weapon:'Weapons',shield:'Shields',armor:'Armor',talisman:'Talismans',ash:'Ashes of War',sorcery:'Sorceries',incant:'Incantations',spirit:'Spirit Ashes',key:'Key Items'};
   // Player-supplied list, not verified in game. Pinned at a representative Site of Grace.
   const FARM = {"Raya Lucaria Crystal Tunnel": "Raya Lucaria Crystal Tunnel: Smithing Stone [1] (best), Smithing Stone [2] (best), Smithing Stone [3] (alternative), Somber [2] (alternative), Somber [3] (best)", "Limgrave Tunnels": "Limgrave Tunnels: Smithing Stone [1] (alternative), Somber [1] (best)", "Castle Morne Rampart": "Castle Morne: Smithing Stone [2] (alternative)", "Sellia Crystal Tunnel": "Sellia Crystal Tunnel: Smithing Stone [3] (best), Somber [3] (alternative), Somber [4] (best)", "Ruin-Strewn Precipice": "Ruin-Strewn Precipice: Smithing Stone [4] (best)", "Gael Tunnel": "Gael Tunnel: Smithing Stone [4] (alternative)", "East Capital Rampart": "Leyndell: Smithing Stone [5] (best), Smithing Stone [6] (best)", "Old Altus Tunnel": "Old Altus Tunnel: Smithing Stone [5] (alternative), Smithing Stone [6] (alternative)", "Dragon Temple": "Farum Azula: Smithing Stone [7] (best), Smithing Stone [8] (best), Somber [9] (best)", "Yelough Anix Tunnel": "Yelough Anix Tunnel: Smithing Stone [7] (alternative), Smithing Stone [8] (alternative), Somber [8] (best)", "Morne Tunnel": "Morne Tunnel: Somber [1] (alternative)", "Lake-Facing Cliffs": "Liurnia: Somber [2] (best)", "Nokron, Eternal City": "Nokron: Somber [4] (alternative)", "Sealed Tunnel": "Sealed Tunnel: Somber [5] (best)", "Altus Plateau": "Altus Plateau: Somber [5] (alternative)", "Root-Facing Cliffs": "Deeproot Depths: Somber [6] (best)", "Ninth Mt. Gelmir Campsite": "Mt. Gelmir: Somber [6] (alternative)", "Nokstella, Eternal City": "Nokstella: Somber [7] (best)", "Lake of Rot Shoreside": "Lake of Rot: Somber [7] (alternative)", "Consecrated Snowfield": "Consecrated Snowfield: Somber [8] (alternative)", "Prayer Room": "Elphael: Somber [9] (alternative)"};
+  const ICON = {'Sites of Grace':'✨','Spiritsprings':'🌀','Evergaols':'⛓️','Imp Statues':'👺','Stone farming':'⛏️',Weapons:'⚔️',Shields:'🛡️',Armor:'🥋',Talismans:'📿','Ashes of War':'🔥',Sorceries:'🔷',Incantations:'🙏','Spirit Ashes':'👻','Key Items':'🔑','Memory Stones':'🧠',Paintings:'🖼️','Stonesword Keys':'🗝️',Deathroot:'🌿','Dragon Hearts':'❤️','Larval Tears':'🐛','Smithing Stones':'🪨','Somber Smithing Stones':'💎'};
+  const pin = (icon, done) => L.divIcon({className:'', html:`<span class="map-pin ${done ? 'done' : ''}">${icon}</span>`, iconSize:[27,27], iconAnchor:[13,13], popupAnchor:[0,-12]});
+  let highlight;
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+  function find(name, category) {
+    if (!data) return [];
+    const n = norm(name), hits = [];
+    const add = (map, r, label) => hits.push({map, x:r[0], y:r[1], label});
+    for (const [map, list] of Object.entries(data.markers)) for (const r of list) {
+      const item = data.items[r[2]];
+      if (item && norm(item[0]) === n) add(map, r, item[0]);
+    }
+    for (const [map, poi] of Object.entries(data.poi)) {
+      for (const r of [...(poi.bosses || []), ...(poi.npcs || [])]) if (norm(r[2]) === n || norm(r[2]).startsWith(n + ' ') || n.startsWith(norm(r[2]) + ' ')) add(map, r, r[2]);
+      if (category === 'Locations') for (const r of poi.graces || []) if (norm(r[2]) === n || norm(r[3] || '') === n) add(map, r, r[2]);
+    }
+    return hits;
+  }
+
+  function show(hits) {
+    const count = map => hits.filter(h => h.map === map).length;
+    const map = hits.map(h => h.map).sort((a, b) => count(b) - count(a))[0];
+    switchTab('map');
+    $('mapLayer').value = map; $('mapLayer').dispatchEvent(new Event('change'));
+    setTimeout(() => {
+      leafletMap.invalidateSize();
+      highlight.clearLayers();
+      const points = hits.filter(h => h.map === map).map(h => {
+        const at = L.latLng(-h.y / 64, h.x / 64);
+        L.marker(at, {icon:pin('📍'), zIndexOffset:1000}).bindTooltip(esc(h.label), {permanent:count(map) === 1}).addTo(highlight);
+        return at;
+      });
+      if (points.length === 1) leafletMap.setView(points[0], 5);
+      else leafletMap.fitBounds(L.latLngBounds(points), {padding:[60,60], maxZoom:5});
+    }, 400);
+  }
   const on = new Set(['Sites of Grace']);
   let data, extra = {springs:{}}, group, renderer, query = '';
 
@@ -60,8 +97,7 @@
       if (query && !p[2].toLowerCase().includes(query)) continue;
       const item = p[3] && dbItem(p[2]);
       const isDone = item ? !!inventory[item.ix] : !!done[p[3]];
-      let hue = 0; for (const c of layer) hue = (hue * 31 + c.charCodeAt(0)) % 360;
-      L.circleMarker(L.latLng(-p[1] / 64, p[0] / 64), {renderer, radius:7, weight:2, color:'#111', fillColor:`hsl(${hue},75%,60%)`, fillOpacity:isDone ? .25 : .95})
+      L.marker(L.latLng(-p[1] / 64, p[0] / 64), {icon:pin(ICON[layer], isDone)})
         .bindTooltip(esc(p[2])).bindPopup(() => popup(p)).addTo(group);
     }
   }
@@ -70,13 +106,19 @@
     const control = L.control({position:'topleft'});
     control.onAdd = () => {
       const el = L.DomUtil.create('details', 'layer-panel');
-      const names = ['Sites of Grace','Spiritsprings','Evergaols','Imp Statues','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED)];
-      el.innerHTML = '<summary>☰ Layers</summary><input type="search" placeholder="Search shown layers">' +
-        names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${n}</label>`).join('') +
+      const names = ['Sites of Grace','Spiritsprings','Evergaols','Imp Statues','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED).filter(n => !['Map Fragments','Whetblades','Sacred Tears'].includes(n))];
+      el.innerHTML = '<summary>☰ Layers</summary><input type="search" placeholder="Search the map">' +
+        names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${ICON[n]} ${n}</label>`).join('') +
         '<button type="button">Download map for offline use</button><small></small>';
-      el.querySelector('[type=search]').oninput = e => { query = e.target.value.trim().toLowerCase(); draw(); };
-      el.querySelectorAll('[type=checkbox]').forEach(c => c.onchange = () => { c.checked ? on.add(c.value) : on.delete(c.value); draw(); });
+      el.querySelector('[type=search]').oninput = e => {
+        query = e.target.value.trim().toLowerCase(); draw();
+        $('mapSearch').value = e.target.value; $('mapSearch').dispatchEvent(new Event('input'));
+      };
+      el.querySelectorAll(':scope > label > [type=checkbox]').forEach(c => c.onchange = () => { c.checked ? on.add(c.value) : on.delete(c.value); draw(); });
       el.querySelector('button').onclick = e => download(e.target, el.querySelector('small'));
+      const top = el.querySelector('[type=search]');
+      top.after(...['mapLayer','mapGame','mapRegion','mapCompletion'].map(id => $(id)), document.querySelector('#map .poi-controls'), $('allLayers'), $('layerChecks'));
+      for (const [id, icon] of [['showNpcs','♟'], ['showBosses','☠']]) el.querySelector("#" + id).after(` ${icon}`);
       L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el);
       return el;
     };
@@ -125,8 +167,11 @@
     data = window.ER_DATA;
     try { extra = await (await fetch('./map-extra.json')).json(); } catch (e) { console.warn(e); }
     renderer = L.canvas({padding:.5, tolerance:6});
-    group = L.layerGroup().addTo(leafletMap);
+    group = L.markerClusterGroup({chunkedLoading:true, maxClusterRadius:55, disableClusteringAtZoom:6, showCoverageOnHover:false}).addTo(leafletMap);
+    highlight = L.layerGroup().addTo(leafletMap);
     addPanel(); draw();
+    window.ERMap = {find, show};
+    window.dispatchEvent(new Event('erc:map-ready'));
     document.getElementById('mapFrame').append(note);
     // First use: save the whole map automatically; an unfinished download resumes next launch.
     if (navigator.onLine && window.caches && !localStorage.getItem('erc-offline-map-v1')) document.querySelector('.layer-panel button').click();
