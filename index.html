@@ -176,7 +176,7 @@ body.map-mode .layer-panel{max-height:75vh}
     BASE GAME + SHADOW OF THE ERDTREE · V1.5.3
   </div>
 </header><nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Equipment Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer" data-sub="0">☺ Character</button><button data-tab="optimizer" data-sub="2">⚔ Equipment</button><button data-tab="optimizer" data-sub="3">⛨ Optimize</button><button data-tab="optimizer" data-sub="4">⬆ Upgrades</button><button data-tab="optimizer" data-sub="5">★ Best Set</button><button data-tab="encyclopedia">📖 Encyclopedia</button></nav>
-<div id="offlineBar" class="offline-bar" role="status"><span id="connectionState">Checking offline status…</span><span id="storageState">Local save enabled</span><button id="installApp" class="btn primary" hidden>Install Android app</button></div>
+<div id="offlineBar" class="offline-bar" role="status"><span id="connectionState">Checking offline status…</span><button id="checkForUpdates" class="btn" type="button">Check for Updates</button><span id="storageState">Progress stored on this device</span><button id="installApp" class="btn primary" hidden>Install Android app</button></div>
 <main>
 <section id="map">
  <div class="toolbar">
@@ -1500,6 +1500,7 @@ function updateConnectionStatus(){
  if($('storageState'))$('storageState').textContent='Progress stored on this device';
 }
 window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
+let appServiceWorkerRegistration=null;
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
  let updatePromptShown=false;
  let refreshingAfterUpdate=false;
@@ -1533,6 +1534,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 
  navigator.serviceWorker.register('./service-worker.js')
   .then(registration=>{
+   appServiceWorkerRegistration=registration;
    if(registration.waiting){
     offerServiceWorkerUpdate(registration.waiting);
    }
@@ -1555,6 +1557,52 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
   })
   .then(()=>updateConnectionStatus())
   .catch(e=>console.warn('Service worker registration failed',e));
+}
+const checkForUpdatesButton=$('checkForUpdates');
+if(checkForUpdatesButton){
+ checkForUpdatesButton.addEventListener('click',async()=>{
+  if(!navigator.onLine){
+   alert('Connect to the internet before checking for updates.');
+   return;
+  }
+  const button=checkForUpdatesButton;
+  button.disabled=true;
+  button.textContent='Checking…';
+  try{
+   const registration=appServiceWorkerRegistration||await navigator.serviceWorker.getRegistration();
+   if(!registration)throw new Error('The app update service is not available.');
+   await registration.update();
+   let worker=registration.waiting;
+   if(!worker&&registration.installing){
+    const installing=registration.installing;
+    await new Promise(resolve=>{
+     if(installing.state==='installed'||installing.state==='redundant'){resolve();return;}
+     installing.addEventListener('statechange',()=>{
+      if(installing.state==='installed'||installing.state==='redundant')resolve();
+     });
+    });
+    worker=registration.waiting;
+   }
+   if(worker){
+    if(confirm('A new version of Elden Ring Companion is ready. Update now? Your saved progress will be kept.')){
+     worker.postMessage({type:'SKIP_WAITING'});
+     button.textContent='Updating…';
+    }else{
+     button.textContent='Check for Updates';
+     button.disabled=false;
+    }
+   }else{
+    alert('You are using the latest available version.');
+    button.textContent='Check for Updates';
+    button.disabled=false;
+   }
+  }catch(error){
+   console.warn('Manual app update check failed:',error);
+   alert('Could not check for updates. Please check your internet connection and try again.');
+   button.textContent='Check for Updates';
+   button.disabled=false;
+  }
+ });
 }
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=$('installApp');if(b && /Android/i.test(navigator.userAgent))b.hidden=false;});
