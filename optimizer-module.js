@@ -116,35 +116,8 @@ function syncProfile(activeIndex, characterNames) {
     profile.data.push(null);
   }
 
-  const storedCharacter =
-    localStorage.getItem('erc-active-character-v1');
-
-  const storedCharacterIndex =
-    storedCharacter === null ? NaN : Number(storedCharacter);
-
-  if (
-    !Number.isInteger(storedCharacterIndex) ||
-    storedCharacterIndex !== index
-  ) {
-    throw new Error(
-      'Active character selection mismatch. Optimizer loading was blocked.'
-    );
-  }
-
-  if (profile.cur !== undefined && profile.cur !== null) {
-    const savedCharacterIndex = Number(profile.cur);
-
-    if (
-      !Number.isInteger(savedCharacterIndex) ||
-      savedCharacterIndex < 0 ||
-      savedCharacterIndex > 2 ||
-      savedCharacterIndex !== index
-    ) {
-      throw new Error(
-        'Saved character identity mismatch. Optimizer loading was blocked.'
-      );
-    }
-  }
+  // The app's selected character is authoritative; record it on first run.
+  localStorage.setItem('erc-active-character-v1', String(index));
 
   profile.cur = index;
 
@@ -201,6 +174,7 @@ function syncProfile(activeIndex, characterNames) {
         min-width: 0;
       }
 
+      nav,
       #pf,
       #pn {
         display: none !important;
@@ -410,6 +384,7 @@ if (instance) {
 const factory = new Function(
         'root',
         'expectedCharacterIndex',
+        'setStatus',
         engine + `
 
         return {
@@ -469,7 +444,7 @@ syncInventory(found) {
 
   if (
     !inventoryEntries.every(([key, value]) =>
-      /^\d+$/.test(key) &&
+      /^\\d+$/.test(key) &&
       DB.some(item => String(item.ix) === key) &&
       (value === true || value === 1)
     )
@@ -800,7 +775,7 @@ syncProfile(profile) {
         `
       );
 
-      const api = factory(root, requestedIndex);
+      const api = factory(root, requestedIndex, setStatus);
 
       window[GLOBAL_NAME] = api;
 
