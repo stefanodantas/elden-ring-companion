@@ -9,7 +9,10 @@
     'tab', 'swProf', 'save', 'pfOpts', 'applyClass',
     'cOut', 'rInv', 'rEq', 'modeUI',
     'run', 'modeUI2', 'uFilter', 'rUp', 'tg',
-    'own', 'wset', 'wash', 'setEq', 'useSet', 'budTxt'
+    'own', 'wset', 'wash', 'setEq', 'useSet', 'budTxt',
+    'setAttribute', 'setGreatRune', 'setMemorySlots',
+    'removeSpell', 'addSpell', 'setShowAllAshes',
+    'setTwoHand', 'setRoll'
   ];
 
 let instance = null;
@@ -126,8 +129,8 @@ function syncProfile(activeIndex, characterNames) {
 
   function rewriteHandlers(source) {
     return source.replace(
-      /\bon(click|change|input|submit|keydown|keyup|focus|blur)\s*=\s*"([^"]*)"/gi,
-      (_, eventName, expression) => {
+      /\bon(click|change|input|submit|keydown|keyup|focus|blur)\s*=\s*(\\?)"([^"]*?)(?:\\)?"/gi,
+      (_, eventName, quoteEscape, expression) => {
         let code = expression.replace(
           /\b(S|PR|U|DB)\b/g,
           `${GLOBAL_NAME}.$1`
@@ -143,7 +146,7 @@ function syncProfile(activeIndex, characterNames) {
           `${GLOBAL_NAME}.$1`
         );
 
-        return `on${eventName}="${code}"`;
+        return `on${eventName}=${quoteEscape}"${code}${quoteEscape}"`;
       }
     );
   }
@@ -413,6 +416,14 @@ const factory = new Function(
           setEq,
           useSet,
           budTxt,
+          setAttribute,
+          setGreatRune,
+          setMemorySlots,
+          removeSpell,
+          addSpell,
+          setShowAllAshes,
+          setTwoHand,
+          setRoll,
 
 
 syncInventory(found) {
