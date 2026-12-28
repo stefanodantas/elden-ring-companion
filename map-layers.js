@@ -83,6 +83,9 @@
     control.addTo(leafletMap);
   }
 
+  const note = document.createElement('div');
+  note.className = 'tile-status';
+
   async function download(button, status) {
     button.disabled = true;
     const urls = new Set();
@@ -94,22 +97,25 @@
     }
     try {
       const cache = await caches.open('btl-v11-map-tiles'), list = [...urls];
-      let done = 0, failed = 0;
+      let done = 0, failed = 0, saved = 0;
       await Promise.all(Array.from({length:6}, async () => {
         while (list.length) {
           const url = list.pop();
           try {
-            if (!await cache.match(url)) {
+            if (await cache.match(url)) saved++; else {
               const r = await fetch(url);
-              if (r.ok) await cache.put(url, r); else if (r.status !== 404) failed++;
+              if (r.ok) { await cache.put(url, r); saved++; } else if (r.status !== 404) failed++;
             }
           } catch (e) { failed++; }
           status.textContent = ` ${++done} / ${urls.size}`;
+          note.textContent = `Saving offline map: ${Math.round(done / urls.size * 100)}%`;
         }
       }));
       status.textContent = failed ? ` ${failed} tiles failed. Tap again to retry.` : ' Map saved on this device.';
+      note.textContent = '';
+      if (!failed && saved) localStorage.setItem('erc-offline-map-v1', '1');
       navigator.storage?.persist?.();
-    } catch (e) { status.textContent = ' Download failed. Check free storage.'; }
+    } catch (e) { note.textContent = ''; status.textContent = ' Download failed. Check free storage.'; }
     button.disabled = false;
   }
 
@@ -121,6 +127,9 @@
     renderer = L.canvas({padding:.5, tolerance:6});
     group = L.layerGroup().addTo(leafletMap);
     addPanel(); draw();
+    document.getElementById('mapFrame').append(note);
+    // First use: save the whole map automatically; an unfinished download resumes next launch.
+    if (navigator.onLine && window.caches && !localStorage.getItem('erc-offline-map-v1')) document.querySelector('.layer-panel button').click();
     $('mapLayer').addEventListener('change', draw);
     window.addEventListener('erc:optimizer-inventory', () => setTimeout(draw));
   }, 500);
