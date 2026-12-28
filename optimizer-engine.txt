@@ -1087,6 +1087,7 @@ function addSpell(index){
 
  rEq();
 }
+function spUsed(){return (S.sp||[]).reduce((n,id)=>n+(M[id]?.sl||0),0)}
 function spellsHTML(){const used=spUsed(),free=S.ms-used,A=att().t;
   const opts=DB.filter(x=>x.k=="spell"&&!S.sp.includes(x.id)&&x.sl<=free&&S.own[x.id]).sort(byn).map(x=>`<option value="${x.ix}">${esc(x.n)} (${x.t=="Sorceries"?"Sorcery":"Incantation"}, ${x.sl} slot${x.sl>1?"s":""}, FP ${x.fp})</option>`).join("");
  const need=x=>[x.q[2]>A.INT?"INT "+x.q[2]+" (you "+A.INT+")":"",x.q[3]>A.FAI?"FAI "+x.q[3]+" (you "+A.FAI+")":"",x.q[4]>A.ARC?"ARC "+x.q[4]+" (you "+A.ARC+")":""].filter(Boolean).join(", ");
