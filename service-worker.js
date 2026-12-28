@@ -10,7 +10,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v183';
+const VERSION = 'erc-v186';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -20,6 +20,8 @@ const SHELL_URLS = [
   './index.html',
   './optimizer-engine.txt',
   './optimizer-module.js',
+  './leaflet.css',
+  './leaflet.js',
   './map-layers.js',
   './encyclopedia-engine.js',
   './encyclopedia-data.json',
@@ -30,8 +32,6 @@ const SHELL_URLS = [
   './assets/icon-512.png'
 ];
 const EXTERNAL_PRECACHE = [
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://raw.githubusercontent.com/franccesco/eldenmap/main/data/data.js',
   'https://raw.githubusercontent.com/franccesco/eldenmap/main/data/pin-facts.json',
   'https://raw.githubusercontent.com/jw-ofs/elden-ring-map/main/questlines.json'
