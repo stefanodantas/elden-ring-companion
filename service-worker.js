@@ -10,7 +10,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v178';
+const VERSION = 'erc-v183';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -20,6 +20,10 @@ const SHELL_URLS = [
   './index.html',
   './optimizer-engine.txt',
   './optimizer-module.js',
+  './map-layers.js',
+  './encyclopedia-engine.js',
+  './encyclopedia-data.json',
+  './map-extra.json',
   './db_full.json',
   './manifest.webmanifest',
   './assets/icon-192.png',
