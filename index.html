@@ -149,6 +149,10 @@ body.map-mode .map-bar{display:flex;gap:8px;position:fixed;right:10px;top:calc(1
 body.map-mode .map-layout aside{display:none;position:fixed;right:0;top:0;bottom:0;width:min(360px,88vw);overflow:auto;z-index:2100;margin:0;padding-top:60px;background:#171d16}
 body.map-mode .map-layout aside.open{display:block}
 body.map-mode .tile-status:not(:empty){display:block;position:fixed;left:10px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2050;background:#171d16;color:#eee;padding:6px 10px;border-radius:6px}
+#map .stats,#map .notice,#mapLegend,#mapCaption,#map .footnote,#map .map-layout aside,#map .layout,body.map-mode #map .map-layout aside{display:none!important}
+.layer-panel{max-width:min(340px,80vw)}.layer-panel select{display:block;width:100%;margin:6px 0;padding:6px}.layer-panel .checkrow{display:flex;gap:6px}
+body.map-mode .layer-panel{max-height:75vh}
+.enc-map{margin-left:8px;padding:2px 8px}
 </style></head>
 <body>
 <header>
