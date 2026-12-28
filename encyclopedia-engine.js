@@ -4,7 +4,7 @@
   const root = document.getElementById('encyclopedia');
   root.innerHTML = `<div class="toolbar"><div><h1>Encyclopedia</h1><div class="sub" id="encCount">Loading…</div></div></div>
     <div class="enc-bar"><input type="search" id="encSearch" placeholder="Search names and details"><select id="encCat"><option value="">All categories</option></select>
-    <select id="encGame"><option value="">Base game and DLC</option><option value="0">Base game</option><option value="1">Shadow of the Erdtree</option></select></div>
+    <select id="encGame"><option value="">Base game and DLC</option><option value="0">Base game</option><option value="1">SOTE</option></select></div>
     <div id="encList"></div><button class="btn" id="encMore" hidden>Show more</button>`;
   const el = id => document.getElementById(id);
   let all = [], limit = 50;
