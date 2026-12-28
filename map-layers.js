@@ -119,6 +119,23 @@
       const top = el.querySelector('[type=search]');
       top.after(...['mapLayer','mapGame','mapRegion','mapCompletion'].map(id => $(id)), document.querySelector('#map .poi-controls'), $('allLayers'), $('layerChecks'));
       for (const [id, icon] of [['showNpcs','♟'], ['showBosses','☠']]) el.querySelector("#" + id).after(` ${icon}`);
+      // New buttons drive every layer; the original only covered collectibles.
+      const row = document.createElement('div');
+      row.className = 'layer-actions';
+      for (const [text, all] of [['Select all', true], ['Unselect all', false]]) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'btn'; button.textContent = text;
+        button.onclick = () => {
+          activeMapCategories = all ? null : new Set();
+          el.querySelector('#showNpcs').checked = el.querySelector('#showBosses').checked = all;
+          on.clear();
+          el.querySelectorAll(':scope > label > [type=checkbox]').forEach(c => { c.checked = all; if (all) on.add(c.value); });
+          renderLayers(); renderMap(); draw();
+        };
+        row.append(button);
+      }
+      el.querySelector('#allLayers').hidden = true;
+      el.querySelector('[type=search]').after(row);
       L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el);
       return el;
     };
