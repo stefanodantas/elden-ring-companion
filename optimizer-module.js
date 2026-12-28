@@ -9,7 +9,10 @@
     'tab', 'swProf', 'save', 'pfOpts', 'applyClass',
     'cOut', 'rInv', 'rEq', 'modeUI',
     'run', 'modeUI2', 'uFilter', 'rUp', 'tg',
-    'own', 'wset', 'wash', 'setEq', 'useSet', 'budTxt'
+    'own', 'wset', 'wash', 'setEq', 'useSet', 'budTxt',
+    'setAttribute', 'setGreatRune', 'setMemorySlots',
+    'removeSpell', 'addSpell', 'setShowAllAshes',
+    'setTwoHand', 'setRoll'
   ];
 
 let instance = null;
@@ -413,6 +416,14 @@ const factory = new Function(
           setEq,
           useSet,
           budTxt,
+          setAttribute,
+          setGreatRune,
+          setMemorySlots,
+          removeSpell,
+          addSpell,
+          setShowAllAshes,
+          setTwoHand,
+          setRoll,
 
 
 syncInventory(found) {
