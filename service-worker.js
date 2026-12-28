@@ -1,4 +1,3 @@
-
 'use strict';
 
 /* Elden Ring Companion — Android PWA service worker.
@@ -10,7 +9,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v188';
+const VERSION = 'erc-v189';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
