@@ -19,6 +19,13 @@
       const d = document.createElement('details'), head = node('summary', e.n);
       d.className = 'enc-entry';
       head.append(node('small', ` ${e.c}${e.dlc ? ' · DLC' : ''}`));
+      const hits = window.ERMap?.find(e.n, e.c) || [];
+      if (hits.length) {
+        const link = node('button', hits.length > 1 ? `📍 Map (${hits.length})` : '📍 Map');
+        link.type = 'button'; link.className = 'btn enc-map';
+        link.onclick = event => { event.preventDefault(); window.ERMap.show(hits); };
+        head.append(link);
+      }
       d.append(head);
       d.addEventListener('toggle', () => {
         if (d.open && d.childElementCount === 1) e.f.forEach(([k, v]) => { const p = document.createElement('p'); p.append(node('b', k + ': '), v); d.append(p); });
@@ -29,6 +36,7 @@
   }
 
   for (const id of ['encSearch', 'encCat', 'encGame']) el(id).addEventListener('input', () => { limit = 50; render(); });
+  window.addEventListener('erc:map-ready', render);
   el('encMore').onclick = () => { limit += 50; render(); };
 
   fetch('./encyclopedia-data.json').then(r => { if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); }).then(data => {
