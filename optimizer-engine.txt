@@ -844,6 +844,7 @@ function setAttribute(attribute,value){
  }
 
  cOut();
+ rEq();
 }
 
 function setGreatRune(value){
@@ -857,6 +858,7 @@ function setGreatRune(value){
 
  rBoost();
  cOut();
+ rEq();
 }
 function tg(a,v){
  const previousKnots=S.kt.slice();
@@ -874,6 +876,7 @@ function tg(a,v){
 
  rBoost();
  cOut();
+ rEq();
 }
 function rBoost(){
  const gr=$("gr");
