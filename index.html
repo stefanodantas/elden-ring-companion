@@ -136,6 +136,8 @@
   height: 100%;
 }
 #renameCharacter{min-width:40px}
+.layer-panel{background:#171d16;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:min(46vh,420px);overflow:auto;color:var(--text)}.layer-panel label{display:block;padding:4px 0}.layer-panel summary{cursor:pointer}
+.enc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.enc-bar input,.enc-bar select{padding:8px;background:#11150f;color:var(--text);border:1px solid var(--line);border-radius:6px}.enc-bar input{flex:1;min-width:180px}.enc-entry{border-bottom:1px solid var(--line);padding:9px 0}.enc-entry summary{cursor:pointer}.enc-entry small{color:var(--muted)}
 </style></head>
 <body>
 <header>
@@ -157,7 +159,7 @@
   <div class="edition">
     BASE GAME + SHADOW OF THE ERDTREE · V1.5.3
   </div>
-</header><nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Item Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer" data-sub="0">☺ Character</button><button data-tab="optimizer" data-sub="2">⚔ Equipment</button><button data-tab="optimizer" data-sub="3">⛨ Optimize</button><button data-tab="optimizer" data-sub="4">⬆ Upgrades</button><button data-tab="optimizer" data-sub="5">★ Best Set</button></nav>
+</header><nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Item Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer" data-sub="0">☺ Character</button><button data-tab="optimizer" data-sub="2">⚔ Equipment</button><button data-tab="optimizer" data-sub="3">⛨ Optimize</button><button data-tab="optimizer" data-sub="4">⬆ Upgrades</button><button data-tab="optimizer" data-sub="5">★ Best Set</button><button data-tab="encyclopedia">📖 Encyclopedia</button></nav>
 <div id="offlineBar" class="offline-bar" role="status"><span id="connectionState">Checking offline status…</span><span id="storageState">Local save enabled</span><button id="installApp" class="btn primary" hidden>Install Android app</button></div>
 <main>
 <section id="map">
@@ -187,7 +189,7 @@
     </button>
   </div>
 </div><div class="map-caption" id="mapCaption">Loading map layers…</div><div class="map-legend" id="mapLegend"></div> <div class="footnote">
-  Use the directional controls to move around the map.
+  Drag to move and pinch or scroll to zoom.
   Zoom in or out, switch map layers, and select any pin to track an individual pickup.
 </div></div>
   <aside class="panel"><div class="panelhead"><h3>Map Layers</h3><span class="pill" id="layerCount">0 visible</span></div><div class="panelbody"><input class="search" id="mapSearch" placeholder="Search location or item…"><label class="filter-label">Map layer</label><select id="mapLayer"><option value="M00">Lands Between (M00)</option><option value="M01">Underground (M01)</option><option value="M10">Land of Shadow (M10)</option></select><label class="filter-label">Game</label><select id="mapGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">Shadow of the Erdtree</option></select><label class="filter-label">Region</label><select id="mapRegion"><option value="all">All regions</option></select><label class="filter-label">Completion</label><select id="mapCompletion"><option value="all">Completed + remaining</option><option value="todo">Not completed</option><option value="done">Completed</option></select><div class="row"><strong>NPCs & Bosses</strong><span class="pill" id="poiCount">0</span></div><div class="poi-controls"><label><input type="checkbox" id="showNpcs" checked> NPCs</label><label><input type="checkbox" id="showBosses" checked> Bosses</label></div><div class="poi-status" id="poiStatus">Loading named characters and boss arenas…</div><div class="row"><strong>Collectibles</strong><button class="btn" id="allLayers">Select all</button></div><div id="layerChecks"></div><div class="notice">A category controls the marker icon and filter only. Each occurrence remains a separate record with its own completion state.</div></div></aside>
@@ -247,6 +249,7 @@
     Equipment, attributes, optimization results and found items are saved locally for the selected character.
   </p>
 </section>
+<section id="encyclopedia" class="hidden"></section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -745,12 +748,13 @@ function initLeafletMap(){
   maxBoundsViscosity:.7,
   zoomSnap:.25,
   zoomDelta:.5,
-  dragging:false,
-  touchZoom:false,
-  doubleClickZoom:false,
-  scrollWheelZoom:false,
-  boxZoom:false,
-  keyboard:false
+  wheelPxPerZoomLevel:90,
+  dragging:true,
+  touchZoom:true,
+  doubleClickZoom:true,
+  scrollWheelZoom:true,
+  boxZoom:true,
+  keyboard:true
 }); L.control.zoom({position:'bottomleft'}).addTo(leafletMap);
  markerGroup=L.layerGroup().addTo(leafletMap);poiGroup=L.layerGroup().addTo(leafletMap);
  leafletMap.fitBounds(bounds);
@@ -1589,6 +1593,8 @@ if(JSON.stringify(cleanInventory)!==JSON.stringify(inventory)){
 init();
 </script>
 <script src="./optimizer-module.js"></script>
+<script src="./map-layers.js"></script>
+<script src="./encyclopedia-engine.js"></script>
 <script>
 try{const [id,sub]=JSON.parse(sessionStorage.getItem('erc-tab')||'["map",null]');if(id!=='map')switchTab(id,sub??undefined)}catch(e){console.warn(e)}
 </script>
