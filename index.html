@@ -175,7 +175,7 @@ body.map-mode .layer-panel{max-height:75vh}
   <div class="edition">
     BASE GAME + SHADOW OF THE ERDTREE · V1.5.3
   </div>
-</header><nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Item Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer" data-sub="0">☺ Character</button><button data-tab="optimizer" data-sub="2">⚔ Equipment</button><button data-tab="optimizer" data-sub="3">⛨ Optimize</button><button data-tab="optimizer" data-sub="4">⬆ Upgrades</button><button data-tab="optimizer" data-sub="5">★ Best Set</button><button data-tab="encyclopedia">📖 Encyclopedia</button></nav>
+</header><nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Equipment Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer" data-sub="0">☺ Character</button><button data-tab="optimizer" data-sub="2">⚔ Equipment</button><button data-tab="optimizer" data-sub="3">⛨ Optimize</button><button data-tab="optimizer" data-sub="4">⬆ Upgrades</button><button data-tab="optimizer" data-sub="5">★ Best Set</button><button data-tab="encyclopedia">📖 Encyclopedia</button></nav>
 <div id="offlineBar" class="offline-bar" role="status"><span id="connectionState">Checking offline status…</span><span id="storageState">Local save enabled</span><button id="installApp" class="btn primary" hidden>Install Android app</button></div>
 <main>
 <section id="map">
@@ -208,12 +208,12 @@ body.map-mode .layer-panel{max-height:75vh}
   Drag to move and pinch or scroll to zoom.
   Zoom in or out, switch map layers, and select any pin to track an individual pickup.
 </div></div>
-  <aside class="panel"><div class="panelhead"><h3>Map Layers</h3><span class="pill" id="layerCount">0 visible</span></div><div class="panelbody"><input class="search" id="mapSearch" placeholder="Search location or item…"><label class="filter-label">Map layer</label><select id="mapLayer"><option value="M00">Lands Between (M00)</option><option value="M01">Underground (M01)</option><option value="M10">Land of Shadow (M10)</option></select><label class="filter-label">Game</label><select id="mapGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">Shadow of the Erdtree</option></select><label class="filter-label">Region</label><select id="mapRegion"><option value="all">All regions</option></select><label class="filter-label">Completion</label><select id="mapCompletion"><option value="all">Completed + remaining</option><option value="todo">Not completed</option><option value="done">Completed</option></select><div class="row"><strong>NPCs & Bosses</strong><span class="pill" id="poiCount">0</span></div><div class="poi-controls"><label><input type="checkbox" id="showNpcs" checked> NPCs</label><label><input type="checkbox" id="showBosses" checked> Bosses</label></div><div class="poi-status" id="poiStatus">Loading named characters and boss arenas…</div><div class="row"><strong>Collectibles</strong><button class="btn" id="allLayers">Select all</button></div><div id="layerChecks"></div><div class="notice">A category controls the marker icon and filter only. Each occurrence remains a separate record with its own completion state.</div></div></aside>
+  <aside class="panel"><div class="panelhead"><h3>Map Layers</h3><span class="pill" id="layerCount">0 visible</span></div><div class="panelbody"><input class="search" id="mapSearch" placeholder="Search location or item…"><label class="filter-label">Map layer</label><select id="mapLayer"><option value="M00">Lands Between (M00)</option><option value="M01">Underground (M01)</option><option value="M10">Land of Shadow (M10)</option></select><label class="filter-label">Game</label><select id="mapGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">SOTE</option></select><label class="filter-label">Region</label><select id="mapRegion"><option value="all">All regions</option></select><label class="filter-label">Completion</label><select id="mapCompletion"><option value="all">Completed + remaining</option><option value="todo">Not completed</option><option value="done">Completed</option></select><div class="row"><strong>NPCs & Bosses</strong><span class="pill" id="poiCount">0</span></div><div class="poi-controls"><label><input type="checkbox" id="showNpcs" checked> NPCs</label><label><input type="checkbox" id="showBosses" checked> Bosses</label></div><div class="poi-status" id="poiStatus">Loading named characters and boss arenas…</div><div class="row"><strong>Collectibles</strong><button class="btn" id="allLayers">Select all</button></div><div id="layerChecks"></div><div class="notice">A category controls the marker icon and filter only. Each occurrence remains a separate record with its own completion state.</div></div></aside>
  </div>
  <div class="layout" style="margin-top:13px;grid-template-columns:1fr 1fr"><div class="panel"><div class="panelhead"><h3>Current map locations</h3><span class="pill" id="mappedCount">0</span></div><div class="panelbody" id="mappedList"><div class="empty">No locations loaded yet.</div></div></div></div>
 </section>
-<section id="catalog" class="hidden"><div class="toolbar"><div><h1>Item Database</h1><div class="sub">Equipment and item records loaded from the companion's linked database source.</div></div><span class="pill" id="dbStatus">Connecting…</span></div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Filters</h3></div><div class="panelbody"><input class="search" id="itemSearch" placeholder="Search item, set or location…"><select id="itemKind"><option value="all">All categories</option><option value="weapon">Weapons</option><option value="armor">Armor</option><option value="talisman">Talismans</option><option value="spell">Sorceries & Incantations</option><option value="ash">Ashes of War</option><option value="shield">Shields</option><option value="cookbook">Cookbooks</option></select><select id="itemGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">Shadow of the Erdtree</option><option value="Tarnished Edition">Tarnished Edition</option></select><select id="itemFound">
-  <option value="all">Found + not found</option>
+<section id="catalog" class="hidden"><div class="toolbar"><div><h1>Equipment Database</h1><div class="sub">Equipment and item records loaded from the companion's linked database source.</div></div><span class="pill" id="dbStatus">Connecting…</span></div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Filters</h3></div><div class="panelbody"><input class="search" id="itemSearch" placeholder="Search item, set or location…"><select id="itemKind"><option value="all">All categories</option><option value="weapon">Weapons</option><option value="armor">Armor</option><option value="talisman">Talismans</option><option value="spell">Sorceries & Incantations</option><option value="ash">Ashes of War</option><option value="shield">Shields</option><option value="cookbook">Cookbooks</option></select><select id="itemGame"><option value="all">Base game + SOTE + Tarnished Edition</option><option value="Base">Base game</option><option value="SOTE">SOTE</option><option value="Tarnished Edition">Tarnished Edition</option></select><select id="itemFound">
+  <option value="all">Found + not found</option><option value="likely">Likely found</option>
   <option value="yes">Found</option>
   <option value="no">Not found</option>
 </select>
@@ -1342,9 +1342,10 @@ window.addEventListener('erc:optimizer-inventory', event => {
 });
 let itemDisplayLimit=50;
 const ITEM_FILTERS=['itemSearch','itemKind','itemGame','itemFound','itemSet','itemSort','itemSortDirection'];
-function restoreItemFilters(){try{const v=JSON.parse(sessionStorage.getItem('erc-item-filters')||'{}');for(const id of ITEM_FILTERS){const el=$(id);if(v[id]===undefined)continue;if(id==='itemSet'&&![...el.options].some(o=>o.value===v[id]))el.add(new Option(v[id],v[id]));el.value=v[id];}}catch(e){}}
+function restoreItemFilters(){try{const v=JSON.parse(sessionStorage.getItem('erc-item-filters')||'{}');for(const id of ITEM_FILTERS){const el=$(id);if(v[id]===undefined)continue;if(id==='itemKind')fillKinds();if(id==='itemSet'&&![...el.options].some(o=>o.value===v[id]))el.add(new Option(v[id],v[id]));el.value=v[id];}}catch(e){}}
 function renderItems(){
   try{sessionStorage.setItem('erc-item-filters',JSON.stringify(Object.fromEntries(ITEM_FILTERS.map(id=>[id,$(id).value]))))}catch(e){}
+  fillKinds();
   const q=$('itemSearch').value.toLowerCase();
   const kind=$('itemKind').value;
   const game=$('itemGame').value;
@@ -1369,13 +1370,13 @@ function renderItems(){
   setSelect.value=sets.includes(selectedSet)?selectedSet:'all';
 
   const rows=DB.filter(x=>
-    (kind==='all'||dbKind(x)===kind)&&
+    (kind==='all'||(kind.startsWith('t:')?x.t===kind.slice(2):dbKind(x)===kind&&x.t!=='Torches'))&&
     (game==='all'||x.g===game)&&
     (setSelect.value==='all'||
       (Array.isArray(x.st)?x.st:(x.st?[x.st]:[]))
         .includes(setSelect.value))&&
     (!q||(x.n+' '+(x.l||'')+' '+(x.t||'')+' '+(Array.isArray(x.st)?x.st.join(' '):(x.st||''))).toLowerCase().includes(q))&&
-    (found==='all'||(found==='yes'?dbDone(x):!dbDone(x)))
+    (found==='all'||(found==='likely'?likelyFound(x):found==='yes'?dbDone(x):!dbDone(x)))
   );
 
   const sortValue=x=>({
@@ -1408,8 +1409,8 @@ function renderItems(){
         <b>${esc(x.n)}</b>
         <div>
           <span class="tag">${esc(x.t||x.k)}</span>
-          <span class="tag">${x.g==='SOTE'?'Shadow of the Erdtree':x.g==='Base'?'Base game':esc(x.g)}</span>
-          ${x.st?`<span class="tag">${esc(Array.isArray(x.st)?x.st.join(', '):x.st)}</span>`:''}
+          <span class="tag">${x.g==='SOTE'?'SOTE':x.g==='Base'?'Base game':esc(x.g)}</span>
+          ${setsOf(x).map(s=>`<button type="button" class="tag" data-set="${esc(s)}" title="Show the whole set">${esc(s)}</button>`).join('')}
         </div>
         <small>${esc(x.l||'Location not documented in this database record.')}</small>
       </div>
@@ -1569,6 +1570,7 @@ init();
 <script src="./map-layers.js"></script>
 <script src="./encyclopedia-engine.js"></script>
 <script src="./map-mode.js"></script>
+<script src="./equipment-db.js"></script>
 <script>
 try{const [id,sub]=JSON.parse(sessionStorage.getItem('erc-tab')||'["map",null]');if(id!=='map')switchTab(id,sub??undefined)}catch(e){console.warn(e)}
 </script>
