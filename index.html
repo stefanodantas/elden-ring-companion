@@ -138,6 +138,17 @@
 #renameCharacter{min-width:40px}
 .layer-panel{background:#171d16;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:min(46vh,420px);overflow:auto;color:var(--text)}.layer-panel label{display:block;padding:4px 0}.layer-panel summary{cursor:pointer}
 .enc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.enc-bar input,.enc-bar select{padding:8px;background:#11150f;color:var(--text);border:1px solid var(--line);border-radius:6px}.enc-bar input{flex:1;min-width:180px}.enc-entry{border-bottom:1px solid var(--line);padding:9px 0}.enc-entry summary{cursor:pointer}.enc-entry small{color:var(--muted)}
+</style><link rel="stylesheet" href="./markercluster.css">
+<style>
+.map-bar,.tile-status{display:none}
+body.map-mode{overflow:hidden}
+body.map-mode #mapFrame{position:fixed;inset:0;z-index:2000;margin:0;border:0;border-radius:0;width:100%;height:100dvh;max-height:none}
+body.map-mode #leafletMap{height:100%!important;min-height:0;max-height:none}
+body.map-mode .map-navigation{display:none}
+body.map-mode .map-bar{display:flex;gap:8px;position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:2200}
+body.map-mode .map-layout aside{display:none;position:fixed;right:0;top:0;bottom:0;width:min(360px,88vw);overflow:auto;z-index:2100;margin:0;padding-top:60px;background:#171d16}
+body.map-mode .map-layout aside.open{display:block}
+body.map-mode .tile-status:not(:empty){display:block;position:fixed;left:10px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2050;background:#171d16;color:#eee;padding:6px 10px;border-radius:6px}
 </style></head>
 <body>
 <header>
@@ -153,7 +164,7 @@
       <option value="1">Character 2</option>
       <option value="2">Character 3</option>
     </select>
-    <button class="btn" id="renameCharacter" title="Rename character" aria-label="Rename character">✎</button>
+    
   </div>
 
   <div class="edition">
@@ -169,7 +180,7 @@
     <div class="sub">Explore locations, filter map layers, and track every individual pickup.</div>
   </div>
 </div>
- <div class="notice" id="communityDataStatus">Collectible locations load automatically when connected. Map tiles are cached as you explore, allowing previously viewed areas to remain available offline. Your completion progress is saved on this device.</div><div class="stats"><div class="stat"><b id="statFound">0</b><small>Locations completed</small></div><div class="stat"><b id="statMapped">0</b><small>Locations on map</small></div><div class="stat"><b id="statUnmapped">0</b><small>Additional records</small></div><div class="stat"><b id="statCategories">0</b><small>Active collectible categories</small></div></div>
+ <div class="notice" id="communityDataStatus">Collectible locations load automatically when connected. Map tiles are cached as you explore, allowing previously viewed areas to remain available offline. Your completion progress is saved on this device.</div><div class="stats"><div class="stat"><b id="statFound">0</b><small>Locations completed</small></div><div class="stat"><b id="statMapped">0</b><small>Locations on map</small></div><div class="stat"><b id="statCategories">0</b><small>Active collectible categories</small></div></div>
  <div class="map-layout">
   <div> <div class="map-frame" id="mapFrame">
   <div id="leafletMap" aria-label="Interactive Elden Ring map"></div>
@@ -194,7 +205,7 @@
 </div></div>
   <aside class="panel"><div class="panelhead"><h3>Map Layers</h3><span class="pill" id="layerCount">0 visible</span></div><div class="panelbody"><input class="search" id="mapSearch" placeholder="Search location or item…"><label class="filter-label">Map layer</label><select id="mapLayer"><option value="M00">Lands Between (M00)</option><option value="M01">Underground (M01)</option><option value="M10">Land of Shadow (M10)</option></select><label class="filter-label">Game</label><select id="mapGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">Shadow of the Erdtree</option></select><label class="filter-label">Region</label><select id="mapRegion"><option value="all">All regions</option></select><label class="filter-label">Completion</label><select id="mapCompletion"><option value="all">Completed + remaining</option><option value="todo">Not completed</option><option value="done">Completed</option></select><div class="row"><strong>NPCs & Bosses</strong><span class="pill" id="poiCount">0</span></div><div class="poi-controls"><label><input type="checkbox" id="showNpcs" checked> NPCs</label><label><input type="checkbox" id="showBosses" checked> Bosses</label></div><div class="poi-status" id="poiStatus">Loading named characters and boss arenas…</div><div class="row"><strong>Collectibles</strong><button class="btn" id="allLayers">Select all</button></div><div id="layerChecks"></div><div class="notice">A category controls the marker icon and filter only. Each occurrence remains a separate record with its own completion state.</div></div></aside>
  </div>
- <div class="layout" style="margin-top:13px;grid-template-columns:1fr 1fr"><div class="panel"><div class="panelhead"><h3>Current map locations</h3><span class="pill" id="mappedCount">0</span></div><div class="panelbody" id="mappedList"><div class="empty">No locations loaded yet.</div></div></div><div class="panel"><div class="panelhead"><h3>Additional location records</h3><span class="pill" id="unmappedCount">0</span></div><div class="panelbody"><div id="unmappedList"><div class="empty">No location records loaded yet.</div></div></div></div></div>
+ <div class="layout" style="margin-top:13px;grid-template-columns:1fr 1fr"><div class="panel"><div class="panelhead"><h3>Current map locations</h3><span class="pill" id="mappedCount">0</span></div><div class="panelbody" id="mappedList"><div class="empty">No locations loaded yet.</div></div></div></div>
 </section>
 <section id="catalog" class="hidden"><div class="toolbar"><div><h1>Item Database</h1><div class="sub">Equipment and item records loaded from the companion's linked database source.</div></div><span class="pill" id="dbStatus">Connecting…</span></div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Filters</h3></div><div class="panelbody"><input class="search" id="itemSearch" placeholder="Search item, set or location…"><select id="itemKind"><option value="all">All categories</option><option value="weapon">Weapons</option><option value="armor">Armor</option><option value="talisman">Talismans</option><option value="spell">Sorceries & Incantations</option><option value="ash">Ashes of War</option><option value="shield">Shields</option><option value="cookbook">Cookbooks</option></select><select id="itemGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">Shadow of the Erdtree</option><option value="Tarnished Edition">Tarnished Edition</option></select><select id="itemFound">
   <option value="all">Found + not found</option>
@@ -252,6 +263,7 @@
 <section id="encyclopedia" class="hidden"></section>
 </main>
 <script src="./leaflet.js"></script>
+<script src="./markercluster.js"></script>
 <script>
 'use strict';
 const CHARACTER_STORAGE_KEY = 'erc-active-character-v1';
@@ -459,36 +471,7 @@ function writeStore(k,v){
 }
 
 function getCharacterNames() {
-const PR = getOptimizerProfile() || {};
-
-if (
-  PR.data !== undefined &&
-  !Array.isArray(PR.data)
-) {
-  const status = $('optimizerStatus');
-
-  if (status) {
-    status.textContent = 'Warning: Character profiles could not be validated. Existing data was preserved.';
-    status.classList.add('warn');
-  }
-
-  return [
-    'Character 1',
-    'Character 2',
-    'Character 3'
-  ];
-}
-  const names = Array.isArray(PR.names)
-    ? PR.names.slice(0, 3)
-    : [];
-
-  while (names.length < 3) {
-    names.push(`Character ${names.length + 1}`);
-  }
-
-  return names.map((name, i) =>
-    String(name || `Character ${i + 1}`)
-  );
+  return ['Character 1', 'Character 2', 'Character 3'];
 }
 
 function renderCharacterSelector() {
@@ -504,25 +487,7 @@ function renderCharacterSelector() {
   select.value = String(activeCharacterIndex);
 }
 
-function renameCharacter() {
-  const names = getCharacterNames();
-  const next = prompt('Character name', names[activeCharacterIndex]);
-  if (next === null) return;
-  try {
-    const PR = getOptimizerProfile() || {};
-    names[activeCharacterIndex] = next.trim().slice(0, 30) || `Character ${activeCharacterIndex + 1}`;
-    PR.names = names;
-    PR.cur = activeCharacterIndex;
-    localStorage.setItem('erao4', JSON.stringify(PR));
-    if (window.EROptimizer?.PR) window.EROptimizer.PR.names = names.slice();
-    renderCharacterSelector();
-  } catch (error) {
-    console.error('Character name could not be saved:', error);
-    alert('The name could not be saved. Existing data was preserved.');
-  }
-}
 
-$('renameCharacter').addEventListener('click', renameCharacter);
 $('characterSelect').addEventListener('change', event => switchCharacter(event.target.value));
 function switchCharacter(index) {
   index = Number(index);
@@ -756,7 +721,7 @@ function initLeafletMap(){
   boxZoom:true,
   keyboard:true
 }); L.control.zoom({position:'bottomleft'}).addTo(leafletMap);
- markerGroup=L.layerGroup().addTo(leafletMap);poiGroup=L.layerGroup().addTo(leafletMap);
+ markerGroup=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:55,disableClusteringAtZoom:6,showCoverageOnHover:false}).addTo(leafletMap);poiGroup=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:55,disableClusteringAtZoom:6,showCoverageOnHover:false}).addTo(leafletMap);
  leafletMap.fitBounds(bounds);
  leafletMap.on('popupopen',e=>{const root=e.popup.getElement();const b=root?.querySelector('[data-map-toggle]');if(b)b.addEventListener('click',()=>{const id=b.dataset.mapToggle;saveLoc(id,!isLocDone(locations.find(x=>x.id===id)||{id}));});const p=root?.querySelector('[data-poi-toggle]');if(p)p.addEventListener('click',()=>{
   const id=p.dataset.poiToggle;
@@ -893,17 +858,17 @@ function focusPoi(id){
 function findPoiForAnchor(anchor){const q=String(anchor||'').toLowerCase().trim();if(!q)return null;return poiData.find(p=>p.name.toLowerCase()===q)||poiData.find(p=>p.name.toLowerCase().includes(q)||q.includes(p.name.toLowerCase()))||null;}
 function renderMap(){
  const rows=visibleLocations(),mapped=rows.filter(coordsValid),unmapped=rows.filter(x=>!coordsValid(x));
- $('layerCount').textContent=rows.length+' visible';$('mappedCount').textContent=mapped.length;$('unmappedCount').textContent=unmapped.length;
- $('statFound').textContent=locations.filter(isLocDone).length;$('statMapped').textContent=locations.filter(coordsValid).length;$('statUnmapped').textContent=locations.filter(x=>!coordsValid(x)).length;$('statCategories').textContent=new Set(locations.map(x=>x.category)).size;
+ $('layerCount').textContent=rows.length+' visible';$('mappedCount').textContent=mapped.length;
+ $('statFound').textContent=locations.filter(isLocDone).length;$('statMapped').textContent=locations.filter(coordsValid).length;$('statCategories').textContent=new Set(locations.map(x=>x.category)).size;
  $('mapCaption').textContent=`${$('mapLayer').selectedOptions[0].text} · ${mapped.length.toLocaleString('en-US')} collectibles · ${poiData.filter(poiVisible).length.toLocaleString('en-US')} NPCs/bosses`;
  if(leafletMap){setTileLayer($('mapLayer').value);markerGroup.clearLayers();const size=COMMUNITY_MAP_SIZE,scale=64;
   mapped.forEach(x=>{const c=cat(x.category),done=isLocDone(x),icon=L.divIcon({className:'',html:`<span class="map-pin ${done?'done':''}">${esc(c.markerIcon||c.icon)}</span>`,iconSize:[27,27],iconAnchor:[13,13],popupAnchor:[0,-12]});const marker=L.marker([-x.coordinates.y*size/scale,x.coordinates.x*size/scale],{icon,title:x.name,locationId:x.id});const popup=`<div class="map-popup-title">${esc(x.name)}</div><div class="map-popup-meta">${esc(c.name)} · ${esc(x.region||'Elden Ring')} · ${x.game==='SOTE'?'Shadow of the Erdtree':'Base game'}${x.quantity>1?' · ×'+x.quantity:''}</div><button class="map-popup-action" data-map-toggle="${esc(x.id)}">${done?'Mark as not found':'Mark as found'}</button>`;marker.bindPopup(popup);marker.addTo(markerGroup);});
   poiGroup.clearLayers();const visiblePoi=poiData.filter(poiVisible);visiblePoi.forEach(p=>{const done=isPoiDone(p),kind=p.kind==='npc'?'npc':'boss',symbol=p.kind==='npc'?'♟':'☠',label=p.kind==='npc'?'NPC':'Boss';const icon=L.divIcon({className:'',html:`<span class="map-pin poi-${kind} ${done?'poi-done':''}">${symbol}</span>`,iconSize:[27,27],iconAnchor:[13,13],popupAnchor:[0,-12]});const marker=L.marker([-p.y*size/scale,p.x*size/scale],{icon,title:p.name,poiId:p.id});const popup=`<div class="map-popup-title">${esc(p.name)}</div><div class="map-popup-meta">${label} · ${esc(p.region)}${p.health?` · HP ${p.health.toLocaleString('en-US')}`:''}</div><button class="map-popup-action" data-poi-toggle="${esc(p.id)}">${done?(p.kind==='npc'?'Mark as not met':'Mark as undefeated'):(p.kind==='npc'?'Mark as met':'Mark as defeated')}</button>`;marker.bindPopup(popup);marker.addTo(poiGroup);});$('poiCount').textContent=visiblePoi.length+' visible';
  }
  $('mappedList').innerHTML=mapped.length?mapped.map(locationRow).join(''):'<div class="empty">No locations match these filters.</div>';
- $('unmappedList').innerHTML=unmapped.length?unmapped.map(locationRow).join(''):'<div class="empty">No additional locations.</div>';
+ 
  $('mapLegend').innerHTML=[...new Set(rows.map(x=>x.category))].map(id=>`<span class="legend-dot"><i>${esc(cat(id).markerIcon||cat(id).icon)}</i>${esc(cat(id).name)}</span>`).join('')+'<span class="legend-dot"><i>♟</i>NPC</span><span class="legend-dot"><i>☠</i>Boss</span>';
- ['mappedList','unmappedList'].forEach(id=>$(id).querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked))));
+ ['mappedList'].forEach(id=>$(id).querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked))));
 }
 function locationRow(x){return `<div class="location-row"><input class="done" type="checkbox" data-toggle-location="${esc(x.id)}" ${isLocDone(x)?'checked':''} aria-label="Mark ${esc(x.name)} complete"><div class="grow"><strong>${esc(x.name)}</strong><small>${esc(x.region||'Region unknown')} · ${esc(x.location||'')}</small><small>${esc(cat(x.category).name)} · ${x.game==='SOTE'?'Shadow of the Erdtree':'Base game'}${x.possiblePlaceholder?'':''}${x.location&&!x.locationTextVerified?'':''}</small></div>${coordsValid(x)?'<span class="pill">Mapped</span>':'<span class="pill">Unmapped</span>'}</div>`}
 function focusLocation(id){const x=locations.find(a=>a.id===id);if(!x)return;if(coordsValid(x)&&leafletMap){const size=COMMUNITY_MAP_SIZE,scale=64;leafletMap.setView([-x.coordinates.y*size/scale,x.coordinates.x*size/scale],Math.max(leafletMap.getZoom(),4));const marker=markerGroup.getLayers().find(m=>m.options.locationId===x.id);if(marker)marker.openPopup();}else alert(`${x.name}
@@ -1519,6 +1484,7 @@ window.addEventListener('online',updateConnectionStatus);window.addEventListener
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
  let updatePromptShown=false;
  let refreshingAfterUpdate=false;
+ const hadController=!!navigator.serviceWorker.controller;
 
  function offerServiceWorkerUpdate(worker){
   if(!worker || updatePromptShown || !navigator.serviceWorker.controller)return;
@@ -1541,7 +1507,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
  }
 
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(refreshingAfterUpdate)return;
+  if(!hadController||refreshingAfterUpdate)return;
   refreshingAfterUpdate=true;
   window.location.reload();
  });
@@ -1555,6 +1521,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
    registration.addEventListener('updatefound',()=>{
     const installing=registration.installing;
     if(!installing)return;
+    installing.addEventListener('statechange',()=>{if(installing.state==='redundant'&&navigator.serviceWorker.controller)alert('The update could not be installed. Check that every app file was uploaded, then reopen the app.');});
 
     installing.addEventListener('statechange',()=>{
      if(installing.state==='installed' && navigator.serviceWorker.controller){
@@ -1564,6 +1531,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
    });
 
    registration.update().catch(()=>{});
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)registration.update().catch(()=>{});});
    return navigator.serviceWorker.ready;
   })
   .then(()=>updateConnectionStatus())
@@ -1595,6 +1563,7 @@ init();
 <script src="./optimizer-module.js"></script>
 <script src="./map-layers.js"></script>
 <script src="./encyclopedia-engine.js"></script>
+<script src="./map-mode.js"></script>
 <script>
 try{const [id,sub]=JSON.parse(sessionStorage.getItem('erc-tab')||'["map",null]');if(id!=='map')switchTab(id,sub??undefined)}catch(e){console.warn(e)}
 </script>
