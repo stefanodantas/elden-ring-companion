@@ -1,0 +1,127 @@
+'use strict';
+(() => {
+  const NAMED = {'Map Fragments':/^Map:/,'Memory Stones':/^Memory Stone/,'Paintings':/Painting/,'Stonesword Keys':/^Stonesword Key/,
+    'Whetblades':/Whetblade/,'Deathroot':/^Deathroot/,'Dragon Hearts':/^Dragon Heart/,'Larval Tears':/^Larval Tear/,'Sacred Tears':/^Sacred Tear/,
+    'Smithing Stones':/^(Ancient Dragon )?Smithing Stone/,'Somber Smithing Stones':/Somber.*Smithing Stone/};
+  const CATS = {weapon:'Weapons',shield:'Shields',armor:'Armor',talisman:'Talismans',ash:'Ashes of War',sorcery:'Sorceries',incant:'Incantations',spirit:'Spirit Ashes',key:'Key Items'};
+  const EVERGAOL = /Darriwil|Bols, Carian|Adan, Thief|Onyx Lord|Alecto|Vyke|Aspects of the Crucible/;
+  // Player-supplied list, not verified in game. Pinned at a representative Site of Grace.
+  const FARM = {"Raya Lucaria Crystal Tunnel": "Raya Lucaria Crystal Tunnel: Smithing Stone [1] (best), Smithing Stone [2] (best), Smithing Stone [3] (alternative), Somber [2] (alternative), Somber [3] (best)", "Limgrave Tunnels": "Limgrave Tunnels: Smithing Stone [1] (alternative), Somber [1] (best)", "Castle Morne Rampart": "Castle Morne: Smithing Stone [2] (alternative)", "Sellia Crystal Tunnel": "Sellia Crystal Tunnel: Smithing Stone [3] (best), Somber [3] (alternative), Somber [4] (best)", "Ruin-Strewn Precipice": "Ruin-Strewn Precipice: Smithing Stone [4] (best)", "Gael Tunnel": "Gael Tunnel: Smithing Stone [4] (alternative)", "East Capital Rampart": "Leyndell: Smithing Stone [5] (best), Smithing Stone [6] (best)", "Old Altus Tunnel": "Old Altus Tunnel: Smithing Stone [5] (alternative), Smithing Stone [6] (alternative)", "Dragon Temple": "Farum Azula: Smithing Stone [7] (best), Smithing Stone [8] (best), Somber [9] (best)", "Yelough Anix Tunnel": "Yelough Anix Tunnel: Smithing Stone [7] (alternative), Smithing Stone [8] (alternative), Somber [8] (best)", "Morne Tunnel": "Morne Tunnel: Somber [1] (alternative)", "Lake-Facing Cliffs": "Liurnia: Somber [2] (best)", "Nokron, Eternal City": "Nokron: Somber [4] (alternative)", "Sealed Tunnel": "Sealed Tunnel: Somber [5] (best)", "Altus Plateau": "Altus Plateau: Somber [5] (alternative)", "Root-Facing Cliffs": "Deeproot Depths: Somber [6] (best)", "Ninth Mt. Gelmir Campsite": "Mt. Gelmir: Somber [6] (alternative)", "Nokstella, Eternal City": "Nokstella: Somber [7] (best)", "Lake of Rot Shoreside": "Lake of Rot: Somber [7] (alternative)", "Consecrated Snowfield": "Consecrated Snowfield: Somber [8] (alternative)", "Prayer Room": "Elphael: Somber [9] (alternative)"};
+  const on = new Set(['Sites of Grace']);
+  let data, extra = {springs:{}}, group, renderer, query = '';
+
+  const foundKey = () => `erc-character-${activeCharacterIndex}-map-found-v1`;
+  const found = () => { try { return JSON.parse(localStorage.getItem(foundKey())) || {}; } catch (e) { return {}; } };
+  const dbItem = name => DB.find(x => x.n === name);
+
+  function points(layer) {
+    const out = [], map = $('mapLayer').value, poi = data.poi[map] || {};
+    if (layer === 'Sites of Grace') (poi.graces || []).forEach(r => out.push([r[0], r[1], r[2]]));
+    else if (layer === 'Spiritsprings') (extra.springs[map] || []).forEach(r => out.push([r[0], r[1], 'Spiritspring']));
+    else if (layer === 'Evergaols') (poi.bosses || []).filter(r => EVERGAOL.test(r[2])).forEach(r => out.push([r[0], r[1], 'Evergaol: ' + r[2]]));
+    else if (layer === 'Stone farming') (poi.graces || []).filter(r => FARM[r[2]]).forEach(r => out.push([r[0], r[1], FARM[r[2]]]));
+    else (data.markers[map] || []).forEach(m => {
+      const item = data.items[m[2]]; if (!item) return;
+      const cat = data.cats[item[1]]?.id;
+      if (NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer) out.push([m[0], m[1], item[0], String(m[3]), item[6]]);
+    });
+    return out;
+  }
+
+  function popup([, , name, id, info]) {
+    const box = document.createElement('div');
+    box.innerHTML = `<b>${esc(name)}</b>${info ? `<br><small>${esc(info)}</small>` : ''}`;
+    if (!id) return box;
+    const item = dbItem(name), label = document.createElement('label');
+    label.innerHTML = `<br><input type="checkbox"> ${item ? 'In my inventory' : 'Collected'}`;
+    const input = label.querySelector('input');
+    input.checked = item ? !!inventory[item.ix] : !!found()[id];
+    input.onchange = () => {
+      if (item) {
+        const before = {...inventory};
+        if (input.checked) inventory[item.ix] = true; else delete inventory[item.ix];
+        if (!writeStore(STORAGE.inventory, inventory)) { inventory = before; return; }
+        window.dispatchEvent(new CustomEvent('erc:companion-inventory', {detail:{characterIndex:activeCharacterIndex, inventory:{...inventory}}}));
+        renderItems(); updateSummary();
+      } else {
+        const all = found(); if (input.checked) all[id] = 1; else delete all[id];
+        localStorage.setItem(foundKey(), JSON.stringify(all));
+      }
+      draw();
+    };
+    box.append(label);
+    return box;
+  }
+
+  function draw() {
+    group.clearLayers();
+    const done = found();
+    for (const layer of on) for (const p of points(layer)) {
+      if (query && !p[2].toLowerCase().includes(query)) continue;
+      const item = p[3] && dbItem(p[2]);
+      const isDone = item ? !!inventory[item.ix] : !!done[p[3]];
+      let hue = 0; for (const c of layer) hue = (hue * 31 + c.charCodeAt(0)) % 360;
+      L.circleMarker(L.latLng(-p[1] / 64, p[0] / 64), {renderer, radius:7, weight:2, color:'#111', fillColor:`hsl(${hue},75%,60%)`, fillOpacity:isDone ? .25 : .95})
+        .bindTooltip(esc(p[2])).bindPopup(() => popup(p)).addTo(group);
+    }
+  }
+
+  function addPanel() {
+    const control = L.control({position:'topleft'});
+    control.onAdd = () => {
+      const el = L.DomUtil.create('details', 'layer-panel');
+      const names = ['Sites of Grace','Spiritsprings','Evergaols','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED)];
+      el.innerHTML = '<summary>☰ Layers</summary><input type="search" placeholder="Search shown layers">' +
+        names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${n}</label>`).join('') +
+        '<button type="button">Download map for offline use</button><small></small>';
+      el.querySelector('[type=search]').oninput = e => { query = e.target.value.trim().toLowerCase(); draw(); };
+      el.querySelectorAll('[type=checkbox]').forEach(c => c.onchange = () => { c.checked ? on.add(c.value) : on.delete(c.value); draw(); });
+      el.querySelector('button').onclick = e => download(e.target, el.querySelector('small'));
+      L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el);
+      return el;
+    };
+    control.addTo(leafletMap);
+  }
+
+  async function download(button, status) {
+    button.disabled = true;
+    const urls = new Set();
+    for (const [map, codes] of Object.entries(data.tiles)) for (const c of codes) {
+      const z = Math.floor(c / 10000), a = Math.floor(c / 100) % 100, b = c % 100;
+      // Both orders are requested so no tile is missed; nonexistent ones are skipped.
+      for (const path of [`${z}/${a}/${b}`, `${z}/${b}/${a}`])
+        urls.add(`https://raw.githubusercontent.com/EthanShoeDev/elden-ring-compass/main/packages/data/images/map-tiles/${map}/base/${path}.webp`);
+    }
+    try {
+      const cache = await caches.open('btl-v11-map-tiles'), list = [...urls];
+      let done = 0, failed = 0;
+      await Promise.all(Array.from({length:6}, async () => {
+        while (list.length) {
+          const url = list.pop();
+          try {
+            if (!await cache.match(url)) {
+              const r = await fetch(url);
+              if (r.ok) await cache.put(url, r); else if (r.status !== 404) failed++;
+            }
+          } catch (e) { failed++; }
+          status.textContent = ` ${++done} / ${urls.size}`;
+        }
+      }));
+      status.textContent = failed ? ` ${failed} tiles failed. Tap again to retry.` : ' Map saved on this device.';
+      navigator.storage?.persist?.();
+    } catch (e) { status.textContent = ' Download failed. Check free storage.'; }
+    button.disabled = false;
+  }
+
+  const timer = setInterval(async () => {
+    if (!leafletMap || !window.ER_DATA) return;
+    clearInterval(timer);
+    data = window.ER_DATA;
+    try { extra = await (await fetch('./map-extra.json')).json(); } catch (e) { console.warn(e); }
+    renderer = L.canvas({padding:.5, tolerance:6});
+    group = L.layerGroup().addTo(leafletMap);
+    addPanel(); draw();
+    $('mapLayer').addEventListener('change', draw);
+    window.addEventListener('erc:optimizer-inventory', () => setTimeout(draw));
+  }, 500);
+})();
