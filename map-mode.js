@@ -7,10 +7,9 @@
   if (listPanel) drawer.append(listPanel);
   const bar = document.createElement('div');
   bar.className = 'map-bar';
-  bar.innerHTML = '<button type="button" class="btn">← Menu</button><button type="button" class="btn">Filters</button>';
-  const [back, filters] = bar.children;
+  bar.innerHTML = '<button type="button" class="btn">← Menu</button>';
+  const [back] = bar.children;
   back.onclick = () => switchTab('catalog');
-  filters.onclick = () => drawer.classList.toggle('open');
   section.append(bar);
   const sync = () => {
     const active = !section.classList.contains('hidden') && getComputedStyle(section).display !== 'none';
