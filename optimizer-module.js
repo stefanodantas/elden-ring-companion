@@ -129,8 +129,8 @@ function syncProfile(activeIndex, characterNames) {
 
   function rewriteHandlers(source) {
     return source.replace(
-      /\bon(click|change|input|submit|keydown|keyup|focus|blur)\s*=\s*"([^"]*)"/gi,
-      (_, eventName, expression) => {
+      /\bon(click|change|input|submit|keydown|keyup|focus|blur)\s*=\s*(\\?)"([^"]*?)(?:\\)?"/gi,
+      (_, eventName, quoteEscape, expression) => {
         let code = expression.replace(
           /\b(S|PR|U|DB)\b/g,
           `${GLOBAL_NAME}.$1`
@@ -146,7 +146,7 @@ function syncProfile(activeIndex, characterNames) {
           `${GLOBAL_NAME}.$1`
         );
 
-        return `on${eventName}="${code}"`;
+        return `on${eventName}=${quoteEscape}"${code}${quoteEscape}"`;
       }
     );
   }
