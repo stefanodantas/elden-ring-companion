@@ -4,7 +4,6 @@
     'Whetblades':/Whetblade/,'Deathroot':/^Deathroot/,'Dragon Hearts':/^Dragon Heart/,'Larval Tears':/^Larval Tear/,'Sacred Tears':/^Sacred Tear/,
     'Smithing Stones':/^(Ancient Dragon )?Smithing Stone/,'Somber Smithing Stones':/Somber.*Smithing Stone/};
   const CATS = {weapon:'Weapons',shield:'Shields',armor:'Armor',talisman:'Talismans',ash:'Ashes of War',sorcery:'Sorceries',incant:'Incantations',spirit:'Spirit Ashes',key:'Key Items'};
-  const EVERGAOL = /Darriwil|Bols, Carian|Adan, Thief|Onyx Lord|Alecto|Vyke|Aspects of the Crucible/;
   // Player-supplied list, not verified in game. Pinned at a representative Site of Grace.
   const FARM = {"Raya Lucaria Crystal Tunnel": "Raya Lucaria Crystal Tunnel: Smithing Stone [1] (best), Smithing Stone [2] (best), Smithing Stone [3] (alternative), Somber [2] (alternative), Somber [3] (best)", "Limgrave Tunnels": "Limgrave Tunnels: Smithing Stone [1] (alternative), Somber [1] (best)", "Castle Morne Rampart": "Castle Morne: Smithing Stone [2] (alternative)", "Sellia Crystal Tunnel": "Sellia Crystal Tunnel: Smithing Stone [3] (best), Somber [3] (alternative), Somber [4] (best)", "Ruin-Strewn Precipice": "Ruin-Strewn Precipice: Smithing Stone [4] (best)", "Gael Tunnel": "Gael Tunnel: Smithing Stone [4] (alternative)", "East Capital Rampart": "Leyndell: Smithing Stone [5] (best), Smithing Stone [6] (best)", "Old Altus Tunnel": "Old Altus Tunnel: Smithing Stone [5] (alternative), Smithing Stone [6] (alternative)", "Dragon Temple": "Farum Azula: Smithing Stone [7] (best), Smithing Stone [8] (best), Somber [9] (best)", "Yelough Anix Tunnel": "Yelough Anix Tunnel: Smithing Stone [7] (alternative), Smithing Stone [8] (alternative), Somber [8] (best)", "Morne Tunnel": "Morne Tunnel: Somber [1] (alternative)", "Lake-Facing Cliffs": "Liurnia: Somber [2] (best)", "Nokron, Eternal City": "Nokron: Somber [4] (alternative)", "Sealed Tunnel": "Sealed Tunnel: Somber [5] (best)", "Altus Plateau": "Altus Plateau: Somber [5] (alternative)", "Root-Facing Cliffs": "Deeproot Depths: Somber [6] (best)", "Ninth Mt. Gelmir Campsite": "Mt. Gelmir: Somber [6] (alternative)", "Nokstella, Eternal City": "Nokstella: Somber [7] (best)", "Lake of Rot Shoreside": "Lake of Rot: Somber [7] (alternative)", "Consecrated Snowfield": "Consecrated Snowfield: Somber [8] (alternative)", "Prayer Room": "Elphael: Somber [9] (alternative)"};
   const on = new Set(['Sites of Grace']);
@@ -18,7 +17,8 @@
     const out = [], map = $('mapLayer').value, poi = data.poi[map] || {};
     if (layer === 'Sites of Grace') (poi.graces || []).forEach(r => out.push([r[0], r[1], r[2]]));
     else if (layer === 'Spiritsprings') (extra.springs[map] || []).forEach(r => out.push([r[0], r[1], 'Spiritspring']));
-    else if (layer === 'Evergaols') (poi.bosses || []).filter(r => EVERGAOL.test(r[2])).forEach(r => out.push([r[0], r[1], 'Evergaol: ' + r[2]]));
+    else if (layer === 'Evergaols') (extra.evergaols?.[map] || []).forEach(r => out.push([r[0], r[1], r[2]]));
+    else if (layer === 'Imp Statues') (extra.imp?.[map] || []).forEach(r => out.push([r[0], r[1], r[2], `imp-${r[0]}-${r[1]}`]));
     else if (layer === 'Stone farming') (poi.graces || []).filter(r => FARM[r[2]]).forEach(r => out.push([r[0], r[1], FARM[r[2]]]));
     else (data.markers[map] || []).forEach(m => {
       const item = data.items[m[2]]; if (!item) return;
@@ -70,7 +70,7 @@
     const control = L.control({position:'topleft'});
     control.onAdd = () => {
       const el = L.DomUtil.create('details', 'layer-panel');
-      const names = ['Sites of Grace','Spiritsprings','Evergaols','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED)];
+      const names = ['Sites of Grace','Spiritsprings','Evergaols','Imp Statues','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED)];
       el.innerHTML = '<summary>☰ Layers</summary><input type="search" placeholder="Search shown layers">' +
         names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${n}</label>`).join('') +
         '<button type="button">Download map for offline use</button><small></small>';
