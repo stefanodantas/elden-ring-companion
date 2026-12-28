@@ -9,7 +9,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v189';
+const VERSION = 'erc-v190';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -24,6 +24,7 @@ const SHELL_URLS = [
   './markercluster.js',
   './markercluster.css',
   './map-mode.js',
+  './equipment-db.js',
   './map-layers.js',
   './encyclopedia-engine.js',
   './encyclopedia-data.json',
