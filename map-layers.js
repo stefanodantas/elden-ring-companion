@@ -85,6 +85,8 @@
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
         if (!item || isMainCollectible(item)) return;
+        // This upstream entry incorrectly places Stormhawk Axe beside the Godrick encounter; the weapon is not obtained there.
+        if (item[0] === 'Stormhawk Axe' && map === 'M00' && markerId === '10_00_00_00.10000732.2') return;
         const cat = data.cats[item[1]]?.id;
         if (!(NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer)) return;
         // Keep the original marker ID for the first item so existing found-state keys survive.
@@ -244,7 +246,26 @@
     group = L.markerClusterGroup({chunkedLoading:true, maxClusterRadius:55, disableClusteringAtZoom:6, showCoverageOnHover:false}).addTo(leafletMap);
     highlight = L.layerGroup().addTo(leafletMap);
     addPanel(); draw();
-    window.ERMap = {find, show};
+    function foundTogether(name) {
+      if (!data) return [];
+      const target = norm(name).replace(/^ash of war /, '');
+      const indices = new Set();
+      data.items.forEach((item, index) => {
+        if (norm(item[0]).replace(/^ash of war /, '') === target) indices.add(index);
+      });
+      if (!indices.size) return [];
+      const names = new Set();
+      for (const rows of Object.values(data.markers)) for (const row of rows) {
+        const entries = Array.isArray(row[4]) ? row[4] : [];
+        if (!entries.some(entry => indices.has(Number(entry[0])))) continue;
+        for (const entry of entries) {
+          const otherIndex = Number(entry[0]), other = data.items[otherIndex];
+          if (other && !indices.has(otherIndex) && other[0]) names.add(other[0]);
+        }
+      }
+      return [...names].sort((a, b) => a.localeCompare(b));
+    }
+    window.ERMap = {find, show, foundTogether};
     window.dispatchEvent(new Event('erc:map-ready'));
     document.getElementById('mapFrame').append(note);
     // First use: save the whole map automatically; an unfinished download resumes next launch.
