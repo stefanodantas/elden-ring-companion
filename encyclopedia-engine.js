@@ -1,15 +1,16 @@
 'use strict';
-// Read-only reference. It never reads or writes character data.
+// The Encyclopedia is an acquisition reference: it intentionally omits lore and item-effect descriptions.
 (() => {
   const root = document.getElementById('encyclopedia');
   root.innerHTML = `<div class="toolbar"><div><h1>Encyclopedia</h1><div class="sub" id="encCount">Loading…</div></div></div>
-    <div class="enc-bar"><input type="search" id="encSearch" placeholder="Search names and details"><select id="encCat"><option value="">All categories</option></select>
+    <div class="enc-bar"><input type="search" id="encSearch" placeholder="Search names and acquisition details"><select id="encCat"><option value="">All categories</option></select>
     <select id="encGame"><option value="">Base game and DLC</option><option value="0">Base game</option><option value="1">Shadow of the Erdtree</option><option value="2">Tarnished Edition</option></select></div>
     <div id="encList"></div><button class="btn" id="encMore" hidden>Show more</button>`;
   const el = id => document.getElementById(id);
   let all = [], limit = 50, exactName = null;
-
+  const cache = new Map();
   const node = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const categoryFor = item => {
     const kind = item.k;
     if (kind === 'weapon') return 'Weapons';
@@ -21,10 +22,40 @@
     return null;
   };
   const gameFor = item => item.g === 'SOTE' ? 1 : item.g === 'Tarnished Edition' ? 2 : 0;
-
+  function matchingDbItem(entry) {
+    if (typeof DB === 'undefined' || !Array.isArray(DB)) return null;
+    return DB.find(item => norm(item.n) === norm(entry.n) && gameFor(item) === Number(entry.dlc || 0))
+      || DB.find(item => norm(item.n) === norm(entry.n)) || null;
+  }
+  function matchingMapItem(entry) {
+    const items = window.ER_DATA?.items || [];
+    const name = norm(entry.n).replace(/^ash of war /, '');
+    return items.find(item => norm(item[0]).replace(/^ash of war /, '') === name) || null;
+  }
+  function fieldsFor(entry) {
+    if (cache.has(entry._key)) return cache.get(entry._key);
+    const item = matchingDbItem(entry), source = matchingMapItem(entry);
+    const sourceFields = (entry.f || []).filter(([key, value]) =>
+      /^(location|locations|acquisition|how to acquire|obtained|drop|drops|in-game section)$/i.test(String(key)) && String(value || '').trim()
+    );
+    const acquisition = String(item?.l || '').trim()
+      || sourceFields.map(field => String(field[1]).trim()).join(' · ')
+      || String(source?.[7] || '').trim()
+      || 'Acquisition information is not documented in the available sources.';
+    const fields = [['Where to find / drop', acquisition]];
+    const together = window.ERMap?.foundTogether?.(entry.n) || [];
+    if (together.length) fields.push(['Found together with', together.join(', ')]);
+    const sets = Array.isArray(item?.st) ? item.st : item?.st ? [item.st] : [];
+    if (sets.length) fields.push(['Set', sets.join(', ')]);
+    cache.set(entry._key, fields);
+    return fields;
+  }
+  function searchText(entry) {
+    return (entry.n + ' ' + fieldsFor(entry).map(field => field[1]).join(' ')).toLowerCase();
+  }
   function render() {
     const q = el('encSearch').value.trim().toLowerCase(), cat = el('encCat').value, game = el('encGame').value;
-    const rows = all.filter(e => (!cat || e.c === cat) && (game === '' || String(e.dlc) === game) && (!exactName || e.n === exactName) && (!q || e.s.includes(q)));
+    const rows = all.filter(e => (!cat || e.c === cat) && (game === '' || String(e.dlc) === game) && (!exactName || e.n === exactName) && (!q || searchText(e).includes(q)));
     el('encCount').textContent = `${rows.length.toLocaleString('en-US')} entries`;
     el('encList').replaceChildren(...rows.slice(0, limit).map(e => {
       const d = document.createElement('details'), head = node('summary', e.n);
@@ -42,21 +73,28 @@
       }
       d.append(head);
       d.addEventListener('toggle', () => {
-        if (d.open && d.childElementCount === 1) e.f.forEach(([k, v]) => { const p = document.createElement('p'); p.append(node('b', k + ': '), document.createTextNode(String(v ?? ''))); d.append(p); });
+        if (d.open && d.childElementCount === 1) fieldsFor(e).forEach(([key, value]) => {
+          const p = document.createElement('p');
+          p.append(node('b', key + ': '), document.createTextNode(String(value ?? '')));
+          d.append(p);
+        });
       });
       return d;
     }));
     el('encMore').hidden = rows.length <= limit;
   }
-
   for (const id of ['encSearch', 'encCat', 'encGame']) el(id).addEventListener('input', () => { exactName = null; limit = 50; render(); });
-  window.addEventListener('erc:map-ready', render);
+  function refresh() { cache.clear(); render(); }
+  window.addEventListener('erc:map-ready', refresh);
+  window.addEventListener('erc:db-ready', refresh);
   el('encMore').onclick = () => { limit += 50; render(); };
-
-  const ready = fetch('./encyclopedia-data.json').then(r => { if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); }).then(data => {
-    for (const [c, list] of Object.entries(data.categories)) {
-      el('encCat').add(new Option(c, c));
-      list.forEach((e, i) => all.push({...e, c, _key: c + '|' + e.n + '|' + e.dlc + '|' + i, s: (e.n + ' ' + e.f.map(x => x[1]).join(' ')).toLowerCase()}));
+  const ready = fetch('./encyclopedia-data.json').then(response => {
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    return response.json();
+  }).then(data => {
+    for (const [category, list] of Object.entries(data.categories)) {
+      el('encCat').add(new Option(category, category));
+      list.forEach((entry, index) => all.push({...entry, c: category, _key: category + '|' + entry.n + '|' + entry.dlc + '|' + index}));
     }
     all.sort((a, b) => a.n.localeCompare(b.n));
     render();
@@ -66,22 +104,13 @@
     el('encCount').textContent = 'The encyclopedia could not be loaded. Reconnect and reload.';
     throw error;
   });
-
   function openItem(item) {
     const category = categoryFor(item);
     if (!category) throw new Error('This item type does not have an Encyclopedia category.');
     const game = gameFor(item);
     let entry = all.find(e => e.n === item.n && e.c === category && Number(e.dlc || 0) === game);
     if (!entry) {
-      const fields = [['Edition', item.g === 'SOTE' ? 'Shadow of the Erdtree' : item.g === 'Tarnished Edition' ? 'Tarnished Edition' : 'Base game']];
-      fields.push(['Acquisition', item.l || 'Acquisition information is not documented in this database record.']);
-      const sets = Array.isArray(item.st) ? item.st : item.st ? [item.st] : [];
-      if (sets.length) fields.push(['Set', sets.join(', ')]);
-      entry = {
-        n: item.n, c: category, dlc: game, f: fields,
-        s: (item.n + ' ' + fields.map(x => x[1]).join(' ')).toLowerCase(),
-        _key: 'db-item|' + String(item.ix)
-      };
+      entry = {n: item.n, c: category, dlc: game, f: [], _key: 'db-item|' + String(item.ix)};
       all.push(entry);
     }
     exactName = item.n;
@@ -93,12 +122,8 @@
     const target = [...el('encList').querySelectorAll('details')].find(d =>
       d.dataset.encName === item.n && d.dataset.encCategory === category && d.dataset.encGame === String(game)
     );
-    if (target) {
-      target.open = true;
-      target.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-    }
+    if (target) { target.open = true; target.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
   }
-
   window.EREncyclopedia = {ready, openItem};
   window.dispatchEvent(new Event('erc:encyclopedia-ready'));
 })();
