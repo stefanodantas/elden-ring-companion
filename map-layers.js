@@ -10,6 +10,8 @@
   const pin = (icon, done) => L.divIcon({className:'', html:`<span class="map-pin ${done ? 'done' : ''}">${icon}</span>`, iconSize:[27,27], iconAnchor:[13,13], popupAnchor:[0,-12]});
   let highlight;
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const RUNE_PICKUP = /^(?:Golden|Hero(?:'s)?|Lord(?:'s)?|Numen(?:'s)?|Elden Lord(?:'s)?|Marika(?:'s)?|Shadow Realm|Lands Between)\s+Rune(?:\s*\[?\d+\]?)?$/i;
+  const isRunePickup = item => !!item && RUNE_PICKUP.test(String(item[0] || '').trim());
   // These special collectibles are already rendered by the companion's main location dataset.
   // Keep them out of the supplemental layers so the same pickup is not drawn twice.
   function isMainCollectible(item) {
@@ -68,7 +70,22 @@
     "Parrying Dagger": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728"],
     "Estoc": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728", "npc.nomadic-merchant.2724.6142"],
     "Horse Crest Wooden Shield": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728"],
-    "Magma Whip Candlestick": ["npc.patches.2216.2867"]
+    "Magma Whip Candlestick": ["npc.patches.2216.2867"],
+    // Flamemace is a normal Fire Monk drop; keep only audited Fire Monk spawns.
+    "Monk's Flamemace": [
+      "30_17_00_00.30170310.2", "30_17_00_00.30170350.2",
+      "60_35_54_00.1035540210.2",
+      "60_52_55_00.1052550230.2", "60_52_55_00.1052550231.2",
+      "60_52_55_00.1052550232.2", "60_52_55_00.1052550233.2",
+      "60_52_55_00.1052550234.2", "60_52_55_00.1052550236.2",
+      "60_52_55_00.1052550237.2", "60_52_55_00.1052550238.2",
+      "60_52_55_00.1052550239.2", "60_52_55_00.1052550240.2",
+      "60_52_55_00.1052550241.2", "60_52_55_00.1052550242.2",
+      "60_52_55_00.1052550246.2", "60_52_55_00.1052550247.2",
+      "60_52_55_00.1052550248.2", "60_52_55_00.1052550249.2"
+    ],
+    // Flameblade is dropped by one specific Fire Monk in Giant-Conquering Hero's Grave.
+    "Monk's Flameblade": ["30_17_00_00.30170313.2"]
   };
   const ITEM_MARKER_EXCLUSIONS = {
     "Stormhawk Axe": ["10_00_00_00.10000732.2"],
@@ -79,9 +96,15 @@
     "Blue Silver Mail Skirt": ["npc.latenna-the-albinauric.5027.1674"],
     "Sacrificial Twig": ["npc.patches.6180.6839", "npc.patches.6201.6782", "npc.patches.2532.2772", "npc.patches.2931.2635", "npc.edgar-the-revenger.1427.5221", "npc.fia-deathbed-companion.2881.7627", "npc.fia-deathbed-companion.2907.7595", "npc.fia-deathbed-companion.4472.3108", "npc.fia-deathbed-companion.4471.3109"]
   };
+  // Pidia is stationary; the source duplicated his full inventory at a second nearby pin.
+  // Keep the canonical merchant pin and suppress the duplicate item-marker row entirely.
+  const DUPLICATE_ITEM_MARKER_IDS = new Set([
+    "npc.pidia-carian-servant.1819.3731"
+  ]);
   function isValidItemMarker(item, markerId) {
     if (!item) return false;
     const name = String(item[0] || ''), id = String(markerId || '');
+    if (DUPLICATE_ITEM_MARKER_IDS.has(id)) return false;
     if (Object.prototype.hasOwnProperty.call(ITEM_MARKER_ALLOWLIST, name))
       return ITEM_MARKER_ALLOWLIST[name].includes(id);
     return !(ITEM_MARKER_EXCLUSIONS[name] || []).includes(id);
@@ -117,7 +140,7 @@
       for (const entry of (Array.isArray(r[4]) ? r[4] : [])) {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item || norm(item[0]) !== n || !isValidItemMarker(item, r[3])) continue;
+        if (!item || isRunePickup(item) || norm(item[0]) !== n || !isValidItemMarker(item, r[3])) continue;
         const key = `${map}|${Number(r[0]).toFixed(1)}|${Number(r[1]).toFixed(1)}|${itemIndex}`;
         if (seenItems.has(key)) continue;
         seenItems.add(key);
@@ -169,7 +192,7 @@
       entries.forEach((entry, entryIndex) => {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item || isMainCollectible(item) || !isValidItemMarker(item, markerId)) return;
+        if (!item || isMainCollectible(item) || isRunePickup(item) || !isValidItemMarker(item, markerId)) return;
         const cat = data.cats[item[1]]?.id;
         if (!(NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer)) return;
         // Keep the original marker ID for the first item so existing found-state keys survive.
