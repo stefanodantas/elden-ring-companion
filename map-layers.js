@@ -65,7 +65,10 @@
     // Suppress exact duplicate records from source arrays without merging distinct locations.
     const seen = new Set();
     return out.filter(p => {
-      const key = `${Number(p[0]).toFixed(3)}|${Number(p[1]).toFixed(3)}|${norm(p[2])}`;
+      const baseKey = `${Number(p[0]).toFixed(3)}|${Number(p[1]).toFixed(3)}|${norm(p[2])}`;
+      // Collectible markers with different source IDs are distinct occurrences,
+      // even when the game places them at the same coordinates with the same name.
+      const key = p[3] ? `${baseKey}|${String(p[3])}` : baseKey;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
