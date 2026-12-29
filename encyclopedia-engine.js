@@ -27,20 +27,27 @@
     return DB.find(item => norm(item.n) === norm(entry.n) && gameFor(item) === Number(entry.dlc || 0))
       || DB.find(item => norm(item.n) === norm(entry.n)) || null;
   }
+  let mapItemIndex = null;
   function matchingMapItem(entry) {
-    const items = window.ER_DATA?.items || [];
-    const name = norm(entry.n).replace(/^ash of war /, '');
-    return items.find(item => norm(item[0]).replace(/^ash of war /, '') === name) || null;
+    if (!mapItemIndex) {
+      mapItemIndex = new Map();
+      for (const item of (window.ER_DATA?.items || [])) {
+        const key = norm(item[0]).replace(/^ash of war /, '');
+        if (!mapItemIndex.has(key)) mapItemIndex.set(key, item);
+      }
+    }
+    return mapItemIndex.get(norm(entry.n).replace(/^ash of war /, '')) || null;
   }
   function fieldsFor(entry) {
     if (cache.has(entry._key)) return cache.get(entry._key);
     const item = matchingDbItem(entry), source = matchingMapItem(entry);
     const sourceFields = (entry.f || []).filter(([key, value]) =>
-      /^(location|locations|acquisition|how to acquire|obtained|drop|drops|in-game section)$/i.test(String(key)) && String(value || '').trim()
+      /^(where to find|locations?|locations? & drops?|acquisition|how to acquire|how to obtain|obtained|drops?)$/i.test(String(key)) && String(value || '').trim()
     );
-    const acquisition = String(item?.l || '').trim()
-      || sourceFields.map(field => String(field[1]).trim()).join(' · ')
-      || String(source?.[7] || '').trim()
+    const clean = value => String(value || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();
+    const acquisition = clean(item?.l)
+      || sourceFields.map(field => clean(field[1])).filter(Boolean).join(' · ')
+      || clean(source?.[7])
       || 'Acquisition information is not documented in the available sources.';
     const fields = [['Where to find / drop', acquisition]];
     const together = window.ERMap?.foundTogether?.(entry.n) || [];
@@ -84,7 +91,7 @@
     el('encMore').hidden = rows.length <= limit;
   }
   for (const id of ['encSearch', 'encCat', 'encGame']) el(id).addEventListener('input', () => { exactName = null; limit = 50; render(); });
-  function refresh() { cache.clear(); render(); }
+  function refresh() { cache.clear(); mapItemIndex = null; render(); }
   window.addEventListener('erc:map-ready', refresh);
   window.addEventListener('erc:db-ready', refresh);
   el('encMore').onclick = () => { limit += 50; render(); };
