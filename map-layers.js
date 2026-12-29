@@ -62,7 +62,14 @@
       const cat = data.cats[item[1]]?.id;
       if (NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer) out.push([m[0], m[1], item[0], String(m[3]), item[6]]);
     });
-    return out;
+    // Suppress exact duplicate records from source arrays without merging distinct locations.
+    const seen = new Set();
+    return out.filter(p => {
+      const key = `${Number(p[0]).toFixed(3)}|${Number(p[1]).toFixed(3)}|${norm(p[2])}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }
 
   function popup([, , name, id, info]) {
