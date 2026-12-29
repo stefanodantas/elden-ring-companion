@@ -1353,6 +1353,10 @@ function itemCombatMeta(x){
   const scaling=typeof x.sc==='string'&&x.sc.trim()?x.sc:'—';
   return '<small>Requirements: '+(requirements.length?requirements.join(' · '):'—')+' · Weight: '+esc(weight)+' · Scaling: '+esc(scaling)+'</small>';
 }
+function itemTogetherMeta(x){
+  const names=window.ERMap?.foundTogether?.(x.n)||[];
+  return names.length?'<small>Found together with: '+names.map(esc).join(' · ')+'</small>':'';
+}
 function renderItems(){
   try{sessionStorage.setItem('erc-item-filters',JSON.stringify(Object.fromEntries(ITEM_FILTERS.map(id=>[id,$(id).value]))))}catch(e){}
   fillKinds();
@@ -1423,7 +1427,8 @@ function renderItems(){
           ${setsOf(x).map(s=>`<button type="button" class="tag" data-set="${esc(s)}" title="Show the whole set">${esc(s)}</button>`).join('')}
         </div>
         ${itemCombatMeta(x)}
-        <small>${esc(x.l||'Location not documented in this database record.')}</small>
+        <small>${esc(x.l||'Acquisition information is not documented in this database record.')}</small>
+        ${itemTogetherMeta(x)}
       </div>
       <label title="Mark as found">
         <input class="done" type="checkbox" data-item="${esc(x.ix)}" ${dbDone(x)?'checked':''}>
@@ -1635,7 +1640,8 @@ if(JSON.stringify(cleanInventory)!==JSON.stringify(inventory)){
     inventory=previousInventory;
   }
 }
-                                                                                                                                                                                                                                                                                                                                                         $('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';restoreItemFilters();renderItems();updateSummary();}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
+                                                                                                                                                                                                                                                                                                                                                         $('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';restoreItemFilters();renderItems();updateSummary();window.dispatchEvent(new Event('erc:db-ready'));}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
+window.addEventListener('erc:map-ready',()=>{if(DB.length)renderItems();});
 init();
 </script>
 <script src="./optimizer-module.js"></script>
