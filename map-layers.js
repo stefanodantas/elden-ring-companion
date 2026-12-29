@@ -24,6 +24,90 @@
       /Cookbook|Recipe/.test(name);
   }
 
+  // MapGenie associates some NPCs' entire inventory with every quest-stage spawn.
+  // Keep only confirmed acquisition points for those items, rather than showing
+  // their equipment/rewards at every place the NPC can appear.
+  const ITEM_MARKER_ALLOWLIST = {
+    "Scepter of the All-Knowing": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "All-Knowing Helm": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "All-Knowing Armor": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "All-Knowing Gauntlets": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "All-Knowing Greaves": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "Sword of Milos": ["11_10_00_00.11100745.2", "35_00_00_00.35000715.2", "35_00_00_00.35000716.2", "60_45_52_10.1045520705.1"],
+    "Hoslow's Petal Whip": ["60_39_44_00.1039440711.2", "60_39_44_00.1039440710.2", "60_50_56_00.1050560700.1", "npc.juno-hoslow-knight-of-blood.5804.2095"],
+    "Shard of Alexander": ["npc.alexander-warrior-jar.6652.2550"],
+    "Flock's Canvas Talisman": ["npc.sage-gowry.5675.6738"],
+    "Companion Jar": ["manual.jar-bairn.2966.5275"],
+    "Beast Champion Helm": ["13_00_00_00.13000710.1"],
+    "Beast Champion Armor (Altered)": ["13_00_00_00.13000710.1"],
+    "Beast Champion Gauntlets": ["13_00_00_00.13000710.1"],
+    "Beast Champion Greaves": ["13_00_00_00.13000710.1"],
+    "Prosthesis-Wearer Heirloom": ["npc.millicent.5778.6666"],
+    "Iron Kasa": ["60_49_53_00.1049530700.2"],
+    "Ronin's Armor": ["60_49_53_00.1049530700.2"],
+    "Ronin's Gauntlets": ["60_49_53_00.1049530700.2"],
+    "Ronin's Greaves": ["60_49_53_00.1049530700.2"],
+    "Eccentric's Hood": ["14_00_00_00.14000717.2", "npc.witch-hunter-jerren.1887.4837"],
+    "Glintstone Kris": ["npc.sorceress-sellen.1850.4822", "npc.sorceress-sellen.1857.4805"],
+    "Witch's Glintstone Crown": ["npc.sorceress-sellen.1850.4822", "npc.sorceress-sellen.1857.4805"],
+    "Arsenal Charm": ["npc.nepheli-loux-warrior.3143.6599"],
+    "Inseparable Sword": ["12_03_00_00.12030710.2"],
+    "Carian Filigreed Crest": ["npc.smithing-master-iji.1705.4019", "npc.war-counselor-iji.1705.4019"],
+    "Magic Scorpion Charm": ["npc.preceptor-seluvis.1609.3683"],
+    "Royal Greatsword": ["60_34_50_00.1034500741.2", "npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
+    "Blaidd's Armor": ["npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
+    "Blaidd's Gauntlets": ["npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
+    "Blaidd's Greaves": ["npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
+    "Erdsteel Dagger": ["11_00_00_00.l11000590.0", "npc.kenneth-haight-limgrave-heir.4726.7298"],
+    "Blackguard's Iron Mask": ["npc.blackguard.2262.5561", "npc.blackguard.4276.3138"],
+    "Buckler": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Caestus": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Bandit Manchettes": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Bandit Boots": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Bandit Garb": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Parrying Dagger": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728"],
+    "Estoc": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728", "npc.nomadic-merchant.2724.6142"],
+    "Horse Crest Wooden Shield": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728"],
+    "Magma Whip Candlestick": ["npc.patches.2216.2867"]
+  };
+  const ITEM_MARKER_EXCLUSIONS = {
+    "Stormhawk Axe": ["10_00_00_00.10000732.2"],
+    "Longhaft Axe": ["11_10_00_00.11100715.2", "60_41_38_00.1041380700.2"],
+    "Blue Silver Mail Hood": ["npc.latenna-the-albinauric.5027.1674"],
+    "Blue Silver Mail Armor": ["npc.latenna-the-albinauric.5027.1674"],
+    "Blue Silver Bracelets": ["npc.latenna-the-albinauric.5027.1674"],
+    "Blue Silver Mail Skirt": ["npc.latenna-the-albinauric.5027.1674"],
+    "Sacrificial Twig": ["npc.patches.6180.6839", "npc.patches.6201.6782", "npc.patches.2532.2772", "npc.patches.2931.2635", "npc.edgar-the-revenger.1427.5221", "npc.fia-deathbed-companion.2881.7627", "npc.fia-deathbed-companion.2907.7595", "npc.fia-deathbed-companion.4472.3108", "npc.fia-deathbed-companion.4471.3109"]
+  };
+  function isValidItemMarker(item, markerId) {
+    if (!item) return false;
+    const name = String(item[0] || ''), id = String(markerId || '');
+    if (Object.prototype.hasOwnProperty.call(ITEM_MARKER_ALLOWLIST, name))
+      return ITEM_MARKER_ALLOWLIST[name].includes(id);
+    return !(ITEM_MARKER_EXCLUSIONS[name] || []).includes(id);
+  }
+
+  function addManualItemMarkers(mapData) {
+    if (!mapData || !mapData.items || !mapData.markers || !mapData.markers.M00) return;
+    const findIndex = name => mapData.items.findIndex(item => item[0] === name);
+    const shabriri = mapData.markers.M00.find(row => String(row[3]) === '60_49_53_00.1049530700.2');
+    if (shabriri) {
+      shabriri[4] = Array.isArray(shabriri[4]) ? shabriri[4] : [];
+      for (const name of ["Ronin's Armor", "Ronin's Gauntlets", "Ronin's Greaves"]) {
+        const index = findIndex(name);
+        if (index >= 0 && !shabriri[4].some(entry => Number(entry[0]) === index))
+          shabriri[4].push([index, 1, 100]);
+      }
+    }
+    const companionIndex = findIndex('Companion Jar');
+    if (companionIndex >= 0 && !mapData.markers.M00.some(row =>
+      String(row[3]) === 'manual.jar-bairn.2966.5275'
+    )) {
+      // Jar-Bairn's first Jarburg position; the talisman is left where he sat after his quest.
+      mapData.markers.M00.push([2966.1, 5274.9, 2, 'manual.jar-bairn.2966.5275', [[companionIndex, 1, 100]], 0, '', '', 0]);
+    }
+  }
+
   function find(name, category) {
     if (!data) return [];
     const n = norm(name), hits = [];
@@ -33,7 +117,7 @@
       for (const entry of (Array.isArray(r[4]) ? r[4] : [])) {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item || norm(item[0]) !== n) continue;
+        if (!item || norm(item[0]) !== n || !isValidItemMarker(item, r[3])) continue;
         const key = `${map}|${Number(r[0]).toFixed(1)}|${Number(r[1]).toFixed(1)}|${itemIndex}`;
         if (seenItems.has(key)) continue;
         seenItems.add(key);
@@ -66,6 +150,7 @@
   }
   const on = new Set(['Sites of Grace']);
   let data, extra = {springs:{}}, group, renderer, query = '';
+  let togetherIndex = null, mapNameIndices = null;
 
   const foundKey = () => `erc-character-${activeCharacterIndex}-map-found-v1`;
   const found = () => { try { return JSON.parse(localStorage.getItem(foundKey())) || {}; } catch (e) { return {}; } };
@@ -84,7 +169,7 @@
       entries.forEach((entry, entryIndex) => {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item || isMainCollectible(item)) return;
+        if (!item || isMainCollectible(item) || !isValidItemMarker(item, markerId)) return;
         const cat = data.cats[item[1]]?.id;
         if (!(NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer)) return;
         // Keep the original marker ID for the first item so existing found-state keys survive.
@@ -239,12 +324,40 @@
     if (!leafletMap || !window.ER_DATA) return;
     clearInterval(timer);
     data = window.ER_DATA;
+    addManualItemMarkers(data);
     try { extra = await (await fetch('./map-extra.json')).json(); } catch (e) { console.warn(e); }
     renderer = L.canvas({padding:.5, tolerance:6});
     group = L.markerClusterGroup({chunkedLoading:true, maxClusterRadius:55, disableClusteringAtZoom:6, showCoverageOnHover:false}).addTo(leafletMap);
     highlight = L.layerGroup().addTo(leafletMap);
     addPanel(); draw();
-    window.ERMap = {find, show};
+    function foundTogether(name) {
+      if (!data) return [];
+      if (!togetherIndex) {
+        togetherIndex = new Map();
+        mapNameIndices = new Map();
+        data.items.forEach((item, index) => {
+          const key = norm(item[0]).replace(/^ash of war /, '');
+          if (!mapNameIndices.has(key)) mapNameIndices.set(key, []);
+          mapNameIndices.get(key).push(index);
+        });
+        for (const rows of Object.values(data.markers)) for (const row of rows) {
+          const entries = Array.isArray(row[4]) ? row[4] : [];
+          const ids = [...new Set(entries.map(entry => Number(entry[0])))]
+            .filter(index => Number.isInteger(index) && data.items[index]);
+          for (const index of ids) {
+            if (!togetherIndex.has(index)) togetherIndex.set(index, new Set());
+            for (const otherIndex of ids) {
+              if (otherIndex !== index) togetherIndex.get(index).add(data.items[otherIndex][0]);
+            }
+          }
+        }
+      }
+      const indices = mapNameIndices.get(norm(name).replace(/^ash of war /, '')) || [];
+      const names = new Set();
+      for (const index of indices) for (const other of (togetherIndex.get(index) || [])) names.add(other);
+      return [...names].sort((a, b) => a.localeCompare(b));
+    }
+    window.ERMap = {find, show, foundTogether};
     window.dispatchEvent(new Event('erc:map-ready'));
     document.getElementById('mapFrame').append(note);
     // First use: save the whole map automatically; an unfinished download resumes next launch.

@@ -175,7 +175,7 @@ body.map-mode .layer-panel{max-height:75vh}
   <div class="edition">
     BASE GAME + SHADOW OF THE ERDTREE · V1.5.3
   </div>
-</header><nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Equipment Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer" data-sub="0">☺ Character</button><button data-tab="optimizer" data-sub="2">⚔ Equipment</button><button data-tab="optimizer" data-sub="3">⛨ Optimize</button><button data-tab="optimizer" data-sub="4">⬆ Upgrades</button><button data-tab="optimizer" data-sub="5">★ Best Set</button><button data-tab="encyclopedia">📖 Encyclopedia</button></nav>
+</header><nav id="tabs"><button class="active" data-tab="map">◈ Interactive Map</button><button data-tab="catalog">⚔ Collectible Database</button><button data-tab="collectibles">✦ Collectibles</button><button data-tab="quests">☷ Quests</button><button data-tab="progress">◉ Progress Tracker</button><button data-tab="optimizer" data-sub="0">☺ Character</button><button data-tab="optimizer" data-sub="2">⚔ Equipment</button><button data-tab="optimizer" data-sub="3">⛨ Optimize</button><button data-tab="optimizer" data-sub="4">⬆ Upgrades</button><button data-tab="optimizer" data-sub="5">★ Best Set</button><button data-tab="encyclopedia">📖 Encyclopedia</button></nav>
 <div id="offlineBar" class="offline-bar" role="status"><span id="connectionState">Checking offline status…</span><button id="checkForUpdates" class="btn" type="button">Check for Updates</button><span id="storageState">Progress stored on this device</span><button id="installApp" class="btn primary" hidden>Install Android app</button></div>
 <main>
 <section id="map">
@@ -212,7 +212,7 @@ body.map-mode .layer-panel{max-height:75vh}
  </div>
  <div class="layout" style="margin-top:13px;grid-template-columns:1fr 1fr"><div class="panel"><div class="panelhead"><h3>Current map locations</h3><span class="pill" id="mappedCount">0</span></div><div class="panelbody" id="mappedList"><div class="empty">No locations loaded yet.</div></div></div></div>
 </section>
-<section id="catalog" class="hidden"><div class="toolbar"><div><h1>Equipment Database</h1><div class="sub">Equipment and item records loaded from the companion's linked database source.</div></div><span class="pill" id="dbStatus">Connecting…</span></div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Filters</h3></div><div class="panelbody"><input class="search" id="itemSearch" placeholder="Search item, set or location…"><select id="itemKind"><option value="all">All categories</option><option value="weapon">Weapons</option><option value="armor">Armor</option><option value="talisman">Talismans</option><option value="spell">Sorceries & Incantations</option><option value="ash">Ashes of War</option><option value="shield">Shields</option><option value="cookbook">Cookbooks</option></select><select id="itemGame"><option value="all">Base game + SOTE + Tarnished Edition</option><option value="Base">Base game</option><option value="SOTE">SOTE</option><option value="Tarnished Edition">Tarnished Edition</option></select><select id="itemFound">
+<section id="catalog" class="hidden"><div class="toolbar"><div><h1>Collectible Database</h1><div class="sub">Collectibles, equipment, and item records loaded from the companion's linked database source.</div></div><span class="pill" id="dbStatus">Connecting…</span></div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Filters</h3></div><div class="panelbody"><input class="search" id="itemSearch" placeholder="Search item, set or location…"><select id="itemKind"><option value="all">All categories</option><option value="weapon">Weapons</option><option value="armor">Armor</option><option value="talisman">Talismans</option><option value="spell">Sorceries & Incantations</option><option value="ash">Ashes of War</option><option value="shield">Shields</option><option value="cookbook">Cookbooks</option></select><select id="itemGame"><option value="all">Base game + SOTE + Tarnished Edition</option><option value="Base">Base game</option><option value="SOTE">SOTE</option><option value="Tarnished Edition">Tarnished Edition</option></select><select id="itemFound">
   <option value="all">Found + not found</option><option value="likely">Likely found</option>
   <option value="yes">Found</option>
   <option value="no">Not found</option>
@@ -1345,6 +1345,21 @@ window.addEventListener('erc:optimizer-inventory', event => {
 let itemDisplayLimit=50;
 const ITEM_FILTERS=['itemSearch','itemKind','itemGame','itemFound','itemSet','itemSort','itemSortDirection'];
 function restoreItemFilters(){try{const v=JSON.parse(sessionStorage.getItem('erc-item-filters')||'{}');for(const id of ITEM_FILTERS){const el=$(id);if(v[id]===undefined)continue;if(id==='itemKind')fillKinds();if(id==='itemSet'&&![...el.options].some(o=>o.value===v[id]))el.add(new Option(v[id],v[id]));el.value=v[id];}}catch(e){}}
+function itemCombatMeta(x){
+  if(!['weapon','shield','armor','talisman'].includes(dbKind(x)))return '';
+  const names=['STR','DEX','INT','FAI','ARC'];
+  const requirements=Array.isArray(x.q)?x.q.map((value,index)=>Number(value)>0?names[index]+' '+value:null).filter(Boolean):[];
+  const weight=x.w!==undefined&&x.w!==null?String(x.w):'—';
+  const scaling=typeof x.sc==='string'&&x.sc.trim()?x.sc:'—';
+  return '<small>Requirements: '+(requirements.length?requirements.join(' · '):'—')+' · Weight: '+esc(weight)+' · Scaling: '+esc(scaling)+'</small>';
+}
+function itemLocationText(x){
+  return String(x.l||'Acquisition information is not documented in this database record.').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+}
+function itemTogetherMeta(x){
+  const names=window.ERMap?.foundTogether?.(x.n)||[];
+  return names.length?'<small>Found together with: '+names.map(esc).join(' · ')+'</small>':'';
+}
 function renderItems(){
   try{sessionStorage.setItem('erc-item-filters',JSON.stringify(Object.fromEntries(ITEM_FILTERS.map(id=>[id,$(id).value]))))}catch(e){}
   fillKinds();
@@ -1414,7 +1429,9 @@ function renderItems(){
           <span class="tag">${x.g==='SOTE'?'SOTE':x.g==='Base'?'Base game':esc(x.g)}</span>
           ${setsOf(x).map(s=>`<button type="button" class="tag" data-set="${esc(s)}" title="Show the whole set">${esc(s)}</button>`).join('')}
         </div>
-        <small>${esc(x.l||'Location not documented in this database record.')}</small>
+        ${itemCombatMeta(x)}
+        <small>${esc(itemLocationText(x))}</small>
+        ${itemTogetherMeta(x)}
       </div>
       <label title="Mark as found">
         <input class="done" type="checkbox" data-item="${esc(x.ix)}" ${dbDone(x)?'checked':''}>
@@ -1626,7 +1643,8 @@ if(JSON.stringify(cleanInventory)!==JSON.stringify(inventory)){
     inventory=previousInventory;
   }
 }
-                                                                                                                                                                                                                                                                                                                                                         $('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';restoreItemFilters();renderItems();updateSummary();}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
+                                                                                                                                                                                                                                                                                                                                                         $('dbStatus').textContent=DB.length.toLocaleString('en-US')+' records loaded';$('dbStatus').style.color='var(--green)';restoreItemFilters();renderItems();updateSummary();window.dispatchEvent(new Event('erc:db-ready'));}catch(e){$('dbStatus').textContent='Database unavailable';$('itemCount').textContent='Could not load the remote item database. Check your connection and reload.';console.error(e)}}
+window.addEventListener('erc:map-ready',()=>{if(DB.length)renderItems();});
 init();
 </script>
 <script src="./optimizer-module.js"></script>
