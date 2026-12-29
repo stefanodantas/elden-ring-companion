@@ -10,6 +10,19 @@
   const pin = (icon, done) => L.divIcon({className:'', html:`<span class="map-pin ${done ? 'done' : ''}">${icon}</span>`, iconSize:[27,27], iconAnchor:[13,13], popupAnchor:[0,-12]});
   let highlight;
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  // These special collectibles are already rendered by the companion's main location dataset.
+  // Keep them out of the supplemental layers so the same pickup is not drawn twice.
+  function isMainCollectible(item) {
+    const name = String(item[0] || ''), type = String(item[4] || '');
+    return name === 'Golden Seed' || name === 'Sacred Tear' ||
+      type === 'Crystal Tear' || /Crystal Tear$/.test(name) ||
+      /^Map:/.test(name) || /Bell Bearing/.test(name) ||
+      /^Mending Rune/.test(name) || /Great Rune/.test(name) ||
+      /Whetblade/.test(name) || name === 'Flask of Wondrous Physick' ||
+      name === 'Ancient Dragon Smithing Stone' ||
+      name === 'Somber Ancient Dragon Smithing Stone' ||
+      /Cookbook|Recipe/.test(name);
+  }
 
   function find(name, category) {
     if (!data) return [];
@@ -71,7 +84,7 @@
       entries.forEach((entry, entryIndex) => {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item) return;
+        if (!item || isMainCollectible(item)) return;
         const cat = data.cats[item[1]]?.id;
         if (!(NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer)) return;
         // Keep the original marker ID for the first item so existing found-state keys survive.
