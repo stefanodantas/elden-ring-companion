@@ -66,6 +66,7 @@
   }
   const on = new Set(['Sites of Grace']);
   let data, extra = {springs:{}}, group, renderer, query = '';
+  let togetherIndex = null, mapNameIndices = null;
 
   const foundKey = () => `erc-character-${activeCharacterIndex}-map-found-v1`;
   const found = () => { try { return JSON.parse(localStorage.getItem(foundKey())) || {}; } catch (e) { return {}; } };
@@ -248,21 +249,29 @@
     addPanel(); draw();
     function foundTogether(name) {
       if (!data) return [];
-      const target = norm(name).replace(/^ash of war /, '');
-      const indices = new Set();
-      data.items.forEach((item, index) => {
-        if (norm(item[0]).replace(/^ash of war /, '') === target) indices.add(index);
-      });
-      if (!indices.size) return [];
-      const names = new Set();
-      for (const rows of Object.values(data.markers)) for (const row of rows) {
-        const entries = Array.isArray(row[4]) ? row[4] : [];
-        if (!entries.some(entry => indices.has(Number(entry[0])))) continue;
-        for (const entry of entries) {
-          const otherIndex = Number(entry[0]), other = data.items[otherIndex];
-          if (other && !indices.has(otherIndex) && other[0]) names.add(other[0]);
+      if (!togetherIndex) {
+        togetherIndex = new Map();
+        mapNameIndices = new Map();
+        data.items.forEach((item, index) => {
+          const key = norm(item[0]).replace(/^ash of war /, '');
+          if (!mapNameIndices.has(key)) mapNameIndices.set(key, []);
+          mapNameIndices.get(key).push(index);
+        });
+        for (const rows of Object.values(data.markers)) for (const row of rows) {
+          const entries = Array.isArray(row[4]) ? row[4] : [];
+          const ids = [...new Set(entries.map(entry => Number(entry[0])))]
+            .filter(index => Number.isInteger(index) && data.items[index]);
+          for (const index of ids) {
+            if (!togetherIndex.has(index)) togetherIndex.set(index, new Set());
+            for (const otherIndex of ids) {
+              if (otherIndex !== index) togetherIndex.get(index).add(data.items[otherIndex][0]);
+            }
+          }
         }
       }
+      const indices = mapNameIndices.get(norm(name).replace(/^ash of war /, '')) || [];
+      const names = new Set();
+      for (const index of indices) for (const other of (togetherIndex.get(index) || [])) names.add(other);
       return [...names].sort((a, b) => a.localeCompare(b));
     }
     window.ERMap = {find, show, foundTogether};
