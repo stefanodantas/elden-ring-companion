@@ -10,7 +10,7 @@
   const pin = (icon, done) => L.divIcon({className:'', html:`<span class="map-pin ${done ? 'done' : ''}">${icon}</span>`, iconSize:[27,27], iconAnchor:[13,13], popupAnchor:[0,-12]});
   let highlight;
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const RUNE_PICKUP = /^(?:Golden|Hero(?:'s)?|Lord(?:'s)?|Numen(?:'s)?|Elden Lord(?:'s)?|Marika(?:'s)?|Shadow Realm|Lands Between)\\s+Rune(?:\\s*\\[?\\d+\\]?)?$/i;
+  const RUNE_PICKUP = /^(?:Golden|Hero(?:'s)?|Lord(?:'s)?|Numen(?:'s)?|Elden Lord(?:'s)?|Marika(?:'s)?|Shadow Realm|Lands Between)\s+Rune(?:\s*\[?\d+\]?)?$/i;
   const isRunePickup = item => !!item && RUNE_PICKUP.test(String(item[0] || '').trim());
   // These special collectibles are already rendered by the companion's main location dataset.
   // Keep them out of the supplemental layers so the same pickup is not drawn twice.
