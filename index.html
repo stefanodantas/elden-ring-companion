@@ -1353,6 +1353,9 @@ function itemCombatMeta(x){
   const scaling=typeof x.sc==='string'&&x.sc.trim()?x.sc:'—';
   return '<small>Requirements: '+(requirements.length?requirements.join(' · '):'—')+' · Weight: '+esc(weight)+' · Scaling: '+esc(scaling)+'</small>';
 }
+function itemLocationText(x){
+  return String(x.l||'Acquisition information is not documented in this database record.').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+}
 function itemTogetherMeta(x){
   const names=window.ERMap?.foundTogether?.(x.n)||[];
   return names.length?'<small>Found together with: '+names.map(esc).join(' · ')+'</small>':'';
@@ -1427,7 +1430,7 @@ function renderItems(){
           ${setsOf(x).map(s=>`<button type="button" class="tag" data-set="${esc(s)}" title="Show the whole set">${esc(s)}</button>`).join('')}
         </div>
         ${itemCombatMeta(x)}
-        <small>${esc(x.l||'Acquisition information is not documented in this database record.')}</small>
+        <small>${esc(itemLocationText(x))}</small>
         ${itemTogetherMeta(x)}
       </div>
       <label title="Mark as found">
