@@ -44,7 +44,7 @@
     const sourceFields = (entry.f || []).filter(([key, value]) =>
       /^(where to find|locations?|locations? & drops?|acquisition|how to acquire|how to obtain|obtained|drops?)$/i.test(String(key)) && String(value || '').trim()
     );
-    const clean = value => String(value || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();
+    const clean = value => String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     const acquisition = clean(item?.l)
       || sourceFields.map(field => clean(field[1])).filter(Boolean).join(' · ')
       || clean(source?.[7])
