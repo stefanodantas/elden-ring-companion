@@ -82,27 +82,33 @@
     // Suppress the same item at the same coordinates, even when the source lists it
     // once as an item placement and again as an NPC reward. Different item indices
     // at the same coordinates remain separate markers.
-    const seen = new Set();
+    const seen = new Map();
     return out.filter(p => {
       const baseKey = `${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|${norm(p[2])}`;
       const key = p[5] !== undefined
         ? `${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|item-${p[5]}`
         : baseKey;
-      if (seen.has(key)) return false;
-      seen.add(key);
+      if (seen.has(key)) {
+        const first = seen.get(key);
+        if (p[3] && p[3] !== first[3]) {
+          first[8] = [...(first[8] || []), p[3]];
+        }
+        return false;
+      }
+      seen.set(key, p);
       return true;
     });
   }
 
-  function popup([, , name, id, info, , quantity]) {
+  function popup([, , name, id, info, , quantity, , aliases]) {
     const box = document.createElement('div');
     const quantityText = Number(quantity) > 1 ? `<br><small>Quantity: ${Number(quantity)}</small>` : '';
     box.innerHTML = `<b>${esc(name)}</b>${quantityText}${info ? `<br><small>${esc(info)}</small>` : ''}`;
     if (!id) return box;
     const item = dbItem(name), label = document.createElement('label');
     label.innerHTML = `<br><input type="checkbox"> ${item ? 'In my inventory' : 'Collected'}`;
-    const input = label.querySelector('input');
-    input.checked = item ? !!inventory[item.ix] : !!found()[id];
+    const input = label.querySelector('input'), allFound = found();
+    input.checked = item ? !!inventory[item.ix] : !!(allFound[id] || (Array.isArray(aliases) && aliases.some(alias => allFound[alias])));
     input.onchange = () => {
       if (item) {
         const before = {...inventory};
@@ -111,7 +117,10 @@
         window.dispatchEvent(new CustomEvent('erc:companion-inventory', {detail:{characterIndex:activeCharacterIndex, inventory:{...inventory}}}));
         renderItems(); updateSummary();
       } else {
-        const all = found(); if (input.checked) all[id] = 1; else delete all[id];
+        const all = found();
+        for (const key of [id, ...(Array.isArray(aliases) ? aliases : [])]) {
+          if (input.checked) all[key] = 1; else delete all[key];
+        }
         localStorage.setItem(foundKey(), JSON.stringify(all));
       }
       draw();
@@ -131,7 +140,7 @@
       if (rendered.has(identity)) continue;
       rendered.add(identity);
       const item = p[3] && dbItem(p[2]);
-      const isDone = item ? !!inventory[item.ix] : !!done[p[3]];
+      const isDone = item ? !!inventory[item.ix] : !!(done[p[3]] || (Array.isArray(p[8]) && p[8].some(alias => done[alias])));
       L.marker(L.latLng(-p[1] / 64, p[0] / 64), {icon:pin(ICON[layer] || '📍', isDone)})
         .bindTooltip(esc(p[2])).bindPopup(() => popup(p)).addTo(group);
     }
