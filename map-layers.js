@@ -59,7 +59,16 @@
     "Blaidd's Gauntlets": ["npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
     "Blaidd's Greaves": ["npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
     "Erdsteel Dagger": ["11_00_00_00.l11000590.0", "npc.kenneth-haight-limgrave-heir.4726.7298"],
-    "Blackguard's Iron Mask": ["npc.blackguard.2262.5561", "npc.blackguard.4276.3138"]
+    "Blackguard's Iron Mask": ["npc.blackguard.2262.5561", "npc.blackguard.4276.3138"],
+    "Buckler": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Caestus": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Bandit Manchettes": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Bandit Boots": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Bandit Garb": ["npc.gatekeeper-gostoc.3209.6793"],
+    "Parrying Dagger": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728"],
+    "Estoc": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728", "npc.nomadic-merchant.2724.6142"],
+    "Horse Crest Wooden Shield": ["npc.patches.4009.6971", "npc.patches.3993.6986", "npc.patches.2340.5728"],
+    "Magma Whip Candlestick": ["npc.patches.2216.2867"]
   };
   const ITEM_MARKER_EXCLUSIONS = {
     "Stormhawk Axe": ["10_00_00_00.10000732.2"],
@@ -67,7 +76,8 @@
     "Blue Silver Mail Hood": ["npc.latenna-the-albinauric.5027.1674"],
     "Blue Silver Mail Armor": ["npc.latenna-the-albinauric.5027.1674"],
     "Blue Silver Bracelets": ["npc.latenna-the-albinauric.5027.1674"],
-    "Blue Silver Mail Skirt": ["npc.latenna-the-albinauric.5027.1674"]
+    "Blue Silver Mail Skirt": ["npc.latenna-the-albinauric.5027.1674"],
+    "Sacrificial Twig": ["npc.patches.6180.6839", "npc.patches.6201.6782", "npc.patches.2532.2772", "npc.patches.2931.2635", "npc.edgar-the-revenger.1427.5221", "npc.fia-deathbed-companion.2881.7627", "npc.fia-deathbed-companion.2907.7595", "npc.fia-deathbed-companion.4472.3108", "npc.fia-deathbed-companion.4471.3109"]
   };
   function isValidItemMarker(item, markerId) {
     if (!item) return false;
