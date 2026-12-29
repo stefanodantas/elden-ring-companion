@@ -24,6 +24,59 @@
       /Cookbook|Recipe/.test(name);
   }
 
+  // MapGenie associates some NPCs' entire inventory with every quest-stage spawn.
+  // Keep only confirmed acquisition points for those items, rather than showing
+  // their equipment/rewards at every place the NPC can appear.
+  const ITEM_MARKER_ALLOWLIST = {
+    "Scepter of the All-Knowing": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "All-Knowing Helm": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "All-Knowing Armor": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "All-Knowing Gauntlets": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "All-Knowing Greaves": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
+    "Sword of Milos": ["11_10_00_00.11100745.2", "35_00_00_00.35000715.2", "35_00_00_00.35000716.2", "60_45_52_10.1045520705.1"],
+    "Hoslow's Petal Whip": ["60_39_44_00.1039440711.2", "60_39_44_00.1039440710.2", "60_50_56_00.1050560700.1", "npc.juno-hoslow-knight-of-blood.5804.2095"],
+    "Shard of Alexander": ["npc.alexander-warrior-jar.6652.2550"],
+    "Flock's Canvas Talisman": ["npc.sage-gowry.5675.6738"],
+    "Companion Jar": [],
+    "Beast Champion Helm": ["13_00_00_00.13000710.1"],
+    "Beast Champion Armor (Altered)": ["13_00_00_00.13000710.1"],
+    "Beast Champion Gauntlets": ["13_00_00_00.13000710.1"],
+    "Beast Champion Greaves": ["13_00_00_00.13000710.1"],
+    "Prosthesis-Wearer Heirloom": ["npc.millicent.5778.6666"],
+    "Iron Kasa": ["60_49_53_00.1049530700.2"],
+    "Ronin's Armor": ["60_49_53_00.1049530700.2"],
+    "Ronin's Gauntlets": ["60_49_53_00.1049530700.2"],
+    "Ronin's Greaves": ["60_49_53_00.1049530700.2"],
+    "Eccentric's Hood": ["14_00_00_00.14000717.2", "npc.witch-hunter-jerren.1887.4837"],
+    "Glintstone Kris": ["npc.sorceress-sellen.1850.4822", "npc.sorceress-sellen.1857.4805"],
+    "Witch's Glintstone Crown": ["npc.sorceress-sellen.1850.4822", "npc.sorceress-sellen.1857.4805"],
+    "Arsenal Charm": ["npc.nepheli-loux-warrior.3143.6599"],
+    "Inseparable Sword": ["12_03_00_00.12030710.2"],
+    "Carian Filigreed Crest": ["npc.smithing-master-iji.1705.4019", "npc.war-counselor-iji.1705.4019"],
+    "Magic Scorpion Charm": ["npc.preceptor-seluvis.1609.3683"],
+    "Royal Greatsword": ["60_34_50_00.1034500741.2", "npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
+    "Blaidd's Armor": ["npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
+    "Blaidd's Gauntlets": ["npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
+    "Blaidd's Greaves": ["npc.blaidd-the-half-wolf.1603.3706", "npc.blaidd-the-half-wolf.1632.3680"],
+    "Erdsteel Dagger": ["11_00_00_00.l11000590.0", "npc.kenneth-haight-limgrave-heir.4726.7298"],
+    "Blackguard's Iron Mask": ["npc.blackguard.2262.5561", "npc.blackguard.4276.3138"]
+  };
+  const ITEM_MARKER_EXCLUSIONS = {
+    "Stormhawk Axe": ["10_00_00_00.10000732.2"],
+    "Longhaft Axe": ["11_10_00_00.11100715.2", "60_41_38_00.1041380700.2"],
+    "Blue Silver Mail Hood": ["npc.latenna-the-albinauric.5027.1674"],
+    "Blue Silver Mail Armor": ["npc.latenna-the-albinauric.5027.1674"],
+    "Blue Silver Bracelets": ["npc.latenna-the-albinauric.5027.1674"],
+    "Blue Silver Mail Skirt": ["npc.latenna-the-albinauric.5027.1674"]
+  };
+  function isValidItemMarker(item, markerId) {
+    if (!item) return false;
+    const name = String(item[0] || ''), id = String(markerId || '');
+    if (Object.prototype.hasOwnProperty.call(ITEM_MARKER_ALLOWLIST, name))
+      return ITEM_MARKER_ALLOWLIST[name].includes(id);
+    return !(ITEM_MARKER_EXCLUSIONS[name] || []).includes(id);
+  }
+
   function find(name, category) {
     if (!data) return [];
     const n = norm(name), hits = [];
@@ -33,7 +86,7 @@
       for (const entry of (Array.isArray(r[4]) ? r[4] : [])) {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item || norm(item[0]) !== n) continue;
+        if (!item || norm(item[0]) !== n || !isValidItemMarker(item, r[3])) continue;
         const key = `${map}|${Number(r[0]).toFixed(1)}|${Number(r[1]).toFixed(1)}|${itemIndex}`;
         if (seenItems.has(key)) continue;
         seenItems.add(key);
@@ -85,9 +138,7 @@
       entries.forEach((entry, entryIndex) => {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item || isMainCollectible(item)) return;
-        // This upstream entry incorrectly places Stormhawk Axe beside the Godrick encounter; the weapon is not obtained there.
-        if (item[0] === 'Stormhawk Axe' && map === 'M00' && markerId === '10_00_00_00.10000732.2') return;
+        if (!item || isMainCollectible(item) || !isValidItemMarker(item, markerId)) return;
         const cat = data.cats[item[1]]?.id;
         if (!(NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer)) return;
         // Keep the original marker ID for the first item so existing found-state keys survive.
