@@ -10,6 +10,8 @@
   const pin = (icon, done) => L.divIcon({className:'', html:`<span class="map-pin ${done ? 'done' : ''}">${icon}</span>`, iconSize:[27,27], iconAnchor:[13,13], popupAnchor:[0,-12]});
   let highlight;
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const RUNE_PICKUP = /^(?:Golden|Hero(?:'s)?|Lord(?:'s)?|Numen(?:'s)?|Elden Lord(?:'s)?|Marika(?:'s)?|Shadow Realm|Lands Between)\\s+Rune(?:\\s*\\[?\\d+\\]?)?$/i;
+  const isRunePickup = item => !!item && RUNE_PICKUP.test(String(item[0] || '').trim());
   // These special collectibles are already rendered by the companion's main location dataset.
   // Keep them out of the supplemental layers so the same pickup is not drawn twice.
   function isMainCollectible(item) {
@@ -117,7 +119,7 @@
       for (const entry of (Array.isArray(r[4]) ? r[4] : [])) {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item || norm(item[0]) !== n || !isValidItemMarker(item, r[3])) continue;
+        if (!item || isRunePickup(item) || norm(item[0]) !== n || !isValidItemMarker(item, r[3])) continue;
         const key = `${map}|${Number(r[0]).toFixed(1)}|${Number(r[1]).toFixed(1)}|${itemIndex}`;
         if (seenItems.has(key)) continue;
         seenItems.add(key);
@@ -169,7 +171,7 @@
       entries.forEach((entry, entryIndex) => {
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
-        if (!item || isMainCollectible(item) || !isValidItemMarker(item, markerId)) return;
+        if (!item || isMainCollectible(item) || isRunePickup(item) || !isValidItemMarker(item, markerId)) return;
         const cat = data.cats[item[1]]?.id;
         if (!(NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer)) return;
         // Keep the original marker ID for the first item so existing found-state keys survive.
