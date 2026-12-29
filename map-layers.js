@@ -3,21 +3,42 @@
   const NAMED = {'Map Fragments':/^Map:/,'Memory Stones':/^Memory Stone/,'Paintings':/Painting/,'Stonesword Keys':/^Stonesword Key/,
     'Whetblades':/Whetblade/,'Deathroot':/^Deathroot/,'Dragon Hearts':/^Dragon Heart/,'Larval Tears':/^Larval Tear/,'Sacred Tears':/^Sacred Tear/,
     'Smithing Stones':/^(Ancient Dragon )?Smithing Stone/,'Somber Smithing Stones':/Somber.*Smithing Stone/};
-  const CATS = {weapon:'Weapons',shield:'Shields',armor:'Armor',talisman:'Talismans',ash:'Ashes of War',sorcery:'Sorceries',incant:'Incantations',spirit:'Spirit Ashes',key:'Key Items'};
+  const CATS = {upgrades:'Flask & Blessing Upgrades',weapon:'Weapons',shield:'Shields',armor:'Armor',talisman:'Talismans',ash:'Ashes of War',sorcery:'Sorceries',incant:'Incantations',spirit:'Spirit Ashes',key:'Key Items',tear:'Crystal Tears',remembrance:'Remembrances & Great Runes',book:'Notes & Maps',smithing:'Upgrade Materials',consumable:'Consumables',ammo:'Ammunition',material:'Crafting Materials'};
   // Player-supplied list, not verified in game. Pinned at a representative Site of Grace.
   const FARM = {"Raya Lucaria Crystal Tunnel": "Raya Lucaria Crystal Tunnel: Smithing Stone [1] (best), Smithing Stone [2] (best), Smithing Stone [3] (alternative), Somber [2] (alternative), Somber [3] (best)", "Limgrave Tunnels": "Limgrave Tunnels: Smithing Stone [1] (alternative), Somber [1] (best)", "Castle Morne Rampart": "Castle Morne: Smithing Stone [2] (alternative)", "Sellia Crystal Tunnel": "Sellia Crystal Tunnel: Smithing Stone [3] (best), Somber [3] (alternative), Somber [4] (best)", "Ruin-Strewn Precipice": "Ruin-Strewn Precipice: Smithing Stone [4] (best)", "Gael Tunnel": "Gael Tunnel: Smithing Stone [4] (alternative)", "East Capital Rampart": "Leyndell: Smithing Stone [5] (best), Smithing Stone [6] (best)", "Old Altus Tunnel": "Old Altus Tunnel: Smithing Stone [5] (alternative), Smithing Stone [6] (alternative)", "Dragon Temple": "Farum Azula: Smithing Stone [7] (best), Smithing Stone [8] (best), Somber [9] (best)", "Yelough Anix Tunnel": "Yelough Anix Tunnel: Smithing Stone [7] (alternative), Smithing Stone [8] (alternative), Somber [8] (best)", "Morne Tunnel": "Morne Tunnel: Somber [1] (alternative)", "Lake-Facing Cliffs": "Liurnia: Somber [2] (best)", "Nokron, Eternal City": "Nokron: Somber [4] (alternative)", "Sealed Tunnel": "Sealed Tunnel: Somber [5] (best)", "Altus Plateau": "Altus Plateau: Somber [5] (alternative)", "Root-Facing Cliffs": "Deeproot Depths: Somber [6] (best)", "Ninth Mt. Gelmir Campsite": "Mt. Gelmir: Somber [6] (alternative)", "Nokstella, Eternal City": "Nokstella: Somber [7] (best)", "Lake of Rot Shoreside": "Lake of Rot: Somber [7] (alternative)", "Consecrated Snowfield": "Consecrated Snowfield: Somber [8] (alternative)", "Prayer Room": "Elphael: Somber [9] (alternative)"};
-  const ICON = {'Sites of Grace':'✨','Spiritsprings':'🌀','Evergaols':'⛓️','Imp Statues':'👺','Stone farming':'⛏️',Weapons:'⚔️',Shields:'🛡️',Armor:'🥋',Talismans:'📿','Ashes of War':'🔥',Sorceries:'🔷',Incantations:'🙏','Spirit Ashes':'👻','Key Items':'🔑','Memory Stones':'🧠',Paintings:'🖼️','Stonesword Keys':'🗝️',Deathroot:'🌿','Dragon Hearts':'❤️','Larval Tears':'🐛','Smithing Stones':'🪨','Somber Smithing Stones':'💎'};
+  const ICON = {'Sites of Grace':'✨','Spiritsprings':'🌀','Evergaols':'⛓️','Imp Statues':'👺','Stone farming':'⛏️','Flask & Blessing Upgrades':'🌱',Weapons:'⚔️',Shields:'🛡️',Armor:'🥋',Talismans:'📿','Ashes of War':'🔥',Sorceries:'🔷',Incantations:'🙏','Spirit Ashes':'👻','Key Items':'🔑','Crystal Tears':'🔮','Remembrances & Great Runes':'💠','Notes & Maps':'📖','Upgrade Materials':'⚒️',Consumables:'🧪',Ammunition:'🏹','Crafting Materials':'🪨','Memory Stones':'🧠',Paintings:'🖼️','Stonesword Keys':'🗝️',Deathroot:'🌿','Dragon Hearts':'❤️','Larval Tears':'🐛','Smithing Stones':'🪨','Somber Smithing Stones':'💎'};
   const pin = (icon, done) => L.divIcon({className:'', html:`<span class="map-pin ${done ? 'done' : ''}">${icon}</span>`, iconSize:[27,27], iconAnchor:[13,13], popupAnchor:[0,-12]});
   let highlight;
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  // These special collectibles are already rendered by the companion's main location dataset.
+  // Keep them out of the supplemental layers so the same pickup is not drawn twice.
+  function isMainCollectible(item) {
+    const name = String(item[0] || ''), type = String(item[4] || '');
+    return name === 'Golden Seed' || name === 'Sacred Tear' ||
+      type === 'Crystal Tear' || /Crystal Tear$/.test(name) ||
+      /^Map:/.test(name) || /Bell Bearing/.test(name) ||
+      /^Mending Rune/.test(name) || /Great Rune/.test(name) ||
+      /Whetblade/.test(name) || name === 'Flask of Wondrous Physick' ||
+      name === 'Ancient Dragon Smithing Stone' ||
+      name === 'Somber Ancient Dragon Smithing Stone' ||
+      /Cookbook|Recipe/.test(name);
+  }
 
   function find(name, category) {
     if (!data) return [];
     const n = norm(name), hits = [];
     const add = (map, r, label) => hits.push({map, x:r[0], y:r[1], label});
+    const seenItems = new Set();
     for (const [map, list] of Object.entries(data.markers)) for (const r of list) {
-      const item = data.items[r[2]];
-      if (item && norm(item[0]) === n) add(map, r, item[0]);
+      for (const entry of (Array.isArray(r[4]) ? r[4] : [])) {
+        const itemIndex = Number(entry[0]);
+        const item = data.items[itemIndex];
+        if (!item || norm(item[0]) !== n) continue;
+        const key = `${map}|${Number(r[0]).toFixed(1)}|${Number(r[1]).toFixed(1)}|${itemIndex}`;
+        if (seenItems.has(key)) continue;
+        seenItems.add(key);
+        add(map, r, item[0]);
+      }
     }
     for (const [map, poi] of Object.entries(data.poi)) {
       for (const r of [...(poi.bosses || []), ...(poi.npcs || [])]) if (norm(r[2]) === n || norm(r[2]).startsWith(n + ' ') || n.startsWith(norm(r[2]) + ' ')) add(map, r, r[2]);
@@ -58,31 +79,49 @@
     else if (layer === 'Imp Statues') (extra.imp?.[map] || []).forEach(r => out.push([r[0], r[1], r[2], `imp-${r[0]}-${r[1]}`]));
     else if (layer === 'Stone farming') (poi.graces || []).filter(r => FARM[r[2]]).forEach(r => out.push([r[0], r[1], FARM[r[2]]]));
     else (data.markers[map] || []).forEach(m => {
-      const item = data.items[m[2]]; if (!item) return;
-      const cat = data.cats[item[1]]?.id;
-      if (NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer) out.push([m[0], m[1], item[0], String(m[3]), item[6]]);
+      const markerId = String(m[3] || `${m[0]}_${m[1]}`);
+      const entries = Array.isArray(m[4]) ? m[4] : [];
+      entries.forEach((entry, entryIndex) => {
+        const itemIndex = Number(entry[0]);
+        const item = data.items[itemIndex];
+        if (!item || isMainCollectible(item)) return;
+        const cat = data.cats[item[1]]?.id;
+        if (!(NAMED[layer] ? NAMED[layer].test(item[0]) : CATS[cat] === layer)) return;
+        // Keep the original marker ID for the first item so existing found-state keys survive.
+        const occurrenceId = entryIndex === 0 ? markerId : `${markerId}:item-${itemIndex}`;
+        out.push([m[0], m[1], item[0], occurrenceId, String(item[5] || item[6] || ''), itemIndex, Number(entry[1] || 1)]);
+      });
     });
-    // Suppress exact duplicate records from source arrays without merging distinct locations.
-    const seen = new Set();
+    // Suppress the same item at the same coordinates, even when the source lists it
+    // once as an item placement and again as an NPC reward. Different item indices
+    // at the same coordinates remain separate markers.
+    const seen = new Map();
     return out.filter(p => {
-      const baseKey = `${Number(p[0]).toFixed(3)}|${Number(p[1]).toFixed(3)}|${norm(p[2])}`;
-      // Collectible markers with different source IDs are distinct occurrences,
-      // even when the game places them at the same coordinates with the same name.
-      const key = p[3] ? `${baseKey}|${String(p[3])}` : baseKey;
-      if (seen.has(key)) return false;
-      seen.add(key);
+      const baseKey = `${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|${norm(p[2])}`;
+      const key = p[5] !== undefined
+        ? `${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|item-${p[5]}`
+        : baseKey;
+      if (seen.has(key)) {
+        const first = seen.get(key);
+        if (p[3] && p[3] !== first[3]) {
+          first[8] = [...(first[8] || []), p[3]];
+        }
+        return false;
+      }
+      seen.set(key, p);
       return true;
     });
   }
 
-  function popup([, , name, id, info]) {
+  function popup([, , name, id, info, , quantity, , aliases]) {
     const box = document.createElement('div');
-    box.innerHTML = `<b>${esc(name)}</b>${info ? `<br><small>${esc(info)}</small>` : ''}`;
+    const quantityText = Number(quantity) > 1 ? `<br><small>Quantity: ${Number(quantity)}</small>` : '';
+    box.innerHTML = `<b>${esc(name)}</b>${quantityText}${info ? `<br><small>${esc(info)}</small>` : ''}`;
     if (!id) return box;
     const item = dbItem(name), label = document.createElement('label');
     label.innerHTML = `<br><input type="checkbox"> ${item ? 'In my inventory' : 'Collected'}`;
-    const input = label.querySelector('input');
-    input.checked = item ? !!inventory[item.ix] : !!found()[id];
+    const input = label.querySelector('input'), allFound = found();
+    input.checked = item ? !!inventory[item.ix] : !!(allFound[id] || (Array.isArray(aliases) && aliases.some(alias => allFound[alias])));
     input.onchange = () => {
       if (item) {
         const before = {...inventory};
@@ -91,7 +130,10 @@
         window.dispatchEvent(new CustomEvent('erc:companion-inventory', {detail:{characterIndex:activeCharacterIndex, inventory:{...inventory}}}));
         renderItems(); updateSummary();
       } else {
-        const all = found(); if (input.checked) all[id] = 1; else delete all[id];
+        const all = found();
+        for (const key of [id, ...(Array.isArray(aliases) ? aliases : [])]) {
+          if (input.checked) all[key] = 1; else delete all[key];
+        }
         localStorage.setItem(foundKey(), JSON.stringify(all));
       }
       draw();
@@ -102,12 +144,17 @@
 
   function draw() {
     group.clearLayers();
-    const done = found();
+    const done = found(), rendered = new Set();
     for (const layer of on) for (const p of points(layer)) {
       if (query && !p[2].toLowerCase().includes(query)) continue;
+      const identity = p[5] !== undefined
+        ? `${$('mapLayer').value}|${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|item-${p[5]}`
+        : `${layer}|${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|${norm(p[2])}`;
+      if (rendered.has(identity)) continue;
+      rendered.add(identity);
       const item = p[3] && dbItem(p[2]);
-      const isDone = item ? !!inventory[item.ix] : !!done[p[3]];
-      L.marker(L.latLng(-p[1] / 64, p[0] / 64), {icon:pin(ICON[layer], isDone)})
+      const isDone = item ? !!inventory[item.ix] : !!(done[p[3]] || (Array.isArray(p[8]) && p[8].some(alias => done[alias])));
+      L.marker(L.latLng(-p[1] / 64, p[0] / 64), {icon:pin(ICON[layer] || '📍', isDone)})
         .bindTooltip(esc(p[2])).bindPopup(() => popup(p)).addTo(group);
     }
   }
