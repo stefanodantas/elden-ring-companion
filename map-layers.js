@@ -131,10 +131,53 @@
     }
   }
 
+  // Merge repeated markers for the same item when they are geographically close.
+  // Widely separated acquisition areas remain separate; merged IDs stay as aliases
+  // so existing per-character found states continue to work.
+  function coalesceNearbyItemMarkers(records, radius = 75) {
+    const buckets = new Map(), passthrough = [];
+    for (const record of records) {
+      const itemIndex = Array.isArray(record) ? record[5] : record.itemIndex;
+      if (itemIndex === undefined || itemIndex === null) { passthrough.push(record); continue; }
+      const key = Array.isArray(record) ? String(itemIndex) : `${record.map}|${itemIndex}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(record);
+    }
+    const mergedRecords = [...passthrough];
+    for (const bucket of buckets.values()) {
+      const clusters = [];
+      for (const record of bucket) {
+        const x = Array.isArray(record) ? Number(record[0]) : Number(record.x);
+        const y = Array.isArray(record) ? Number(record[1]) : Number(record.y);
+        let target = null, nearest = Infinity;
+        for (const cluster of clusters) {
+          const cx = cluster.reduce((sum, item) => sum + (Array.isArray(item) ? Number(item[0]) : Number(item.x)), 0) / cluster.length;
+          const cy = cluster.reduce((sum, item) => sum + (Array.isArray(item) ? Number(item[1]) : Number(item.y)), 0) / cluster.length;
+          const distance = Math.hypot(x - cx, y - cy);
+          if (distance <= radius && distance < nearest) { target = cluster; nearest = distance; }
+        }
+        if (target) target.push(record); else clusters.push([record]);
+      }
+      for (const cluster of clusters) {
+        if (cluster.length === 1) { mergedRecords.push(cluster[0]); continue; }
+        const x = cluster.reduce((sum, item) => sum + (Array.isArray(item) ? Number(item[0]) : Number(item.x)), 0) / cluster.length;
+        const y = cluster.reduce((sum, item) => sum + (Array.isArray(item) ? Number(item[1]) : Number(item.y)), 0) / cluster.length;
+        if (Array.isArray(cluster[0])) {
+          const first = [...cluster[0]];
+          first[0] = x; first[1] = y;
+          const ids = [...new Set(cluster.flatMap(item => [item[3], ...(Array.isArray(item[8]) ? item[8] : [])]).filter(Boolean))];
+          first[8] = ids.filter(id => id !== first[3]);
+          mergedRecords.push(first);
+        } else mergedRecords.push({...cluster[0], x, y});
+      }
+    }
+    return mergedRecords;
+  }
+
   function find(name, category) {
     if (!data) return [];
     const n = norm(name), hits = [];
-    const add = (map, r, label) => hits.push({map, x:r[0], y:r[1], label});
+    const add = (map, r, label, itemIndex) => hits.push({map, x:r[0], y:r[1], label, ...(itemIndex === undefined ? {} : {itemIndex})});
     const seenItems = new Set();
     for (const [map, list] of Object.entries(data.markers)) for (const r of list) {
       for (const entry of (Array.isArray(r[4]) ? r[4] : [])) {
@@ -144,14 +187,14 @@
         const key = `${map}|${Number(r[0]).toFixed(1)}|${Number(r[1]).toFixed(1)}|${itemIndex}`;
         if (seenItems.has(key)) continue;
         seenItems.add(key);
-        add(map, r, item[0]);
+        add(map, r, item[0], itemIndex);
       }
     }
     for (const [map, poi] of Object.entries(data.poi)) {
       for (const r of [...(poi.bosses || []), ...(poi.npcs || [])]) if (norm(r[2]) === n || norm(r[2]).startsWith(n + ' ') || n.startsWith(norm(r[2]) + ' ')) add(map, r, r[2]);
       if (category === 'Locations') for (const r of poi.graces || []) if (norm(r[2]) === n || norm(r[3] || '') === n) add(map, r, r[2]);
     }
-    return hits;
+    return coalesceNearbyItemMarkers(hits);
   }
 
   function show(hits) {
@@ -204,7 +247,7 @@
     // once as an item placement and again as an NPC reward. Different item indices
     // at the same coordinates remain separate markers.
     const seen = new Map();
-    return out.filter(p => {
+    const deduplicated = out.filter(p => {
       const baseKey = `${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|${norm(p[2])}`;
       const key = p[5] !== undefined
         ? `${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|item-${p[5]}`
@@ -219,6 +262,7 @@
       seen.set(key, p);
       return true;
     });
+    return coalesceNearbyItemMarkers(deduplicated);
   }
 
   function popup([, , name, id, info, , quantity, , aliases]) {
