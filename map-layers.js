@@ -37,7 +37,7 @@
     "Hoslow's Petal Whip": ["60_39_44_00.1039440711.2", "60_39_44_00.1039440710.2", "60_50_56_00.1050560700.1", "npc.juno-hoslow-knight-of-blood.5804.2095"],
     "Shard of Alexander": ["npc.alexander-warrior-jar.6652.2550"],
     "Flock's Canvas Talisman": ["npc.sage-gowry.5675.6738"],
-    "Companion Jar": [],
+    "Companion Jar": ["manual.jar-bairn.2966.5275"],
     "Beast Champion Helm": ["13_00_00_00.13000710.1"],
     "Beast Champion Armor (Altered)": ["13_00_00_00.13000710.1"],
     "Beast Champion Gauntlets": ["13_00_00_00.13000710.1"],
@@ -75,6 +75,27 @@
     if (Object.prototype.hasOwnProperty.call(ITEM_MARKER_ALLOWLIST, name))
       return ITEM_MARKER_ALLOWLIST[name].includes(id);
     return !(ITEM_MARKER_EXCLUSIONS[name] || []).includes(id);
+  }
+
+  function addManualItemMarkers(mapData) {
+    if (!mapData || !mapData.items || !mapData.markers || !mapData.markers.M00) return;
+    const findIndex = name => mapData.items.findIndex(item => item[0] === name);
+    const shabriri = mapData.markers.M00.find(row => String(row[3]) === '60_49_53_00.1049530700.2');
+    if (shabriri) {
+      shabriri[4] = Array.isArray(shabriri[4]) ? shabriri[4] : [];
+      for (const name of ["Ronin's Armor", "Ronin's Gauntlets", "Ronin's Greaves"]) {
+        const index = findIndex(name);
+        if (index >= 0 && !shabriri[4].some(entry => Number(entry[0]) === index))
+          shabriri[4].push([index, 1, 100]);
+      }
+    }
+    const companionIndex = findIndex('Companion Jar');
+    if (companionIndex >= 0 && !mapData.markers.M00.some(row =>
+      String(row[3]) === 'manual.jar-bairn.2966.5275'
+    )) {
+      // Jar-Bairn's first Jarburg position; the talisman is left where he sat after his quest.
+      mapData.markers.M00.push([2966.1, 5274.9, 2, 'manual.jar-bairn.2966.5275', [[companionIndex, 1, 100]], 0, '', '', 0]);
+    }
   }
 
   function find(name, category) {
@@ -293,6 +314,7 @@
     if (!leafletMap || !window.ER_DATA) return;
     clearInterval(timer);
     data = window.ER_DATA;
+    addManualItemMarkers(data);
     try { extra = await (await fetch('./map-extra.json')).json(); } catch (e) { console.warn(e); }
     renderer = L.canvas({padding:.5, tolerance:6});
     group = L.markerClusterGroup({chunkedLoading:true, maxClusterRadius:55, disableClusteringAtZoom:6, showCoverageOnHover:false}).addTo(leafletMap);
