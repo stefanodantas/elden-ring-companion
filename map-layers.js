@@ -30,6 +30,10 @@
   // Keep only confirmed acquisition points for those items, rather than showing
   // their equipment/rewards at every place the NPC can appear.
   const ITEM_MARKER_ALLOWLIST = {
+    // Stormhawk Axe has two fixed pickups (Leyndell and Castle Sol) plus Nepheli's
+    // two-axe drop, which can be obtained at one of her alternative quest locations.
+    // Her Roundtable-stage duplicate pins are coalesced by the proximity rule below.
+    "Stormhawk Axe": ["10_00_00_00.10000730.2", "11_00_00_00.l11000105.0", "11_10_00_00.11100780.2", "11_10_00_00.11100781.2", "60_34_42_00.1034420700.2", "60_51_57_00.l1051570220.0"],
     "Scepter of the All-Knowing": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
     "All-Knowing Helm": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
     "All-Knowing Armor": ["11_05_00_00.11050850.1", "npc.sir-gideon-ofnir-the-all-knowing.4366.3708", "npc.sir-gideon-ofnir-the-all-knowing.4322.3708"],
@@ -88,7 +92,6 @@
     "Monk's Flameblade": ["30_17_00_00.30170313.2"]
   };
   const ITEM_MARKER_EXCLUSIONS = {
-    "Stormhawk Axe": ["10_00_00_00.10000732.2"],
     "Longhaft Axe": ["11_10_00_00.11100715.2", "60_41_38_00.1041380700.2"],
     "Blue Silver Mail Hood": ["npc.latenna-the-albinauric.5027.1674"],
     "Blue Silver Mail Armor": ["npc.latenna-the-albinauric.5027.1674"],
