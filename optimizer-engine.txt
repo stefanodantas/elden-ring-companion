@@ -346,6 +346,46 @@ if(!Array.isArray(S.kt))S.kt=[];
 if(!Array.isArray(S.sp))S.sp=[];
 
 PR.data[PR.cur]=S;
+// Keep weapon affinity/upgrade settings in a character-scoped recovery record as
+// well as the main profile. This prevents left-hand upgrade selections being lost
+// if inventory synchronization rewrites the profile immediately after a change.
+const WEAPON_SETTINGS_KEY = `erc-character-${expectedCharacterIndex}-weapon-settings-v1`;
+try {
+ const rawWeaponSettings = localStorage.getItem(WEAPON_SETTINGS_KEY);
+ const savedWeaponSettings = rawWeaponSettings ? JSON.parse(rawWeaponSettings) : null;
+ if (savedWeaponSettings && typeof savedWeaponSettings === "object" && !Array.isArray(savedWeaponSettings)) {
+  for (const [slot, record] of Object.entries(savedWeaponSettings)) {
+   if (!/^(rh|lh)[0-2]$/.test(slot) || !record || typeof record !== "object" || Array.isArray(record)) continue;
+   if (S.eq?.[slot.slice(0,2)]?.[Number(slot[2])] !== record.weaponId) continue;
+   if (!record.settings || typeof record.settings !== "object" || Array.isArray(record.settings)) continue;
+   const settings = record.settings;
+   if (Object.keys(settings).every(field => ["af","up","ash"].includes(field)) &&
+       (settings.af === undefined || (Number.isInteger(settings.af) && settings.af >= -1 && settings.af <= 12)) &&
+       (settings.up === undefined || (Number.isInteger(settings.up) && settings.up >= 0 && settings.up <= 25)) &&
+       (settings.ash === undefined || typeof settings.ash === "string")) {
+    S.wa[slot] = {...settings};
+   }
+  }
+ }
+} catch (error) {
+ console.warn("Could not restore saved weapon upgrade settings:", error);
+}
+const persistWeaponSettings = () => {
+ const records = {};
+ for (const hand of ["rh","lh"]) for (let i=0;i<3;i++) {
+  const slot = hand + i;
+  const weaponId = S.eq?.[hand]?.[i];
+  const settings = S.wa?.[slot];
+  if (weaponId && settings) records[slot] = {weaponId, settings:{...settings}};
+ }
+ try {
+  localStorage.setItem(WEAPON_SETTINGS_KEY, JSON.stringify(records));
+  return true;
+ } catch (error) {
+  console.error("Weapon upgrade settings could not be saved:", error);
+  return false;
+ }
+};
 const $=id=>document.getElementById(id);
 
 function sharedInventoryKey(){
@@ -616,8 +656,9 @@ function wset(sl,f,v){
  }
 
  const previousSettings=JSON.parse(JSON.stringify(S.wa));
- const w=S.wa[sl]||{};
- const selected=entries.find(z=>z[0]===w.af)||
+ const current=S.wa[sl]||{};
+ const next={...current};
+ const selected=entries.find(z=>z[0]===current.af)||
   entries.find(z=>z[0]===0)||entries[0];
 
  if(f==="af"){
@@ -626,13 +667,12 @@ function wset(sl,f,v){
    return;
   }
 
-  S.wa[sl]=w;
-  w.af=value;
-  delete w.up;
-  delete w.ash;
+  next.af=value;
+  delete next.up;
+  delete next.ash;
 
  }else{
-  const affinity=entries.find(z=>z[0]===w.af)||selected;
+  const affinity=entries.find(z=>z[0]===current.af)||selected;
   const levels=WT.rf[affinity[3]];
 
   if(!levels||value<0||value>=levels.length){
@@ -640,11 +680,12 @@ function wset(sl,f,v){
    return;
   }
 
-  S.wa[sl]=w;
-  w.up=value;
+  next.up=value;
  }
 
- if(!save()){
+ S.wa={...S.wa,[sl]:next};
+
+ if(!save()||!persistWeaponSettings()){
   S.wa=previousSettings;
   rEq();
   return;
@@ -669,10 +710,11 @@ function wash(sl,v){
  }
 
  const previousSettings=JSON.parse(JSON.stringify(S.wa));
- const w=S.wa[sl]=S.wa[sl]||{};
+ const current=S.wa[sl]||{};
+ const next={...current};
 
  if(v===""){
-  delete w.ash;
+  delete next.ash;
  }else{
   const item=DB[+v];
 
@@ -687,11 +729,13 @@ function wash(sl,v){
    return;
   }
 
-  w.ash=item.id;
-  delete w.up;
+  next.ash=item.id;
+  delete next.up;
  }
 
- if(!save()){
+ S.wa={...S.wa,[sl]:next};
+
+ if(!save()||!persistWeaponSettings()){
   S.wa=previousSettings;
   rEq();
   return;
