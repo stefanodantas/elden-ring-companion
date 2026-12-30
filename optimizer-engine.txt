@@ -346,6 +346,7 @@ if(!Array.isArray(S.kt))S.kt=[];
 if(!Array.isArray(S.sp))S.sp=[];
 
 PR.data[PR.cur]=S;
+if(!S.wa||typeof S.wa!=="object"||Array.isArray(S.wa))S.wa={};
 // Keep weapon affinity/upgrade settings in a character-scoped recovery record as
 // well as the main profile. This prevents left-hand upgrade selections being lost
 // if inventory synchronization rewrites the profile immediately after a change.
