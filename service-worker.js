@@ -21,8 +21,6 @@ const SHELL_URLS = [
   './optimizer-module.js',
   './leaflet.css',
   './leaflet.js',
-  './markercluster.js',
-  './markercluster.css',
   './map-mode.js',
   './equipment-db.js',
   './map-layers.js',
