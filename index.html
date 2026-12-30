@@ -138,7 +138,7 @@
 #renameCharacter{min-width:40px}
 .layer-panel{background:#171d16;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:min(46vh,420px);overflow:auto;color:var(--text)}.layer-panel label{display:block;padding:4px 0}.layer-panel summary{cursor:pointer}
 .enc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.enc-bar input,.enc-bar select{padding:8px;background:#11150f;color:var(--text);border:1px solid var(--line);border-radius:6px}.enc-bar input{flex:1;min-width:180px}.enc-entry{border-bottom:1px solid var(--line);padding:9px 0}.enc-entry summary{cursor:pointer}.enc-entry small{color:var(--muted)}
-</style><link rel="stylesheet" href="./markercluster.css">
+</style>
 <style>
 .map-bar,.tile-status{display:none}
 body.map-mode{overflow:hidden}
@@ -268,7 +268,7 @@ body.map-mode .layer-panel{max-height:75vh}
 <section id="encyclopedia" class="hidden"></section>
 </main>
 <script src="./leaflet.js"></script>
-<script src="./markercluster.js"></script>
+
 <script>
 'use strict';
 const CHARACTER_STORAGE_KEY = 'erc-active-character-v1';
@@ -726,7 +726,7 @@ function initLeafletMap(){
   boxZoom:true,
   keyboard:true
 }); L.control.zoom({position:'bottomleft'}).addTo(leafletMap);
- markerGroup=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:55,disableClusteringAtZoom:6,showCoverageOnHover:false}).addTo(leafletMap);poiGroup=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:55,disableClusteringAtZoom:6,showCoverageOnHover:false}).addTo(leafletMap);
+ markerGroup=L.layerGroup().addTo(leafletMap);poiGroup=L.layerGroup().addTo(leafletMap);
  leafletMap.fitBounds(bounds);
  leafletMap.on('popupopen',e=>{const root=e.popup.getElement();const b=root?.querySelector('[data-map-toggle]');if(b)b.addEventListener('click',()=>{const id=b.dataset.mapToggle;saveLoc(id,!isLocDone(locations.find(x=>x.id===id)||{id}));});const p=root?.querySelector('[data-poi-toggle]');if(p)p.addEventListener('click',()=>{
   const id=p.dataset.poiToggle;
