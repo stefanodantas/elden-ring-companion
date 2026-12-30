@@ -9,7 +9,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v204';
+const VERSION = 'erc-v205';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -21,8 +21,6 @@ const SHELL_URLS = [
   './optimizer-module.js',
   './leaflet.css',
   './leaflet.js',
-  './markercluster.js',
-  './markercluster.css',
   './map-mode.js',
   './equipment-db.js',
   './map-layers.js',
