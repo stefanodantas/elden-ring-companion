@@ -685,12 +685,13 @@ function wset(sl,f,v){
 
  S.wa={...S.wa,[sl]:next};
 
- if(!save()||!persistWeaponSettings()){
+ if(!save()){
   S.wa=previousSettings;
   rEq();
   return;
  }
 
+ persistWeaponSettings();
  rEq();
 }
 function wash(sl,v){
@@ -735,12 +736,13 @@ function wash(sl,v){
 
  S.wa={...S.wa,[sl]:next};
 
- if(!save()||!persistWeaponSettings()){
+ if(!save()){
   S.wa=previousSettings;
   rEq();
   return;
  }
 
+ persistWeaponSettings();
  rEq();
 }
 function ashOpts(x,sl){const w=S.wa[sl]||{},all=S.ao;return'<option value="">Ash of War: default skill</option>'+DB.filter(a=>a.k=="ash"&&S.own[a.id]&&(all||a.cp.includes(x.t))).sort(byn).map(a=>`<option value="${a.ix}" ${a.id==w.ash?"selected":""}>${esc(a.n)} (${AFF[a.af]})</option>`).join("")}
