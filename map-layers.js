@@ -134,49 +134,6 @@
     }
   }
 
-  // Merge repeated markers for the same item when they are geographically close.
-  // Widely separated acquisition areas remain separate; merged IDs stay as aliases
-  // so existing per-character found states continue to work.
-  function coalesceNearbyItemMarkers(records, radius = 75) {
-    const buckets = new Map(), passthrough = [];
-    for (const record of records) {
-      const itemIndex = Array.isArray(record) ? record[5] : record.itemIndex;
-      if (itemIndex === undefined || itemIndex === null) { passthrough.push(record); continue; }
-      const key = Array.isArray(record) ? String(itemIndex) : `${record.map}|${itemIndex}`;
-      if (!buckets.has(key)) buckets.set(key, []);
-      buckets.get(key).push(record);
-    }
-    const mergedRecords = [...passthrough];
-    for (const bucket of buckets.values()) {
-      const clusters = [];
-      for (const record of bucket) {
-        const x = Array.isArray(record) ? Number(record[0]) : Number(record.x);
-        const y = Array.isArray(record) ? Number(record[1]) : Number(record.y);
-        let target = null, nearest = Infinity;
-        for (const cluster of clusters) {
-          const cx = cluster.reduce((sum, item) => sum + (Array.isArray(item) ? Number(item[0]) : Number(item.x)), 0) / cluster.length;
-          const cy = cluster.reduce((sum, item) => sum + (Array.isArray(item) ? Number(item[1]) : Number(item.y)), 0) / cluster.length;
-          const distance = Math.hypot(x - cx, y - cy);
-          if (distance <= radius && distance < nearest) { target = cluster; nearest = distance; }
-        }
-        if (target) target.push(record); else clusters.push([record]);
-      }
-      for (const cluster of clusters) {
-        if (cluster.length === 1) { mergedRecords.push(cluster[0]); continue; }
-        const x = cluster.reduce((sum, item) => sum + (Array.isArray(item) ? Number(item[0]) : Number(item.x)), 0) / cluster.length;
-        const y = cluster.reduce((sum, item) => sum + (Array.isArray(item) ? Number(item[1]) : Number(item.y)), 0) / cluster.length;
-        if (Array.isArray(cluster[0])) {
-          const first = [...cluster[0]];
-          first[0] = x; first[1] = y;
-          const ids = [...new Set(cluster.flatMap(item => [item[3], ...(Array.isArray(item[8]) ? item[8] : [])]).filter(Boolean))];
-          first[8] = ids.filter(id => id !== first[3]);
-          mergedRecords.push(first);
-        } else mergedRecords.push({...cluster[0], x, y});
-      }
-    }
-    return mergedRecords;
-  }
-
   function find(name, category) {
     if (!data) return [];
     const n = norm(name), hits = [];
@@ -197,7 +154,7 @@
       for (const r of [...(poi.bosses || []), ...(poi.npcs || [])]) if (norm(r[2]) === n || norm(r[2]).startsWith(n + ' ') || n.startsWith(norm(r[2]) + ' ')) add(map, r, r[2]);
       if (category === 'Locations') for (const r of poi.graces || []) if (norm(r[2]) === n || norm(r[3] || '') === n) add(map, r, r[2]);
     }
-    return coalesceNearbyItemMarkers(hits);
+    return hits;
   }
 
   function show(hits) {
@@ -246,26 +203,7 @@
         out.push([m[0], m[1], item[0], occurrenceId, String(item[5] || item[6] || ''), itemIndex, Number(entry[1] || 1)]);
       });
     });
-    // Suppress the same item at the same coordinates, even when the source lists it
-    // once as an item placement and again as an NPC reward. Different item indices
-    // at the same coordinates remain separate markers.
-    const seen = new Map();
-    const deduplicated = out.filter(p => {
-      const baseKey = `${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|${norm(p[2])}`;
-      const key = p[5] !== undefined
-        ? `${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|item-${p[5]}`
-        : baseKey;
-      if (seen.has(key)) {
-        const first = seen.get(key);
-        if (p[3] && p[3] !== first[3]) {
-          first[8] = [...(first[8] || []), p[3]];
-        }
-        return false;
-      }
-      seen.set(key, p);
-      return true;
-    });
-    return coalesceNearbyItemMarkers(deduplicated);
+    return out;
   }
 
   function popup([, , name, id, info, , quantity, , aliases]) {
@@ -397,35 +335,17 @@
     addManualItemMarkers(data);
     try { extra = await (await fetch('./map-extra.json')).json(); } catch (e) { console.warn(e); }
     renderer = L.canvas({padding:.5, tolerance:6});
-    group = L.markerClusterGroup({chunkedLoading:true, maxClusterRadius:55, disableClusteringAtZoom:6, showCoverageOnHover:false}).addTo(leafletMap);
+    group = L.layerGroup().addTo(leafletMap);
     highlight = L.layerGroup().addTo(leafletMap);
     addPanel(); draw();
+    // Only explicitly verified same-drop / same-container bundles belong here.
+    // The upstream marker feed mixes NPC reward pools and nearby item associations,
+    // so marker co-occurrence alone is not evidence that items are found together.
+    const FOUND_TOGETHER_GROUPS = [];
     function foundTogether(name) {
-      if (!data) return [];
-      if (!togetherIndex) {
-        togetherIndex = new Map();
-        mapNameIndices = new Map();
-        data.items.forEach((item, index) => {
-          const key = norm(item[0]).replace(/^ash of war /, '');
-          if (!mapNameIndices.has(key)) mapNameIndices.set(key, []);
-          mapNameIndices.get(key).push(index);
-        });
-        for (const rows of Object.values(data.markers)) for (const row of rows) {
-          const entries = Array.isArray(row[4]) ? row[4] : [];
-          const ids = [...new Set(entries.map(entry => Number(entry[0])))]
-            .filter(index => Number.isInteger(index) && data.items[index]);
-          for (const index of ids) {
-            if (!togetherIndex.has(index)) togetherIndex.set(index, new Set());
-            for (const otherIndex of ids) {
-              if (otherIndex !== index) togetherIndex.get(index).add(data.items[otherIndex][0]);
-            }
-          }
-        }
-      }
-      const indices = mapNameIndices.get(norm(name).replace(/^ash of war /, '')) || [];
-      const names = new Set();
-      for (const index of indices) for (const other of (togetherIndex.get(index) || [])) names.add(other);
-      return [...names].sort((a, b) => a.localeCompare(b));
+      const key = norm(name);
+      const group = FOUND_TOGETHER_GROUPS.find(items => items.some(item => norm(item) === key));
+      return group ? group.filter(item => norm(item) !== key).sort((a, b) => a.localeCompare(b)) : [];
     }
     window.ERMap = {find, show, foundTogether};
     window.dispatchEvent(new Event('erc:map-ready'));
