@@ -23,13 +23,26 @@
     if (['head', 'chest', 'arms', 'legs'].includes(kind)) return 'Armor';
     if (kind === 'ash') return 'Ashes of War';
     if (kind === 'spell') return /incantation/i.test(item.t || '') ? 'Incantations' : 'Sorceries';
+    if (kind === 'cookbook') return 'Cookbooks';
     return null;
   };
   const gameFor = item => item.g === 'SOTE' ? 1 : item.g === 'Tarnished Edition' ? 2 : 0;
   function matchingDbItem(entry) {
     if (typeof DB === 'undefined' || !Array.isArray(DB)) return null;
-    return DB.find(item => norm(item.n) === norm(entry.n) && gameFor(item) === Number(entry.dlc || 0))
-      || DB.find(item => norm(item.n) === norm(entry.n)) || null;
+    const kindForCategory = {
+      'Weapons': item => item.k === 'weapon',
+      'Shields': item => item.k === 'shield',
+      'Armor': item => ['head', 'chest', 'arms', 'legs'].includes(item.k),
+      'Talismans': item => item.k === 'talisman',
+      'Sorceries': item => item.k === 'spell' && !/incantation/i.test(item.t || ''),
+      'Incantations': item => item.k === 'spell' && /incantation/i.test(item.t || ''),
+      'Ashes of War': item => item.k === 'ash',
+      'Cookbooks': item => item.k === 'cookbook'
+    };
+    const matchesCategory = kindForCategory[entry.c];
+    if (!matchesCategory) return null;
+    const candidates = DB.filter(item => norm(item.n) === norm(entry.n) && matchesCategory(item));
+    return candidates.find(item => gameFor(item) === Number(entry.dlc || 0)) || candidates[0] || null;
   }
   let mapItemIndex = null;
   function matchingMapItem(entry) {
