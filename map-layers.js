@@ -180,7 +180,23 @@
 
   const foundKey = () => `erc-character-${activeCharacterIndex}-map-found-v1`;
   const found = () => { try { return JSON.parse(localStorage.getItem(foundKey())) || {}; } catch (e) { return {}; } };
-  const dbItem = name => DB.find(x => x.n === name);
+  const dbItem = (name, sourceIndex) => {
+    const matches = DB.filter(item => item.n === name);
+    if (matches.length <= 1) return matches[0] || null;
+    const source = Number.isInteger(Number(sourceIndex)) ? data?.items?.[Number(sourceIndex)] : null;
+    const category = source ? data?.cats?.[source[1]]?.id : null;
+    const kindForCategory = {
+      weapon: item => item.k === 'weapon',
+      shield: item => item.k === 'shield',
+      talisman: item => item.k === 'talisman',
+      sorcery: item => item.k === 'spell' && !/incantation/i.test(item.t || ''),
+      incant: item => item.k === 'spell' && /incantation/i.test(item.t || ''),
+      ash: item => item.k === 'ash',
+      book: item => item.k === 'cookbook'
+    };
+    const matchesCategory = kindForCategory[category];
+    return matchesCategory ? matches.find(matchesCategory) || null : null;
+  };
 
   function points(layer) {
     const out = [], map = $('mapLayer').value, poi = data.poi[map] || {};
@@ -206,12 +222,12 @@
     return out;
   }
 
-  function popup([, , name, id, info, , quantity, , aliases]) {
+  function popup([, , name, id, info, itemIndex, quantity, , aliases]) {
     const box = document.createElement('div');
     const quantityText = Number(quantity) > 1 ? `<br><small>Quantity: ${Number(quantity)}</small>` : '';
     box.innerHTML = `<b>${esc(name)}</b>${quantityText}${info ? `<br><small>${esc(info)}</small>` : ''}`;
     if (!id) return box;
-    const item = dbItem(name), label = document.createElement('label');
+    const item = dbItem(name, itemIndex), label = document.createElement('label');
     label.innerHTML = `<br><input type="checkbox"> ${item ? 'In my inventory' : 'Collected'}`;
     const input = label.querySelector('input'), allFound = found();
     input.checked = item ? !!inventory[item.ix] : !!(allFound[id] || (Array.isArray(aliases) && aliases.some(alias => allFound[alias])));
@@ -245,7 +261,7 @@
         : `${layer}|${Number(p[0]).toFixed(1)}|${Number(p[1]).toFixed(1)}|${norm(p[2])}`;
       if (rendered.has(identity)) continue;
       rendered.add(identity);
-      const item = p[3] && dbItem(p[2]);
+      const item = p[3] && dbItem(p[2], p[5]);
       const isDone = item ? !!inventory[item.ix] : !!(done[p[3]] || (Array.isArray(p[8]) && p[8].some(alias => done[alias])));
       L.marker(L.latLng(-p[1] / 64, p[0] / 64), {icon:pin(ICON[layer] || '📍', isDone)})
         .bindTooltip(esc(p[2])).bindPopup(() => popup(p)).addTo(group);
@@ -279,6 +295,7 @@
         button.type = 'button'; button.className = 'btn'; button.textContent = text;
         button.onclick = () => {
           activeMapCategories = all ? null : new Set();
+          mapSearchCursor = -1;
           el.querySelector('#showNpcs').checked = el.querySelector('#showBosses').checked = all;
           on.clear();
           el.querySelectorAll(':scope > label > [type=checkbox]').forEach(c => { c.checked = all; if (all) on.add(c.value); });
