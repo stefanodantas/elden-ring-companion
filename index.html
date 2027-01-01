@@ -154,7 +154,10 @@ body.map-mode .tile-status:not(:empty){display:block;position:fixed;left:10px;bo
 body.map-mode .layer-panel{max-height:75vh}
 .enc-map{margin-left:8px;padding:2px 8px}
 .layer-actions{display:flex;gap:6px;margin:6px 0}#allLayers[hidden]{display:none}
-\n.quest-actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.quest-step:focus-within{outline:1px solid var(--gold);outline-offset:3px;border-radius:5px}\n</style></head>
+
+.map-search-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.map-search-actions .pill{margin-right:auto}.qol-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.qol-progress{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px}.qol-progress small{display:block;color:var(--muted)}.qol-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qol-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.quest-actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.quest-step:focus-within{outline:1px solid var(--gold);outline-offset:3px;border-radius:5px}
+</style></head>
 <body>
 <header>
   <div class="brand">
@@ -208,7 +211,7 @@ body.map-mode .layer-panel{max-height:75vh}
   Drag to move and pinch or scroll to zoom.
   Zoom in or out, switch map layers, and select any pin to track an individual pickup.
 </div></div>
-  <aside class="panel"><div class="panelhead"><h3>Map Layers</h3><span class="pill" id="layerCount">0 visible</span></div><div class="panelbody"><input class="search" id="mapSearch" placeholder="Search location or item…"><label class="filter-label">Map layer</label><select id="mapLayer"><option value="M00">Lands Between (M00)</option><option value="M01">Underground (M01)</option><option value="M10">Land of Shadow (M10)</option></select><label class="filter-label">Game</label><select id="mapGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">SOTE</option></select><label class="filter-label">Region</label><select id="mapRegion"><option value="all">All regions</option></select><label class="filter-label">Completion</label><select id="mapCompletion"><option value="all">Completed + remaining</option><option value="todo">Not completed</option><option value="done">Completed</option></select><div class="row"><strong>NPCs & Bosses</strong><span class="pill" id="poiCount">0</span></div><div class="poi-controls"><label><input type="checkbox" id="showNpcs" checked> NPCs</label><label><input type="checkbox" id="showBosses" checked> Bosses</label></div><div class="poi-status" id="poiStatus">Loading named characters and boss arenas…</div><div class="row"><strong>Collectibles</strong><button class="btn" id="allLayers">Select all</button></div><div id="layerChecks"></div><div class="notice">A category controls the marker icon and filter only. Each occurrence remains a separate record with its own completion state.</div></div></aside>
+  <aside class="panel"><div class="panelhead"><h3>Map Layers</h3><span class="pill" id="layerCount">0 visible</span></div><div class="panelbody"><input class="search" id="mapSearch" placeholder="Search location or item…"><div class="row map-search-actions"><span id="mapSearchCount" class="pill">All locations</span><button class="btn" id="mapSearchPrev" type="button">Previous</button><button class="btn" id="mapSearchNext" type="button">Next</button></div><label class="checkrow"><input type="checkbox" id="mapHideCompleted"> Hide completed markers</label><div id="mapRegionProgress" class="poi-status"></div><label class="filter-label">Map layer</label><select id="mapLayer"><option value="M00">Lands Between (M00)</option><option value="M01">Underground (M01)</option><option value="M10">Land of Shadow (M10)</option></select><label class="filter-label">Game</label><select id="mapGame"><option value="all">Base game + expansion</option><option value="Base">Base game</option><option value="SOTE">SOTE</option></select><label class="filter-label">Region</label><select id="mapRegion"><option value="all">All regions</option></select><label class="filter-label">Completion</label><select id="mapCompletion"><option value="all">Completed + remaining</option><option value="todo">Not completed</option><option value="done">Completed</option></select><div class="row"><strong>NPCs & Bosses</strong><span class="pill" id="poiCount">0</span></div><div class="poi-controls"><label><input type="checkbox" id="showNpcs" checked> NPCs</label><label><input type="checkbox" id="showBosses" checked> Bosses</label></div><div class="poi-status" id="poiStatus">Loading named characters and boss arenas…</div><div class="row"><strong>Collectibles</strong><button class="btn" id="allLayers">Select all</button></div><div id="layerChecks"></div><div class="notice">A category controls the marker icon and filter only. Each occurrence remains a separate record with its own completion state.</div></div></aside>
  </div>
  <div class="layout" style="margin-top:13px;grid-template-columns:1fr 1fr"><div class="panel"><div class="panelhead"><h3>Current map locations</h3><span class="pill" id="mappedCount">0</span></div><div class="panelbody" id="mappedList"><div class="empty">No locations loaded yet.</div></div></div></div>
 </section>
@@ -221,7 +224,7 @@ body.map-mode .layer-panel{max-height:75vh}
 <label class="filter-label">Equipment set</label>
 <select id="itemSet">
   <option value="all">All sets</option>
-</select>
+</select><div id="itemSetProgress" class="qol-progress"></div>
 
 <label class="filter-label">Sort by</label>
 <select id="itemSort">
@@ -241,10 +244,10 @@ body.map-mode .layer-panel{max-height:75vh}
   <option value="desc">Descending</option>
 </select>
 
-<div class="notice">Your equipment inventory progress is stored separately from map-location progress.</div></div></aside><div><div class="status" id="itemCount">Waiting for database…</div><div class="item-list" id="itemList"></div></div></div></section>
-<section id="collectibles" class="hidden"><div class="toolbar"><div><h1>Collectibles</h1><div class="sub">Unique pickup occurrences, grouped by category for filtering—not merged into a single checklist entry.</div></div><div class="toolbar-actions"><button class="btn" id="collectExport">Export collectible progress</button></div></div><div class="metric-grid" id="collectMetrics"></div><div class="notice">Every pickup occurrence has its own map pin, ID, and completion state. Category icons group similar items visually without merging their records.</div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Collectible categories</h3></div><div class="panelbody"><input class="search" id="collectSearch" placeholder="Search categories…"><div id="collectCategoryList"></div></div></aside><div class="panel"><div class="panelhead"><h3 id="collectTitle">All collectibles</h3><span class="pill" id="collectCount">0 locations</span></div><div class="panelbody" id="collectList"><div class="empty">Loading collectible locations…</div></div></div></div></section>
+<div class="notice">Your equipment inventory progress is stored separately from map-location progress.</div></div></aside><div><div class="status" id="itemCount">Waiting for database…</div><div id="itemComparePanel" class="panelbody"></div><div class="item-list" id="itemList"></div></div></div></section>
+<section id="collectibles" class="hidden"><div class="toolbar"><div><h1>Collectibles</h1><div class="sub">Unique pickup occurrences, grouped by category for filtering—not merged into a single checklist entry.</div></div><div class="toolbar-actions"><button class="btn" id="collectExport">Export collectible progress</button></div></div><div class="metric-grid" id="collectMetrics"></div><div class="notice">Every pickup occurrence has its own map pin, ID, and completion state. Category icons group similar items visually without merging their records.</div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Collectible categories</h3></div><div class="panelbody"><input class="search" id="collectSearch" placeholder="Search categories…"><input class="search" id="collectLocationSearch" placeholder="Search individual items, locations or regions…"><label class="checkrow"><input type="checkbox" id="collectOnlyIncomplete"> Show only incomplete locations</label><div id="collectRegionProgress"></div><div id="collectCategoryList"></div></div></aside><div class="panel"><div class="panelhead"><h3 id="collectTitle">All collectibles</h3><span class="pill" id="collectCount">0 locations</span></div><div class="panelbody" id="collectList"><div class="empty">Loading collectible locations…</div></div></div></div></section>
 <section id="quests" class="hidden"><div class="toolbar"><div><h1>Quests & Progress</h1><div class="sub">Track NPC questlines, key steps, rewards, and missable progression points.</div></div><span class="pill" id="questStatus">Loading questlines…</span></div><div class="stats"><div class="stat"><b id="questlineTotal">0</b><small>Questlines</small></div><div class="stat"><b id="questStepsDone">0</b><small>Steps completed</small></div><div class="stat"><b id="questStepsTotal">0</b><small>Total steps</small></div><div class="stat"><b id="questCompletion">0%</b><small>Overall quest progress</small></div></div><div class="quest-layout"><aside class="panel"><div class="panelhead"><h3>Questlines</h3><span class="pill" id="questListCount">0</span></div><div class="panelbody"><input class="search" id="questSearch" placeholder="Search NPC or questline…"><label class="filter-label" for="questFilter">Questline filter</label><select id="questFilter"><option value="all">All questlines</option><option value="incomplete">Hide completed questlines</option><option value="missable">Questlines with missable steps</option></select><label class="filter-label" for="questSort">Sort questlines</label><select id="questSort"><option value="name">Name (A–Z)</option><option value="progress">Progress (highest first)</option><option value="remaining">Remaining steps (fewest first)</option></select><label class="checkrow"><input type="checkbox" id="questOnlyIncomplete"> Show only incomplete steps</label><div id="questList"><div class="empty">Loading questline data…</div></div></div></aside><div class="panel"><div class="panelhead"><h3 id="questDetailTitle">Select a questline</h3><span class="pill" id="questDetailProgress">—</span></div><div class="panelbody" id="questDetail"><div class="empty">Choose a questline to see its ordered steps.</div></div></div></div><div class="footnote">Questline data is loaded from a community-maintained Elden Ring guide dataset. Completion checkboxes are stored separately from collectible and equipment progress.</div></section>
-<section id="progress" class="hidden"><div class="toolbar"><div><h1>Progress Tracker</h1><div class="sub">A consolidated view of your exploration, discoveries, encounters, and quest progress.</div></div><div class="toolbar-actions"><button class="btn" id="progressExport">Export all progress</button></div></div><div class="stats" id="progressMetrics"><div class="stat"><b>—</b><small>Loading progress</small></div></div><div class="layout" style="margin-top:13px"><div class="panel"><div class="panelhead"><h3>Collectible Completion</h3><span class="pill" id="progressCollectibleTotal">0</span></div><div class="panelbody" id="progressCategories"><div class="empty">Loading collectible progress…</div></div></div><div class="panel"><div class="panelhead"><h3>World & Quest Progress</h3></div><div class="panelbody"><h3 style="margin-bottom:8px">Map Layers</h3><div id="progressLayers"></div><h3 style="margin:16px 0 8px">Questlines</h3><div id="progressQuestlines"></div></div></div></div><div class="footnote">Progress is saved automatically on this device. Clearing browser data or uninstalling the app may permanently erase your progress. Data is not synchronized across devices.</div></section>
+<section id="progress" class="hidden"><div class="toolbar"><div><h1>Progress Tracker</h1><div class="sub">A consolidated view of your exploration, discoveries, encounters, and quest progress.</div></div><div class="toolbar-actions"><button class="btn" id="progressExport">Export all progress</button></div></div><div class="stats" id="progressMetrics"><div class="stat"><b>—</b><small>Loading progress</small></div></div><div class="layout" style="margin-top:13px"><div class="panel"><div class="panelhead"><h3>Collectible Completion</h3><span class="pill" id="progressCollectibleTotal">0</span></div><div class="panelbody" id="progressCategories"><div class="empty">Loading collectible progress…</div></div></div><div class="panel"><div class="panelhead"><h3>Regional Overview & Milestones</h3></div><div class="panelbody"><div id="progressRegions"></div><h3 style="margin:16px 0 8px">Completion Milestones</h3><div id="progressMilestones"></div></div><div class="panelhead"><h3>World & Quest Progress</h3></div><div class="panelbody"><h3 style="margin-bottom:8px">Map Layers</h3><div id="progressLayers"></div><h3 style="margin:16px 0 8px">Questlines</h3><div id="progressQuestlines"></div></div></div></div><div class="footnote">Progress is saved automatically on this device. Clearing browser data or uninstalling the app may permanently erase your progress. Data is not synchronized across devices.</div></section>
 <section id="optimizer" class="hidden">
   <div class="toolbar">
     <div>
@@ -421,6 +424,7 @@ const CATEGORY_REGISTRY=[
 ];
 let communityMapLoaded=false,communityMapLoading=false,leafletMap=null,markerGroup=null,poiGroup=null,activeTileLayer=null,activeTileMap=null,poiData=[],poiProgress=readStore('btll-poi-progress-v1',{});
 let DB=[],inventory=readStore(STORAGE.inventory,{}),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,activeMapCategories=null,activeCollectCategory='all';
+let selectedCompareItems=[];
 const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function readStore(k,fallback){
   try {
@@ -701,7 +705,8 @@ function saveLoc(id,checked){
   renderCollectibles();
   updateSummary();
 }
-function visibleLocations(){const q=$('mapSearch').value.trim().toLowerCase(),game=$('mapGame').value,region=$('mapRegion').value,completion=$('mapCompletion').value,layer=$('mapLayer').value;return locations.filter(x=>(!x.mapLayer||x.mapLayer===layer)&&(!activeMapCategories||activeMapCategories.has(x.category))&&(game==='all'||x.game===game)&&(region==='all'||x.region===region)&&(completion==='all'||(completion==='done'?isLocDone(x):!isLocDone(x)))&&(!q||[x.name,x.location,x.region,x.category].join(' ').toLowerCase().includes(q)))}
+function visibleLocations(){const q=$('mapSearch').value.trim().toLowerCase(),game=$('mapGame').value,region=$('mapRegion').value,completion=$('mapCompletion').value,layer=$('mapLayer').value,hideDone=$('mapHideCompleted')?.checked;return locations.filter(x=>(!x.mapLayer||x.mapLayer===layer)&&(!activeMapCategories||activeMapCategories.has(x.category))&&(game==='all'||x.game===game)&&(region==='all'||x.region===region)&&(completion==='all'||(completion==='done'?isLocDone(x):!isLocDone(x)))&&(!hideDone||!isLocDone(x))&&(!q||[x.name,x.location,x.region,x.category].join(' ').toLowerCase().includes(q)))}
+let mapSearchCursor=-1;function cycleMapSearch(direction){const rows=visibleLocations().filter(coordsValid);if(!rows.length){$('mapSearchCount').textContent='0 mapped matches';return;}if(mapSearchCursor<0)mapSearchCursor=direction>0?-1:0;mapSearchCursor=(mapSearchCursor+direction+rows.length)%rows.length;focusLocation(rows[mapSearchCursor].id,true);$('mapSearchCount').textContent=`${mapSearchCursor+1}/${rows.length} mapped matches`;}
 function coordsValid(x){return x.coordinates&&Number.isFinite(x.coordinates.x)&&Number.isFinite(x.coordinates.y)&&x.coordinates.x>=0&&x.coordinates.x<=1&&x.coordinates.y>=0&&x.coordinates.y<=1&&x.coordinateStatus==='verified'}
 function initLeafletMap(){
  if(leafletMap||!window.L)return;
@@ -806,7 +811,7 @@ function poiVisible(p){
  return p.layer===layer&&
   (p.kind==='npc'?$('showNpcs').checked:$('showBosses').checked)&&
   (game==='all'||(game==='SOTE'&&p.layer==='M10')||(game==='Base'&&p.layer!=='M10'))&&
-  (completion==='all'||(completion==='done'?isPoiDone(p):!isPoiDone(p)))&&
+  (completion==='all'||(completion==='done'?isPoiDone(p):!isPoiDone(p)))&&(!$('mapHideCompleted')?.checked||!isPoiDone(p))&&
   (!q||p.name.toLowerCase().includes(q)||p.region.toLowerCase().includes(q)||p.kind.includes(q));
 }
 function loadPoiData(data){
@@ -865,23 +870,38 @@ function renderMap(){
  const rows=visibleLocations(),mapped=rows.filter(coordsValid),unmapped=rows.filter(x=>!coordsValid(x));
  $('layerCount').textContent=rows.length+' visible';$('mappedCount').textContent=mapped.length;
  $('statFound').textContent=locations.filter(isLocDone).length;$('statMapped').textContent=locations.filter(coordsValid).length;$('statCategories').textContent=new Set(locations.map(x=>x.category)).size;
- $('mapCaption').textContent=`${$('mapLayer').selectedOptions[0].text} · ${mapped.length.toLocaleString('en-US')} collectibles · ${poiData.filter(poiVisible).length.toLocaleString('en-US')} NPCs/bosses`;
+ $('mapCaption').textContent=`${$('mapLayer').selectedOptions[0].text} · ${mapped.length.toLocaleString('en-US')} collectibles · ${poiData.filter(poiVisible).length.toLocaleString('en-US')} NPCs/bosses`;const regionRows=locations.filter(x=>(!x.mapLayer||x.mapLayer===$('mapLayer').value)&&($('mapGame').value==='all'||x.game===$('mapGame').value)&&($('mapRegion').value==='all'||x.region===$('mapRegion').value));const regionDone=regionRows.filter(isLocDone).length;$('mapRegionProgress').textContent=`${$('mapRegion').value==='all'?'Current map layer':$('mapRegion').value}: ${regionDone}/${regionRows.length} locations completed · ${regionRows.length?Math.round(regionDone/regionRows.length*100):0}%`;$('mapSearchCount').textContent=$('mapSearch').value.trim()?`${mapped.length} mapped matches`:`${mapped.length} mapped locations`;
  if(leafletMap){setTileLayer($('mapLayer').value);markerGroup.clearLayers();const size=COMMUNITY_MAP_SIZE,scale=64;
   mapped.forEach(x=>{const c=cat(x.category),done=isLocDone(x),icon=L.divIcon({className:'',html:`<span class="map-pin ${done?'done':''}">${esc(c.markerIcon||c.icon)}</span>`,iconSize:[27,27],iconAnchor:[13,13],popupAnchor:[0,-12]});const marker=L.marker([-x.coordinates.y*size/scale,x.coordinates.x*size/scale],{icon,title:x.name,locationId:x.id});const popup=`<div class="map-popup-title">${esc(x.name)}</div><div class="map-popup-meta">${esc(c.name)} · ${esc(x.region||'Elden Ring')} · ${x.game==='SOTE'?'Shadow of the Erdtree':'Base game'}${x.quantity>1?' · ×'+x.quantity:''}</div><button class="map-popup-action" data-map-toggle="${esc(x.id)}">${done?'Mark as not found':'Mark as found'}</button>`;marker.bindPopup(popup);marker.addTo(markerGroup);});
   poiGroup.clearLayers();const visiblePoi=poiData.filter(poiVisible);visiblePoi.forEach(p=>{const done=isPoiDone(p),kind=p.kind==='npc'?'npc':'boss',symbol=p.kind==='npc'?'♟':'☠',label=p.kind==='npc'?'NPC':'Boss';const icon=L.divIcon({className:'',html:`<span class="map-pin poi-${kind} ${done?'poi-done':''}">${symbol}</span>`,iconSize:[27,27],iconAnchor:[13,13],popupAnchor:[0,-12]});const marker=L.marker([-p.y*size/scale,p.x*size/scale],{icon,title:p.name,poiId:p.id});const popup=`<div class="map-popup-title">${esc(p.name)}</div><div class="map-popup-meta">${label} · ${esc(p.region)}${p.health?` · HP ${p.health.toLocaleString('en-US')}`:''}</div><button class="map-popup-action" data-poi-toggle="${esc(p.id)}">${done?(p.kind==='npc'?'Mark as not met':'Mark as undefeated'):(p.kind==='npc'?'Mark as met':'Mark as defeated')}</button>`;marker.bindPopup(popup);marker.addTo(poiGroup);});$('poiCount').textContent=visiblePoi.length+' visible';
  }
- $('mappedList').innerHTML=mapped.length?mapped.map(locationRow).join(''):'<div class="empty">No locations match these filters.</div>';
+ $('mappedList').innerHTML=mapped.length?mapped.map(locationRow).join(''):'<div class="empty">No locations match these filters.</div>';$('mappedList').querySelectorAll('[data-focus-location]').forEach(b=>b.addEventListener('click',()=>focusLocation(b.dataset.focusLocation)));
  
  $('mapLegend').innerHTML=[...new Set(rows.map(x=>x.category))].map(id=>`<span class="legend-dot"><i>${esc(cat(id).markerIcon||cat(id).icon)}</i>${esc(cat(id).name)}</span>`).join('')+'<span class="legend-dot"><i>♟</i>NPC</span><span class="legend-dot"><i>☠</i>Boss</span>';
  ['mappedList'].forEach(id=>$(id).querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked))));
 }
-function locationRow(x){return `<div class="location-row"><input class="done" type="checkbox" data-toggle-location="${esc(x.id)}" ${isLocDone(x)?'checked':''} aria-label="Mark ${esc(x.name)} complete"><div class="grow"><strong>${esc(x.name)}</strong><small>${esc(x.region||'Region unknown')} · ${esc(x.location||'')}</small><small>${esc(cat(x.category).name)} · ${x.game==='SOTE'?'Shadow of the Erdtree':'Base game'}${x.possiblePlaceholder?'':''}${x.location&&!x.locationTextVerified?'':''}</small></div>${coordsValid(x)?'<span class="pill">Mapped</span>':'<span class="pill">Unmapped</span>'}</div>`}
-function focusLocation(id){const x=locations.find(a=>a.id===id);if(!x)return;if(coordsValid(x)&&leafletMap){const size=COMMUNITY_MAP_SIZE,scale=64;leafletMap.setView([-x.coordinates.y*size/scale,x.coordinates.x*size/scale],Math.max(leafletMap.getZoom(),4));const marker=markerGroup.getLayers().find(m=>m.options.locationId===x.id);if(marker)marker.openPopup();}else alert(`${x.name}
-
-${x.location||'Use the map layer and category filters to locate this item.'}`)}
-function renderLayers(){const categories=[...new Set([...CATEGORY_REGISTRY.map(x=>x.id),...locations.map(x=>x.category)])];$('layerChecks').innerHTML=categories.map(id=>`<label class="checkrow"><input type="checkbox" name="mapCategory" value="${esc(id)}" ${!activeMapCategories||activeMapCategories.has(id)?'checked':''}> ${esc(cat(id).icon)} ${esc(cat(id).name)}</label>`).join('');document.querySelectorAll('[name="mapCategory"]').forEach(c=>c.addEventListener('change',()=>{if(!activeMapCategories)activeMapCategories=new Set(categories);if(c.checked)activeMapCategories.add(c.value);else activeMapCategories.delete(c.value);if(activeMapCategories.size===categories.length)activeMapCategories=null;renderMap()}));const selected=$('mapRegion').value;$('mapRegion').innerHTML='<option value="all">All regions</option>'+[...new Set(locations.map(x=>x.region).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if([...$('mapRegion').options].some(o=>o.value===selected))$('mapRegion').value=selected;}
+function locationRow(x){return `<div class="location-row"><input class="done" type="checkbox" data-toggle-location="${esc(x.id)}" ${isLocDone(x)?'checked':''} aria-label="Mark ${esc(x.name)} complete"><div class="grow"><strong>${esc(x.name)}</strong><small>${esc(x.region||'Region unknown')} · ${esc(x.location||'')}</small><small>${esc(cat(x.category).name)} · ${x.game==='SOTE'?'Shadow of the Erdtree':'Base game'}${x.possiblePlaceholder?'':''}${x.location&&!x.locationTextVerified?'':''}</small></div><div class="qol-actions">${coordsValid(x)?'<span class="pill">Mapped</span>':'<span class="pill">Unmapped</span>'}<button class="btn" type="button" data-focus-location="${esc(x.id)}">Show on map</button></div></div>`}
+function focusLocation(id,preserveSearch=false){const x=locations.find(a=>a.id===id);if(!x)return;switchTab('map');if(!preserveSearch){mapSearchCursor=-1;$('mapLayer').value=x.mapLayer||(x.game==='SOTE'?'M10':'M00');$('mapGame').value='all';$('mapRegion').value='all';$('mapCompletion').value='all';$('mapHideCompleted').checked=false;$('mapSearch').value=x.name;}renderMap();if(coordsValid(x)&&leafletMap){const size=COMMUNITY_MAP_SIZE,scale=64;leafletMap.setView([-x.coordinates.y*size/scale,x.coordinates.x*size/scale],Math.max(leafletMap.getZoom(),4));const marker=markerGroup.getLayers().find(m=>m.options.locationId===x.id);if(marker)marker.openPopup();}else alert(x.name+'\\n\\n'+(x.location||'No verified map coordinates are available for this location.'))}
+function renderLayers(){const categories=[...new Set([...CATEGORY_REGISTRY.map(x=>x.id),...locations.map(x=>x.category)])];$('layerChecks').innerHTML=categories.map(id=>`<label class="checkrow"><input type="checkbox" name="mapCategory" value="${esc(id)}" ${!activeMapCategories||activeMapCategories.has(id)?'checked':''}> ${esc(cat(id).icon)} ${esc(cat(id).name)}</label>`).join('');document.querySelectorAll('[name="mapCategory"]').forEach(c=>c.addEventListener('change',()=>{if(!activeMapCategories)activeMapCategories=new Set(categories);if(c.checked)activeMapCategories.add(c.value);else activeMapCategories.delete(c.value);if(activeMapCategories.size===categories.length)activeMapCategories=null;mapSearchCursor=-1;renderMap()}));const selected=$('mapRegion').value;$('mapRegion').innerHTML='<option value="all">All regions</option>'+[...new Set(locations.map(x=>x.region).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if([...$('mapRegion').options].some(o=>o.value===selected))$('mapRegion').value=selected;}
 function updateSummary(){if(questlines.length)updateQuestSummary();if($('progressMetrics'))renderProgressDashboard();}
-function renderProgressDashboard(){if(!$('progressMetrics'))return;const collectTotal=locations.length,collectDone=locations.filter(isLocDone).length,npcs=poiData.filter(p=>p.kind==='npc'),bosses=poiData.filter(p=>p.kind==='boss'),npcDone=npcs.filter(isPoiDone).length,bossDone=bosses.filter(isPoiDone).length,questTotal=questlines.reduce((n,q)=>n+(q.steps||[]).length,0),questDone=questlines.reduce((n,q)=>n+(q.steps||[]).filter((_,i)=>questStepDone(q.id,i)).length,0),itemsDone=DB.filter(dbDone).length;const cards=[['Collectibles',`${collectDone}/${collectTotal}`,collectTotal?Math.round(collectDone/collectTotal*100)+'%':'—'],['NPCs met',`${npcDone}/${npcs.length}`,npcs.length?Math.round(npcDone/npcs.length*100)+'%':'—'],['Bosses defeated',`${bossDone}/${bosses.length}`,bosses.length?Math.round(bossDone/bosses.length*100)+'%':'—'],['Quest steps',`${questDone}/${questTotal}`,questTotal?Math.round(questDone/questTotal*100)+'%':'—'],['Equipment found',`${itemsDone}/${DB.length}`,DB.length?Math.round(itemsDone/DB.length*100)+'%':'—']];$('progressMetrics').innerHTML=cards.map(x=>`<div class="stat"><b>${x[1]}</b><small>${x[0]} · ${x[2]}</small></div>`).join('');$('progressCollectibleTotal').textContent=`${collectDone}/${collectTotal} completed`;const cats=CATEGORY_REGISTRY.map(c=>{const rows=locations.filter(x=>x.category===c.id),done=rows.filter(isLocDone).length;return {...c,total:rows.length,done,pct:rows.length?Math.round(done/rows.length*100):0}}).filter(c=>c.total>0);$('progressCategories').innerHTML=cats.length?cats.map(c=>`<div class="progress-row"><div class="progress-row-head"><span>${esc(c.icon)} ${esc(c.name)}</span><span>${c.done}/${c.total} · ${c.pct}%</span></div><div class="progress-track"><span style="width:${c.pct}%"></span></div></div>`).join(''):'<div class="empty">Collectible data will appear after the map data loads.</div>';const layers=[['M00','Lands Between'],['M01','Underground'],['M10','Land of Shadow']];$('progressLayers').innerHTML=layers.map(([id,name])=>{const c=locations.filter(x=>x.mapLayer===id),cd=c.filter(isLocDone).length,p=poiData.filter(x=>x.layer===id),pd=p.filter(isPoiDone).length;return `<div class="progress-layer"><span>${name}</span><strong>${cd}/${c.length} collectibles · ${pd}/${p.length} NPCs/bosses</strong></div>`}).join('');$('progressQuestlines').innerHTML=questlines.length?questlines.map(q=>{const p=questProgressStats(q);return `<div class="progress-row"><div class="progress-row-head"><span>${esc(q.name)}</span><span>${p.done}/${p.total} · ${p.pct}%</span></div><div class="progress-track"><span style="width:${p.pct}%"></span></div></div>`}).join(''):'<div class="empty">Questlines will appear after quest data loads.</div>';}
+function renderProgressDashboard(){if(!$('progressMetrics'))return;const collectTotal=locations.length,collectDone=locations.filter(isLocDone).length,npcs=poiData.filter(p=>p.kind==='npc'),bosses=poiData.filter(p=>p.kind==='boss'),npcDone=npcs.filter(isPoiDone).length,bossDone=bosses.filter(isPoiDone).length,questTotal=questlines.reduce((n,q)=>n+(q.steps||[]).length,0),questDone=questlines.reduce((n,q)=>n+(q.steps||[]).filter((_,i)=>questStepDone(q.id,i)).length,0),itemsDone=DB.filter(dbDone).length;const cards=[['Collectibles',`${collectDone}/${collectTotal}`,collectTotal?Math.round(collectDone/collectTotal*100)+'%':'—'],['NPCs met',`${npcDone}/${npcs.length}`,npcs.length?Math.round(npcDone/npcs.length*100)+'%':'—'],['Bosses defeated',`${bossDone}/${bosses.length}`,bosses.length?Math.round(bossDone/bosses.length*100)+'%':'—'],['Quest steps',`${questDone}/${questTotal}`,questTotal?Math.round(questDone/questTotal*100)+'%':'—'],['Equipment found',`${itemsDone}/${DB.length}`,DB.length?Math.round(itemsDone/DB.length*100)+'%':'—']];$('progressMetrics').innerHTML=cards.map(x=>`<div class="stat"><b>${x[1]}</b><small>${x[0]} · ${x[2]}</small></div>`).join('');$('progressCollectibleTotal').textContent=`${collectDone}/${collectTotal} completed`;const cats=allCollectibleCategories().map(c=>{const rows=locations.filter(x=>x.category===c.id),done=rows.filter(isLocDone).length;return {...c,total:rows.length,done,pct:rows.length?Math.round(done/rows.length*100):0}}).filter(c=>c.total>0);$('progressCategories').innerHTML=cats.length?cats.map(c=>`<div class="progress-row"><div class="progress-row-head"><span>${esc(c.icon)} ${esc(c.name)}</span><span>${c.done}/${c.total} · ${c.pct}%</span></div><div class="progress-track"><span style="width:${c.pct}%"></span></div></div>`).join(''):'<div class="empty">Collectible data will appear after the map data loads.</div>';const layers=[['M00','Lands Between'],['M01','Underground'],['M10','Land of Shadow']];$('progressLayers').innerHTML=layers.map(([id,name])=>{const c=locations.filter(x=>x.mapLayer===id),cd=c.filter(isLocDone).length,p=poiData.filter(x=>x.layer===id),pd=p.filter(isPoiDone).length;return `<div class="progress-layer"><span>${name}</span><strong>${cd}/${c.length} collectibles · ${pd}/${p.length} NPCs/bosses</strong></div>`}).join('');$('progressQuestlines').innerHTML=questlines.length?questlines.map(q=>{const p=questProgressStats(q);return `<div class="progress-row"><div class="progress-row-head"><span>${esc(q.name)}</span><span>${p.done}/${p.total} · ${p.pct}%</span></div><div class="progress-track"><span style="width:${p.pct}%"></span></div></div>`}).join(''):'<div class="empty">Questlines will appear after quest data loads.</div>';renderProgressExtras();}
+function renderProgressExtras(){
+ const regions=[...new Set(locations.map(x=>x.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $('progressRegions').innerHTML=regions.length?regions.map(region=>{const rows=locations.filter(x=>x.region===region),done=rows.filter(isLocDone).length,pct=rows.length?Math.round(done/rows.length*100):0;return `<div class="qol-progress"><div class="qol-inline"><strong>${esc(region)}</strong><span>${done}/${rows.length} · ${pct}%</span><button class="btn" type="button" data-progress-region="${esc(region)}">Open map</button></div><div class="progress-track"><span style="width:${pct}%"></span></div></div>`}).join(''):'<div class="empty">Regional progress will appear when collectible data loads.</div>';
+ $('progressRegions').querySelectorAll('[data-progress-region]').forEach(button=>button.addEventListener('click',()=>{switchTab('map');$('mapRegion').value=button.dataset.progressRegion;$('mapGame').value='all';$('mapCompletion').value='all';$('mapHideCompleted').checked=false;renderMap();}));
+ const total=locations.length,done=locations.filter(isLocDone).length,pct=total?Math.floor(done/total*100):0;
+ const milestones=[25,50,75,100].map(target=>({label:`Collectibles ${target}%`,achieved:pct>=target,detail:`${done}/${total} locations`}));
+ const completeRegions=regions.filter(region=>{const rows=locations.filter(x=>x.region===region);return rows.length&&rows.every(isLocDone)}).length;
+ const completeCategories=allCollectibleCategories().filter(category=>{const rows=locations.filter(x=>x.category===category.id);return rows.length&&rows.every(isLocDone)}).length;
+ if(regions.length)milestones.push({label:'First region completed',achieved:completeRegions>0,detail:`${completeRegions}/${regions.length} regions`});
+ if(CATEGORY_REGISTRY.length)milestones.push({label:'First category completed',achieved:completeCategories>0,detail:`${completeCategories} categories completed`});
+ const bosses=poiData.filter(p=>p.kind==='boss'),defeated=bosses.filter(isPoiDone).length;
+ if(bosses.length)milestones.push({label:'All bosses defeated',achieved:defeated===bosses.length,detail:`${defeated}/${bosses.length} bosses`});
+ const questTotal=questlines.reduce((n,q)=>n+(q.steps||[]).length,0),questDone=questlines.reduce((n,q)=>n+(q.steps||[]).filter((_,i)=>questStepDone(q.id,i)).length,0);
+ if(questTotal)milestones.push({label:'All quest steps completed',achieved:questDone===questTotal,detail:`${questDone}/${questTotal} quest steps`});
+ $('progressMilestones').innerHTML=milestones.map(m=>`<div class="qol-progress"><div class="qol-inline"><strong>${m.achieved?'✓':'○'} ${esc(m.label)}</strong><span>${esc(m.detail)}</span></div></div>`).join('');
+}
+
 
 function normalizeImport(raw){const records=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.locations)?raw.locations:null);if(!records)throw Error('Provide an array of location records or an object with a locations array.');const ids=new Set();return records.map((x,i)=>{if(!x||typeof x!=='object'||!x.id||!x.category||!x.name)throw Error(`Record ${i+1} must include id, category, and name.`);if(ids.has(x.id))throw Error(`Duplicate location ID: ${x.id}`);ids.add(x.id);const game=x.game||'Base';if(!['Base','SOTE'].includes(game))throw Error(`Invalid game value for ${x.id}.`);let coordinates=null,coordinateStatus='unverified';if(x.coordinates&&Number.isFinite(x.coordinates.x)&&Number.isFinite(x.coordinates.y)){coordinates={x:x.coordinates.x,y:x.coordinates.y};coordinateStatus=(x.coordinateStatus==='verified'&&x.sourceUrl&&x.coordinateEvidenceUrl)?'verified':'unverified'}return {id:String(x.id),category:String(x.category),name:String(x.name),game,itemGame:x.itemGame==='SOTE'?'SOTE':'Base',region:String(x.region||''),location:String(x.location||''),coordinates,coordinateStatus,source:String(x.source||''),sourceUrl:String(x.sourceUrl||''),coordinateEvidenceUrl:String(x.coordinateEvidenceUrl||''),mapLayer:String(x.mapLayer||''),coordinateFrame:String(x.coordinateFrame||''),sourceItemIndex:Number.isInteger(x.sourceItemIndex)?x.sourceItemIndex:null,sourcePinId:String(x.sourcePinId||''),quantity:Number(x.quantity||1),sourceMarkerType:Number(x.sourceMarkerType||0),locationTextVerified:x.locationTextVerified===true,possiblePlaceholder:x.possiblePlaceholder===true}})}
 function collectibleCategory(item){const name=String(item[0]||''),type=String(item[4]||'');if(name==='Golden Seed')return'golden-seed';if(name==='Sacred Tear')return'sacred-tear';if(type==='Crystal Tear'||/Crystal Tear$/.test(name))return'crystal-tear';if(/^Map:/.test(name))return'map-fragment';if(/Bell Bearing/.test(name))return'bell-bearing';if(/^Mending Rune/.test(name))return'mending-rune';if(/Great Rune/.test(name))return'great-rune';if(/Whetblade/.test(name))return'whetblade';if(name==='Flask of Wondrous Physick')return'physick-flask';if(name==='Ancient Dragon Smithing Stone')return'ancient-dragon-smithing-stone';if(name==='Somber Ancient Dragon Smithing Stone')return'somber-ancient-dragon-smithing-stone';if(/Cookbook|Recipe/.test(name))return'cookbook';return null}
@@ -1102,9 +1122,15 @@ function exportCollectibleProgress(){
 
 function exportProgress(){
   const characterNames = getCharacterNames();
+  let mapLayerProgress = {};
+  try {
+    mapLayerProgress = JSON.parse(localStorage.getItem(`erc-character-${activeCharacterIndex}-map-found-v1`) || '{}');
+  } catch(error) {
+    console.warn('Map layer completion data could not be read for export:', error);
+  }
 
   const payload = {
-    schemaVersion: 4,
+    schemaVersion: 5,
     coordinateSystem: 'ERDB-MASTER-10496',
     exportedAt: new Date().toISOString(),
     characterIndex: activeCharacterIndex,
@@ -1113,6 +1139,7 @@ function exportProgress(){
     locationProgress,
     questProgress,
     poiProgress,
+    mapLayerProgress,
     locations
   };
 
@@ -1143,9 +1170,15 @@ function setQuestStep(questId,index,checked){
     }else{
       delete questProgress[questId];
     }
+    renderQuestDetail();
+    renderQuestlines();
+    updateQuestSummary();
+    renderProgressDashboard();
+    return;
   }
 
   renderQuestlines();
+  renderQuestDetail();
   updateQuestSummary();
   renderProgressDashboard();
 }
@@ -1155,9 +1188,11 @@ function saveQuestlineProgress(questId,nextSteps){
   questProgress=nextProgress;
   if(!writeStore('btll-quest-progress-v1',questProgress)){
     questProgress=previousProgress;
+    renderQuestDetail();
     return false;
   }
   renderQuestlines();
+  renderQuestDetail();
   updateQuestSummary();
   renderProgressDashboard();
   return true;
@@ -1222,7 +1257,7 @@ function renderQuestDetail(){
   if(!quest)return;
   const progress=questProgressStats(quest);
   const onlyIncomplete=$('questOnlyIncomplete').checked;
-  const missableOnly=$('questFilter').value==='missable';
+  const missableOnly=$('questFilter').value==='missable'&&(quest.steps||[]).some(step=>step.warn);
   const visibleSteps=(quest.steps||[]).map((step,index)=>({step,index})).filter(({step,index})=>
     (!onlyIncomplete||!questStepDone(quest.id,index))&&(!missableOnly||!!step.warn)
   );
@@ -1458,6 +1493,13 @@ function itemTogetherMeta(x){
   const names=window.ERMap?.foundTogether?.(x.n)||[];
   return names.length?'<small>Found together with: '+names.map(esc).join(' · ')+'</small>':'';
 }
+function renderItemComparison(){
+ const panel=$('itemComparePanel');
+ const items=selectedCompareItems.map(key=>DB.find(item=>String(item.ix)===key)).filter(Boolean);
+ if(!items.length){panel.innerHTML='<div class="qol-progress"><small>Select up to two items with Compare to view their stats side by side.</small></div>';return;}
+ panel.innerHTML=`<div class="qol-progress"><div class="qol-inline"><strong>Equipment comparison</strong><button type="button" class="btn" id="clearItemComparison">Clear</button></div><div class="qol-compare">${items.map(item=>`<div><strong>${esc(item.n)}</strong><small>${esc(item.t||item.k)} · ${esc(item.g||'Base game')}</small></div>`).join('')}</div><div style="overflow-x:auto"><table><thead><tr><th>Attribute</th>${items.map(item=>`<th>${esc(item.n)}</th>`).join('')}</tr></thead><tbody>${[['Type',x=>x.t||x.k],['Weight',x=>x.w??'—'],['Requirements',x=>Array.isArray(x.q)?['STR','DEX','INT','FAI','ARC'].map((n,i)=>x.q[i]>0?n+' '+x.q[i]:null).filter(Boolean).join(' · ')||'None':'—'],['Scaling',x=>x.sc||'—'],['Poise',x=>x.p??'—'],['Guard Boost',x=>x.gb??'—'],['Found',x=>dbDone(x)?'Yes':'No'],['Set',x=>setsOf(x).join(', ')||'—']].map(([label,get])=>`<tr><th>${label}</th>${items.map(item=>`<td>${esc(get(item))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${items.length===1?'<small>Select one more item to compare side by side.</small>':''}</div>`;
+ $('clearItemComparison').onclick=()=>{selectedCompareItems=[];renderItems();};
+}
 function renderItems(){
   try{sessionStorage.setItem('erc-item-filters',JSON.stringify(Object.fromEntries(ITEM_FILTERS.map(id=>[id,$(id).value]))))}catch(e){}
   fillKinds();
@@ -1514,7 +1556,7 @@ function renderItems(){
     )||a.n.localeCompare(b.n);
   });
 
-  $('itemCount').textContent=
+  const setItems=setSelect.value==='all'?[]:DB.filter(x=>(Array.isArray(x.st)?x.st:(x.st?[x.st]:[])).includes(setSelect.value));const setDone=setItems.filter(dbDone).length;$('itemSetProgress').innerHTML=setSelect.value==='all'?'Select an equipment set to see its completion.':`<strong>${esc(setSelect.value)}</strong><small>${setDone}/${setItems.length} pieces found · ${setItems.length?Math.round(setDone/setItems.length*100):0}% complete</small><div class="progress-track"><span style="width:${setItems.length?setDone/setItems.length*100:0}%"></span></div>`;renderItemComparison();$('itemCount').textContent=
     `${rows.length.toLocaleString('en-US')} items · ${rows.filter(dbDone).length} marked found`;
 
   $('itemList').innerHTML=rows.slice(0,itemDisplayLimit).map(x=>
@@ -1528,7 +1570,7 @@ function renderItems(){
           <span class="tag">${x.g==='SOTE'?'SOTE':x.g==='Base'?'Base game':esc(x.g)}</span>
           ${setsOf(x).map(s=>`<button type="button" class="tag" data-set="${esc(s)}" title="Show the whole set">${esc(s)}</button>`).join('')}
         </div>
-        ${itemCombatMeta(x)}
+        <div class="qol-actions"><button type="button" class="btn" data-compare-item="${esc(x.ix)}">${selectedCompareItems.includes(String(x.ix))?"Remove comparison":"Compare"}</button>${window.ERMap?.find(x.n,x)?.length?`<button type="button" class="btn" data-map-item="${esc(x.ix)}">Show on map</button>`:""}</div>${itemCombatMeta(x)}
         <small>${esc(itemLocationText(x))}</small>
         ${itemTogetherMeta(x)}
       </div>
@@ -1589,6 +1631,7 @@ document.querySelectorAll('[data-item]').forEach(c=>
 }
 
 document.addEventListener('click',async event=>{
+  const compare=event.target.closest('[data-compare-item]');if(compare){const key=compare.dataset.compareItem;selectedCompareItems=selectedCompareItems.includes(key)?selectedCompareItems.filter(x=>x!==key):selectedCompareItems.length<2?[...selectedCompareItems,key]:[selectedCompareItems[1],key];renderItems();return;}const mapItem=event.target.closest('[data-map-item]');if(mapItem){const item=DB.find(x=>String(x.ix)===mapItem.dataset.mapItem);if(item){const hits=window.ERMap?.find(item.n,item)||[];if(hits.length)window.ERMap.show(hits);}return;}
   const trigger=event.target.closest('[data-upgrade-item]');
   if(!trigger)return;
   const item=DB.find(x=>String(x.ix)===trigger.dataset.upgradeItem);
@@ -1601,13 +1644,35 @@ document.addEventListener('click',async event=>{
     console.error('Could not open this weapon in Upgrades:',error);
   }
 });
-function renderCollectibles(){const q=$('collectSearch').value.toLowerCase(),cats=CATEGORY_REGISTRY.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));$('collectCategoryList').innerHTML=`<label class="checkrow"><input type="radio" name="collectCat" value="all" ${activeCollectCategory==='all'?'checked':''}> All categories</label>`+cats.map(c=>`<label class="checkrow"><input type="radio" name="collectCat" value="${c.id}" ${activeCollectCategory===c.id?'checked':''}> ${c.icon} ${esc(c.name)}</label>`).join('');document.querySelectorAll('[name="collectCat"]').forEach(c=>c.addEventListener('change',()=>{activeCollectCategory=c.value;renderCollectibles()}));const rows=locations.filter(x=>(activeCollectCategory==='all'||x.category===activeCollectCategory));$('collectTitle').textContent=activeCollectCategory==='all'?'All collectibles':cat(activeCollectCategory).name;$('collectCount').textContent=rows.length+' individual locations';$('collectList').innerHTML=rows.length?rows.map(locationRow).join(''):'<div class="empty">No locations in this category.</div>';$('collectList').querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked)));const total=locations.length,done=locations.filter(isLocDone).length;$('collectMetrics').innerHTML=[['Individual locations',total],['Completed',done],['Completion',total?Math.round(done/total*100)+'%':'—']].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('')}
-['mapSearch','mapLayer','mapGame','mapRegion','mapCompletion','showNpcs','showBosses'].forEach(id=>$(id).addEventListener(id==='mapSearch'?'input':'change',renderMap));$('collectSearch').addEventListener('input',renderCollectibles);['questSearch','questFilter','questSort'].forEach(id=>$(id).addEventListener(id==='questSearch'?'input':'change',renderQuestlines));$('questOnlyIncomplete').addEventListener('change',renderQuestDetail);['itemSearch','itemKind','itemGame','itemFound','itemSet','itemSort','itemSortDirection'].forEach(id=>
+function allCollectibleCategories(){
+ const known=new Set(CATEGORY_REGISTRY.map(category=>category.id));
+ return [...CATEGORY_REGISTRY,...[...new Set(locations.map(location=>location.category).filter(Boolean))].filter(id=>!known.has(id)).map(id=>cat(id))];
+}
+function renderCollectibles(){
+ const categoryQuery=$('collectSearch').value.trim().toLowerCase();
+ const query=$('collectLocationSearch').value.trim().toLowerCase();
+ const onlyIncomplete=$('collectOnlyIncomplete').checked;
+ const cats=allCollectibleCategories().filter(c=>c.name.toLowerCase().includes(categoryQuery)||c.group.toLowerCase().includes(categoryQuery));
+ $('collectCategoryList').innerHTML=`<label class="checkrow"><input type="radio" name="collectCat" value="all" ${activeCollectCategory==='all'?'checked':''}> All categories</label>`+cats.map(c=>`<label class="checkrow"><input type="radio" name="collectCat" value="${c.id}" ${activeCollectCategory===c.id?'checked':''}> ${c.icon} ${esc(c.name)}</label>`).join('');
+ document.querySelectorAll('[name="collectCat"]').forEach(control=>control.addEventListener('change',()=>{activeCollectCategory=control.value;renderCollectibles()}));
+ let rows=locations.filter(x=>(activeCollectCategory==='all'||x.category===activeCollectCategory)&&(!onlyIncomplete||!isLocDone(x))&&(!query||[x.name,x.location,x.region,cat(x.category).name].join(' ').toLowerCase().includes(query)));
+ $('collectTitle').textContent=activeCollectCategory==='all'?'All collectibles':cat(activeCollectCategory).name;
+ $('collectCount').textContent=rows.length+' individual locations';
+ $('collectList').innerHTML=rows.length?rows.map(locationRow).join(''):'<div class="empty">No locations match these filters.</div>';
+ $('collectList').querySelectorAll('[data-toggle-location]').forEach(control=>control.addEventListener('change',()=>saveLoc(control.dataset.toggleLocation,control.checked)));
+ $('collectList').querySelectorAll('[data-focus-location]').forEach(button=>button.addEventListener('click',()=>focusLocation(button.dataset.focusLocation)));
+ const total=locations.length,done=locations.filter(isLocDone).length;
+ $('collectMetrics').innerHTML=[['Individual locations',total],['Completed',done],['Completion',total?Math.round(done/total*100)+'%':'—'],['Remaining',total-done]].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('');
+ const regions=[...new Set(locations.map(x=>x.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $('collectRegionProgress').innerHTML='<h3>Region completion</h3>'+regions.map(region=>{const list=locations.filter(x=>x.region===region),complete=list.filter(isLocDone).length,pct=list.length?Math.round(complete/list.length*100):0;return `<div class="qol-progress"><div class="qol-inline"><strong>${esc(region)}</strong><span>${complete}/${list.length} · ${pct}%</span></div><div class="progress-track"><span style="width:${pct}%"></span></div></div>`}).join('');
+}
+
+['mapLayer','mapGame','mapRegion','mapCompletion','showNpcs','showBosses','mapHideCompleted'].forEach(id=>$(id).addEventListener('change',()=>{mapSearchCursor=-1;renderMap()}));$('mapSearch').addEventListener('input',()=>{mapSearchCursor=-1;renderMap()});$('mapSearchPrev').addEventListener('click',()=>cycleMapSearch(-1));$('mapSearchNext').addEventListener('click',()=>cycleMapSearch(1));['collectSearch','collectLocationSearch'].forEach(id=>$(id).addEventListener('input',renderCollectibles));$('collectOnlyIncomplete').addEventListener('change',renderCollectibles);['questSearch','questFilter','questSort'].forEach(id=>$(id).addEventListener(id==='questSearch'?'input':'change',renderQuestlines));$('questOnlyIncomplete').addEventListener('change',renderQuestDetail);['itemSearch','itemKind','itemGame','itemFound','itemSet','itemSort','itemSortDirection'].forEach(id=>
   $(id).addEventListener(id==='itemSearch'?'input':'change',()=>{
     itemDisplayLimit=50;
     renderItems();
   })
-);$('allLayers').onclick=()=>{activeMapCategories=null;renderLayers();renderMap()};
+);$('allLayers').onclick=()=>{activeMapCategories=null;mapSearchCursor=-1;renderLayers();renderMap()};
 
 // v1.5.3 offline-first Android PWA layer with integrated optimizer. Existing localStorage keys are intentionally preserved.
 const V11_TILE_BASE='https://raw.githubusercontent.com/EthanShoeDev/elden-ring-compass/main/packages/data/images/map-tiles';

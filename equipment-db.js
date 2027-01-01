@@ -1,12 +1,12 @@
 'use strict';
 // Equipment Database extras: subcategories, sets, "likely found" and Boc's alterations.
 const setsOf = x => (Array.isArray(x.st) ? x.st : x.st ? [x.st] : []).filter(s => s !== 'Uncategorized');
-const altered = x => DB.find(y => y.n === x.n + ' (Altered)');
+const altered = x => DB.find(y => y.k === x.k && y.g === x.g && y.n === x.n + ' (Altered)');
 const together = x => x.tg ? DB.filter(y => y.tg === x.tg && y !== x) : [];
 function likelyFound(x) {
   if (dbDone(x)) return false;
   const base = x.n.replace(' (Altered)', '');
-  return together(x).some(dbDone) || DB.some(y => y !== x && y.n.replace(' (Altered)', '') === base && dbDone(y));
+  return together(x).some(dbDone) || DB.some(y => y !== x && y.k === x.k && y.g === x.g && y.n.replace(' (Altered)', '') === base && dbDone(y));
 }
 function fillKinds() {
   const select = $('itemKind');
