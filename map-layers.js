@@ -181,13 +181,13 @@
   const foundKey = () => `erc-character-${activeCharacterIndex}-map-found-v1`;
   const found = () => { try { return JSON.parse(localStorage.getItem(foundKey())) || {}; } catch (e) { return {}; } };
   const dbItem = (name, sourceIndex) => {
-    const matches = DB.filter(item => item.n === name);
-    if (matches.length <= 1) return matches[0] || null;
     const source = Number.isInteger(Number(sourceIndex)) ? data?.items?.[Number(sourceIndex)] : null;
-    const category = source ? data?.cats?.[source[1]]?.id : null;
+    if (!source) return null;
+    const category = data?.cats?.[source[1]]?.id;
     const kindForCategory = {
       weapon: item => item.k === 'weapon',
       shield: item => item.k === 'shield',
+      armor: item => ['head', 'chest', 'arms', 'legs'].includes(item.k),
       talisman: item => item.k === 'talisman',
       sorcery: item => item.k === 'spell' && !/incantation/i.test(item.t || ''),
       incant: item => item.k === 'spell' && /incantation/i.test(item.t || ''),
@@ -195,7 +195,7 @@
       book: item => item.k === 'cookbook'
     };
     const matchesCategory = kindForCategory[category];
-    return matchesCategory ? matches.find(matchesCategory) || null : null;
+    return matchesCategory ? DB.find(item => item.n === name && matchesCategory(item)) || null : null;
   };
 
   function points(layer) {
