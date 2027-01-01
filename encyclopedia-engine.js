@@ -2,7 +2,7 @@
 // The Encyclopedia is an acquisition reference: it intentionally omits lore and item-effect descriptions.
 (() => {
   const root = document.getElementById('encyclopedia');
-  root.innerHTML = `<div class="toolbar"><div><h1>Encyclopedia</h1><div class="sub" id="encCount">Loading…</div></div></div>
+  root.innerHTML = `<style>.enc-related{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.enc-progress-status{padding:8px;border:1px solid var(--line);border-radius:6px}.enc-entry summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}</style><div class="toolbar"><div><h1>Encyclopedia</h1><div class="sub" id="encCount">Loading…</div></div></div>
     <div class="enc-bar"><input type="search" id="encSearch" placeholder="Search names and acquisition details"><select id="encCat"><option value="">All categories</option></select>
     <select id="encGame"><option value="">Base game and DLC</option><option value="0">Base game</option><option value="1">Shadow of the Erdtree</option><option value="2">Tarnished Edition</option></select></div>
     <div class="enc-bar"><button class="btn" id="encShowFavorites" type="button">Favorites</button><button class="btn" id="encShowRecent" type="button">Recently viewed</button><button class="btn" id="encShowAll" type="button">All entries</button></div><div id="encList"></div><button class="btn" id="encMore" hidden>Show more</button>`;
@@ -127,7 +127,7 @@
   for (const id of ['encSearch', 'encCat', 'encGame']) el(id).addEventListener('input', () => { exactName = null; limit = 50; render(); });\n  el('encShowFavorites').onclick=()=>{quickMode='favorites';exactName=null;render();};\n  el('encShowRecent').onclick=()=>{quickMode='recent';exactName=null;render();};\n  el('encShowAll').onclick=()=>{quickMode=null;exactName=null;render();};\n  window.addEventListener('erc:character-changed',()=>{favorites=readNames('encyclopedia-favorites');recent=readNames('encyclopedia-recent');quickMode=null;render();});
   function refresh() { cache.clear(); mapItemIndex = null; render(); }
   window.addEventListener('erc:map-ready', refresh);
-  window.addEventListener('erc:db-ready', refresh);
+  window.addEventListener('erc:db-ready', refresh);\n  window.addEventListener('erc:companion-inventory', refresh);
   el('encMore').onclick = () => { limit += 50; render(); };
   const ready = fetch('./encyclopedia-data.json').then(response => {
     if (!response.ok) throw Error('HTTP ' + response.status);
