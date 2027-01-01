@@ -221,7 +221,7 @@ body.map-mode .layer-panel{max-height:75vh}
 <label class="filter-label">Equipment set</label>
 <select id="itemSet">
   <option value="all">All sets</option>
-</select>
+</select><div id="itemSetProgress" class="qol-progress"></div>
 
 <label class="filter-label">Sort by</label>
 <select id="itemSort">
@@ -241,7 +241,7 @@ body.map-mode .layer-panel{max-height:75vh}
   <option value="desc">Descending</option>
 </select>
 
-<div class="notice">Your equipment inventory progress is stored separately from map-location progress.</div></div></aside><div><div class="status" id="itemCount">Waiting for database…</div><div class="item-list" id="itemList"></div></div></div></section>
+<div class="notice">Your equipment inventory progress is stored separately from map-location progress.</div></div></aside><div><div class="status" id="itemCount">Waiting for database…</div><div id="itemComparePanel" class="panelbody"></div><div class="item-list" id="itemList"></div></div></div></section>
 <section id="collectibles" class="hidden"><div class="toolbar"><div><h1>Collectibles</h1><div class="sub">Unique pickup occurrences, grouped by category for filtering—not merged into a single checklist entry.</div></div><div class="toolbar-actions"><button class="btn" id="collectExport">Export collectible progress</button></div></div><div class="metric-grid" id="collectMetrics"></div><div class="notice">Every pickup occurrence has its own map pin, ID, and completion state. Category icons group similar items visually without merging their records.</div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Collectible categories</h3></div><div class="panelbody"><input class="search" id="collectSearch" placeholder="Search categories…"><input class="search" id="collectLocationSearch" placeholder="Search individual items, locations or regions…"><label class="checkrow"><input type="checkbox" id="collectOnlyIncomplete"> Show only incomplete locations</label><div id="collectRegionProgress"></div><div id="collectCategoryList"></div></div></aside><div class="panel"><div class="panelhead"><h3 id="collectTitle">All collectibles</h3><span class="pill" id="collectCount">0 locations</span></div><div class="panelbody" id="collectList"><div class="empty">Loading collectible locations…</div></div></div></div></section>
 <section id="quests" class="hidden"><div class="toolbar"><div><h1>Quests & Progress</h1><div class="sub">Track NPC questlines, key steps, rewards, and missable progression points.</div></div><span class="pill" id="questStatus">Loading questlines…</span></div><div class="stats"><div class="stat"><b id="questlineTotal">0</b><small>Questlines</small></div><div class="stat"><b id="questStepsDone">0</b><small>Steps completed</small></div><div class="stat"><b id="questStepsTotal">0</b><small>Total steps</small></div><div class="stat"><b id="questCompletion">0%</b><small>Overall quest progress</small></div></div><div class="quest-layout"><aside class="panel"><div class="panelhead"><h3>Questlines</h3><span class="pill" id="questListCount">0</span></div><div class="panelbody"><input class="search" id="questSearch" placeholder="Search NPC or questline…"><div id="questList"><div class="empty">Loading questline data…</div></div></div></aside><div class="panel"><div class="panelhead"><h3 id="questDetailTitle">Select a questline</h3><span class="pill" id="questDetailProgress">—</span></div><div class="panelbody" id="questDetail"><div class="empty">Choose a questline to see its ordered steps.</div></div></div></div><div class="footnote">Questline data is loaded from a community-maintained Elden Ring guide dataset. Completion checkboxes are stored separately from collectible and equipment progress.</div></section>
 <section id="progress" class="hidden"><div class="toolbar"><div><h1>Progress Tracker</h1><div class="sub">A consolidated view of your exploration, discoveries, encounters, and quest progress.</div></div><div class="toolbar-actions"><button class="btn" id="progressExport">Export all progress</button></div></div><div class="stats" id="progressMetrics"><div class="stat"><b>—</b><small>Loading progress</small></div></div><div class="layout" style="margin-top:13px"><div class="panel"><div class="panelhead"><h3>Collectible Completion</h3><span class="pill" id="progressCollectibleTotal">0</span></div><div class="panelbody" id="progressCategories"><div class="empty">Loading collectible progress…</div></div></div><div class="panel"><div class="panelhead"><h3>Regional Overview & Milestones</h3></div><div class="panelbody"><div id="progressRegions"></div><h3 style="margin:16px 0 8px">Completion Milestones</h3><div id="progressMilestones"></div></div><div class="panelhead"><h3>World & Quest Progress</h3></div><div class="panelbody"><h3 style="margin-bottom:8px">Map Layers</h3><div id="progressLayers"></div><h3 style="margin:16px 0 8px">Questlines</h3><div id="progressQuestlines"></div></div></div></div><div class="footnote">Progress is saved automatically on this device. Clearing browser data or uninstalling the app may permanently erase your progress. Data is not synchronized across devices.</div></section>
@@ -421,6 +421,7 @@ const CATEGORY_REGISTRY=[
 ];
 let communityMapLoaded=false,communityMapLoading=false,leafletMap=null,markerGroup=null,poiGroup=null,activeTileLayer=null,activeTileMap=null,poiData=[],poiProgress=readStore('btll-poi-progress-v1',{});
 let DB=[],inventory=readStore(STORAGE.inventory,{}),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,activeMapCategories=null,activeCollectCategory='all';
+let selectedCompareItems=[];
 const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function readStore(k,fallback){
   try {
@@ -1392,6 +1393,13 @@ function itemTogetherMeta(x){
   const names=window.ERMap?.foundTogether?.(x.n)||[];
   return names.length?'<small>Found together with: '+names.map(esc).join(' · ')+'</small>':'';
 }
+function renderItemComparison(){
+ const panel=$('itemComparePanel');
+ const items=selectedCompareItems.map(key=>DB.find(item=>String(item.ix)===key)).filter(Boolean);
+ if(!items.length){panel.innerHTML='<div class="qol-progress"><small>Select up to two items with Compare to view their stats side by side.</small></div>';return;}
+ panel.innerHTML=`<div class="qol-progress"><div class="qol-inline"><strong>Equipment comparison</strong><button type="button" class="btn" id="clearItemComparison">Clear</button></div><div class="qol-compare">${items.map(item=>`<div><strong>${esc(item.n)}</strong><small>${esc(item.t||item.k)} · ${esc(item.g||'Base game')}</small></div>`).join('')}</div><div style="overflow-x:auto"><table><thead><tr><th>Attribute</th>${items.map(item=>`<th>${esc(item.n)}</th>`).join('')}</tr></thead><tbody>${[['Type',x=>x.t||x.k],['Weight',x=>x.w??'—'],['Requirements',x=>Array.isArray(x.q)?['STR','DEX','INT','FAI','ARC'].map((n,i)=>x.q[i]>0?n+' '+x.q[i]:null).filter(Boolean).join(' · ')||'None':'—'],['Scaling',x=>x.sc||'—'],['Poise',x=>x.p??'—'],['Guard Boost',x=>x.gb??'—'],['Found',x=>dbDone(x)?'Yes':'No'],['Set',x=>setsOf(x).join(', ')||'—']].map(([label,get])=>`<tr><th>${label}</th>${items.map(item=>`<td>${esc(get(item))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${items.length===1?'<small>Select one more item to compare side by side.</small>':''}</div>`;
+ $('clearItemComparison').onclick=()=>{selectedCompareItems=[];renderItems();};
+}
 function renderItems(){
   try{sessionStorage.setItem('erc-item-filters',JSON.stringify(Object.fromEntries(ITEM_FILTERS.map(id=>[id,$(id).value]))))}catch(e){}
   fillKinds();
@@ -1448,7 +1456,7 @@ function renderItems(){
     )||a.n.localeCompare(b.n);
   });
 
-  $('itemCount').textContent=
+  const setItems=setSelect.value==='all'?[]:DB.filter(x=>(Array.isArray(x.st)?x.st:(x.st?[x.st]:[])).includes(setSelect.value));const setDone=setItems.filter(dbDone).length;$('itemSetProgress').innerHTML=setSelect.value==='all'?'Select an equipment set to see its completion.':`<strong>${esc(setSelect.value)}</strong><small>${setDone}/${setItems.length} pieces found · ${setItems.length?Math.round(setDone/setItems.length*100):0}% complete</small><div class="progress-track"><span style="width:${setItems.length?setDone/setItems.length*100:0}%"></span></div>`;renderItemComparison();$('itemCount').textContent=
     `${rows.length.toLocaleString('en-US')} items · ${rows.filter(dbDone).length} marked found`;
 
   $('itemList').innerHTML=rows.slice(0,itemDisplayLimit).map(x=>
@@ -1462,7 +1470,7 @@ function renderItems(){
           <span class="tag">${x.g==='SOTE'?'SOTE':x.g==='Base'?'Base game':esc(x.g)}</span>
           ${setsOf(x).map(s=>`<button type="button" class="tag" data-set="${esc(s)}" title="Show the whole set">${esc(s)}</button>`).join('')}
         </div>
-        ${itemCombatMeta(x)}
+        <div class="qol-actions"><button type="button" class="btn" data-compare-item="${esc(x.ix)}">${selectedCompareItems.includes(String(x.ix))?"Remove comparison":"Compare"}</button></div>${itemCombatMeta(x)}
         <small>${esc(itemLocationText(x))}</small>
         ${itemTogetherMeta(x)}
       </div>
@@ -1523,6 +1531,7 @@ document.querySelectorAll('[data-item]').forEach(c=>
 }
 
 document.addEventListener('click',async event=>{
+  const compare=event.target.closest('[data-compare-item]');if(compare){const key=compare.dataset.compareItem;selectedCompareItems=selectedCompareItems.includes(key)?selectedCompareItems.filter(x=>x!==key):selectedCompareItems.length<2?[...selectedCompareItems,key]:[selectedCompareItems[1],key];renderItems();return;}
   const trigger=event.target.closest('[data-upgrade-item]');
   if(!trigger)return;
   const item=DB.find(x=>String(x.ix)===trigger.dataset.upgradeItem);
