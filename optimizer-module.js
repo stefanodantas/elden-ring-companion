@@ -412,7 +412,7 @@ const factory = new Function(
           tg,
           openUpgradeItem(itemName) {
             const item = DB.find(entry =>
-              entry.k === 'weapon' &&
+              (entry.k === 'weapon' || entry.k === 'shield') &&
               entry.n === String(itemName)
             );
             if (!item || !WCX[item.ix]) return false;
