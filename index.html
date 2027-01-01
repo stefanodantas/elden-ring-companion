@@ -1423,7 +1423,8 @@ function renderItems(){
     `<article class="item">
       <div class="ico">${({weapon:'⚔️',armor:'🛡️',talisman:'💍',spell:'✨',ash:'🔥',shield:'🛡️',cookbook:'📖'})[dbKind(x)]||'✦'}</div>
       <div style="min-width:0;flex:1">
-        <button type="button" class="item-name-link" data-encyclopedia-item="${esc(x.ix)}" title="Open in Encyclopedia"><b>${esc(x.n)}</b></button>
+        <b class="item-name-text">${esc(x.n)}</b>
+        ${dbKind(x)==='weapon'?'<button type="button" class="btn item-upgrade-link" data-upgrade-item="${esc(x.ix)}" title="View weapon upgrades">⬆ View upgrades</button>':''}
         <div>
           <span class="tag">${esc(x.t||x.k)}</span>
           <span class="tag">${x.g==='SOTE'?'SOTE':x.g==='Base'?'Base game':esc(x.g)}</span>
@@ -1490,16 +1491,16 @@ document.querySelectorAll('[data-item]').forEach(c=>
 }
 
 document.addEventListener('click',async event=>{
-  const trigger=event.target.closest('[data-encyclopedia-item]');
+  const trigger=event.target.closest('[data-upgrade-item]');
   if(!trigger)return;
-  const item=DB.find(x=>String(x.ix)===trigger.dataset.encyclopediaItem);
-  if(!item)return;
-  switchTab('encyclopedia');
+  const item=DB.find(x=>String(x.ix)===trigger.dataset.upgradeItem);
+  if(!item||item.k!=='weapon')return;
+  switchTab('optimizer',4);
   try{
-    await window.EREncyclopedia.ready;
-    window.EREncyclopedia.openItem(item);
+    await window.loadNativeOptimizer(activeCharacterIndex,getCharacterNames());
+    window.EROptimizer.openUpgradeItem(item.n);
   }catch(error){
-    console.error('Could not open this item in the Encyclopedia:',error);
+    console.error('Could not open this weapon in Upgrades:',error);
   }
 });
 function renderCollectibles(){const q=$('collectSearch').value.toLowerCase(),cats=CATEGORY_REGISTRY.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));$('collectCategoryList').innerHTML=`<label class="checkrow"><input type="radio" name="collectCat" value="all" ${activeCollectCategory==='all'?'checked':''}> All categories</label>`+cats.map(c=>`<label class="checkrow"><input type="radio" name="collectCat" value="${c.id}" ${activeCollectCategory===c.id?'checked':''}> ${c.icon} ${esc(c.name)}</label>`).join('');document.querySelectorAll('[name="collectCat"]').forEach(c=>c.addEventListener('change',()=>{activeCollectCategory=c.value;renderCollectibles()}));const rows=locations.filter(x=>(activeCollectCategory==='all'||x.category===activeCollectCategory));$('collectTitle').textContent=activeCollectCategory==='all'?'All collectibles':cat(activeCollectCategory).name;$('collectCount').textContent=rows.length+' individual locations';$('collectList').innerHTML=rows.length?rows.map(locationRow).join(''):'<div class="empty">No locations in this category.</div>';$('collectList').querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked)));const total=locations.length,done=locations.filter(isLocDone).length;$('collectMetrics').innerHTML=[['Individual locations',total],['Completed',done],['Completion',total?Math.round(done/total*100)+'%':'—']].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('')}
