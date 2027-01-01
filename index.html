@@ -1239,7 +1239,12 @@ function renderQuestDetail(){
   $('questDetail').querySelector('[data-reset-questline]')?.addEventListener('click',()=>resetQuestlineProgress(quest.id));
   $('questDetail').querySelector('[data-next-quest-step]')?.addEventListener('click',()=>{
     const nextIndex=(quest.steps||[]).findIndex((step,index)=>!questStepDone(quest.id,index));
-    const row=$('questDetail').querySelector(`[data-quest-step-row="${nextIndex}"]`);
+    let row=$('questDetail').querySelector(`[data-quest-step-row="${nextIndex}"]`);
+    if(!row&&missableOnly){
+      $('questFilter').value='all';
+      renderQuestDetail();
+      row=$('questDetail').querySelector(`[data-quest-step-row="${nextIndex}"]`);
+    }
     if(row){row.scrollIntoView({behavior:'smooth',block:'center'});row.querySelector('[data-quest-step]')?.focus({preventScroll:true});}
     else if(onlyIncomplete){$('questOnlyIncomplete').checked=true;renderQuestDetail();}
   });
