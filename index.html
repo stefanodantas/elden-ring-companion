@@ -423,7 +423,7 @@ const CATEGORY_REGISTRY=[
  {id:'cookbook',name:'Cookbooks & Recipes',icon:'📖',group:'Crafting & upgrades'}
 ];
 let communityMapLoaded=false,communityMapLoading=false,leafletMap=null,markerGroup=null,poiGroup=null,activeTileLayer=null,activeTileMap=null,poiData=[],poiProgress=readStore('btll-poi-progress-v1',{});
-let DB=[],inventory=readStore(STORAGE.inventory,{}),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,activeMapCategories=null,activeCollectCategory='all';
+let DB=[],inventory=readStore(STORAGE.inventory,{}),locationProgress=readStore(STORAGE.locations,{}),locations=readStore(STORAGE.dataset,[]),questProgress=readStore('btll-quest-progress-v1',{}),questlines=[],selectedQuestId=null,questListExpanded=false,activeMapCategories=null,activeCollectCategory='all';
 let selectedCompareItems=[];
 const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function readStore(k,fallback){
@@ -1231,22 +1231,32 @@ function renderQuestlines(){
     return a.name.localeCompare(b.name);
   });
 
-  // Keep every matching questline selectable; only its detail panel is expanded.
   if(selectedQuestId&&!rows.some(quest=>quest.id===selectedQuestId)){
     selectedQuestId=rows[0]?.id||null;
+    questListExpanded=false;
   }else if(!selectedQuestId&&rows.length){
     selectedQuestId=rows[0].id;
   }
 
+  const selected=rows.find(quest=>quest.id===selectedQuestId);
+  const visibleRows=questListExpanded||!selected?rows:(selected?[selected]:rows);
   $('questListCount').textContent=rows.length;
-  $('questList').innerHTML=rows.map(quest=>{
+  $('questList').innerHTML=visibleRows.map(quest=>{
     const progress=questProgressStats(quest);
     return `<button type="button" class="quest-choice ${selectedQuestId===quest.id?'active':''}" data-quest="${esc(quest.id)}" aria-pressed="${selectedQuestId===quest.id}"><strong>${esc(quest.name)}</strong><small>${progress.done}/${progress.total} steps · ${progress.pct}%</small><div class="quest-mini"><span style="width:${progress.pct}%"></span></div></button>`;
   }).join('')||'<div class="empty">No matching questlines. Clear the search or change the filter to see more questlines.</div>';
+  if(rows.length>1){
+    $('questList').innerHTML+=`<button type="button" class="btn" data-toggle-quest-list style="width:100%;margin-top:8px">${questListExpanded?'Show selected questline only':'Change questline · '+rows.length+' available'}</button>`;
+  }
   $('questList').querySelectorAll('[data-quest]').forEach(button=>button.addEventListener('click',()=>{
     selectedQuestId=button.dataset.quest;
+    questListExpanded=false;
     renderQuestlines();
   }));
+  $('questList').querySelector('[data-toggle-quest-list]')?.addEventListener('click',()=>{
+    questListExpanded=!questListExpanded;
+    renderQuestlines();
+  });
   if(selectedQuestId)renderQuestDetail();
   else{
     $('questDetailTitle').textContent='Select a questline';
