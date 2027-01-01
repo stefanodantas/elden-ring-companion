@@ -1518,8 +1518,26 @@ document.addEventListener('click',async event=>{
     console.error('Could not open this weapon in Upgrades:',error);
   }
 });
-function renderCollectibles(){const q=$('collectSearch').value.toLowerCase(),cats=CATEGORY_REGISTRY.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));$('collectCategoryList').innerHTML=`<label class="checkrow"><input type="radio" name="collectCat" value="all" ${activeCollectCategory==='all'?'checked':''}> All categories</label>`+cats.map(c=>`<label class="checkrow"><input type="radio" name="collectCat" value="${c.id}" ${activeCollectCategory===c.id?'checked':''}> ${c.icon} ${esc(c.name)}</label>`).join('');document.querySelectorAll('[name="collectCat"]').forEach(c=>c.addEventListener('change',()=>{activeCollectCategory=c.value;renderCollectibles()}));const rows=locations.filter(x=>(activeCollectCategory==='all'||x.category===activeCollectCategory));$('collectTitle').textContent=activeCollectCategory==='all'?'All collectibles':cat(activeCollectCategory).name;$('collectCount').textContent=rows.length+' individual locations';$('collectList').innerHTML=rows.length?rows.map(locationRow).join(''):'<div class="empty">No locations in this category.</div>';$('collectList').querySelectorAll('[data-toggle-location]').forEach(c=>c.addEventListener('change',()=>saveLoc(c.dataset.toggleLocation,c.checked)));const total=locations.length,done=locations.filter(isLocDone).length;$('collectMetrics').innerHTML=[['Individual locations',total],['Completed',done],['Completion',total?Math.round(done/total*100)+'%':'—']].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('')}
-['mapSearch','mapLayer','mapGame','mapRegion','mapCompletion','showNpcs','showBosses','mapHideCompleted'].forEach(id=>$(id).addEventListener(id==='mapSearch'?'input':'change',renderMap));$('mapSearchPrev').addEventListener('click',()=>cycleMapSearch(-1));$('mapSearchNext').addEventListener('click',()=>cycleMapSearch(1));$('collectSearch').addEventListener('input',renderCollectibles);$('questSearch').addEventListener('input',renderQuestlines);['itemSearch','itemKind','itemGame','itemFound','itemSet','itemSort','itemSortDirection'].forEach(id=>
+function renderCollectibles(){
+ const categoryQuery=$('collectSearch').value.trim().toLowerCase();
+ const query=$('collectLocationSearch').value.trim().toLowerCase();
+ const onlyIncomplete=$('collectOnlyIncomplete').checked;
+ const cats=CATEGORY_REGISTRY.filter(c=>c.name.toLowerCase().includes(categoryQuery)||c.group.toLowerCase().includes(categoryQuery));
+ $('collectCategoryList').innerHTML=`<label class="checkrow"><input type="radio" name="collectCat" value="all" ${activeCollectCategory==='all'?'checked':''}> All categories</label>`+cats.map(c=>`<label class="checkrow"><input type="radio" name="collectCat" value="${c.id}" ${activeCollectCategory===c.id?'checked':''}> ${c.icon} ${esc(c.name)}</label>`).join('');
+ document.querySelectorAll('[name="collectCat"]').forEach(control=>control.addEventListener('change',()=>{activeCollectCategory=control.value;renderCollectibles()}));
+ let rows=locations.filter(x=>(activeCollectCategory==='all'||x.category===activeCollectCategory)&&(!onlyIncomplete||!isLocDone(x))&&(!query||[x.name,x.location,x.region,cat(x.category).name].join(' ').toLowerCase().includes(query)));
+ $('collectTitle').textContent=activeCollectCategory==='all'?'All collectibles':cat(activeCollectCategory).name;
+ $('collectCount').textContent=rows.length+' individual locations';
+ $('collectList').innerHTML=rows.length?rows.map(locationRow).join(''):'<div class="empty">No locations match these filters.</div>';
+ $('collectList').querySelectorAll('[data-toggle-location]').forEach(control=>control.addEventListener('change',()=>saveLoc(control.dataset.toggleLocation,control.checked)));
+ $('collectList').querySelectorAll('[data-focus-location]').forEach(button=>button.addEventListener('click',()=>focusLocation(button.dataset.focusLocation)));
+ const total=locations.length,done=locations.filter(isLocDone).length;
+ $('collectMetrics').innerHTML=[['Individual locations',total],['Completed',done],['Completion',total?Math.round(done/total*100)+'%':'—'],['Remaining',total-done]].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('');
+ const regions=[...new Set(locations.map(x=>x.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $('collectRegionProgress').innerHTML='<h3>Region completion</h3>'+regions.map(region=>{const list=locations.filter(x=>x.region===region),complete=list.filter(isLocDone).length,pct=list.length?Math.round(complete/list.length*100):0;return `<div class="qol-progress"><div class="qol-inline"><strong>${esc(region)}</strong><span>${complete}/${list.length} · ${pct}%</span></div><div class="progress-track"><span style="width:${pct}%"></span></div></div>`}).join('');
+}
+
+['mapSearch','mapLayer','mapGame','mapRegion','mapCompletion','showNpcs','showBosses','mapHideCompleted'].forEach(id=>$(id).addEventListener(id==='mapSearch'?'input':'change',renderMap));$('mapSearchPrev').addEventListener('click',()=>cycleMapSearch(-1));$('mapSearchNext').addEventListener('click',()=>cycleMapSearch(1));['collectSearch','collectLocationSearch'].forEach(id=>$(id).addEventListener('input',renderCollectibles));$('collectOnlyIncomplete').addEventListener('change',renderCollectibles);$('questSearch').addEventListener('input',renderQuestlines);['itemSearch','itemKind','itemGame','itemFound','itemSet','itemSort','itemSortDirection'].forEach(id=>
   $(id).addEventListener(id==='itemSearch'?'input':'change',()=>{
     itemDisplayLimit=50;
     renderItems();
