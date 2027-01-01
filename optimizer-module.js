@@ -410,6 +410,22 @@ const factory = new Function(
           uFilter,
           rUp,
           tg,
+          openUpgradeItem(itemName) {
+            const item = DB.find(entry =>
+              entry.k === 'weapon' &&
+              entry.n === String(itemName)
+            );
+            if (!item || !WCX[item.ix]) return false;
+            U.w = item.ix;
+            U.a = null;
+            U.l = null;
+            U.th = false;
+            const search = root.getElementById('uq');
+            if (search) search.value = item.n;
+            tab(4);
+            uFilter();
+            return true;
+          },
           own,
           wset,
           wash,
