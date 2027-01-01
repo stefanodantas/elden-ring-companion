@@ -257,12 +257,14 @@
     control.onAdd = () => {
       const el = L.DomUtil.create('details', 'layer-panel');
       const names = ['Sites of Grace','Spiritsprings','Evergaols','Imp Statues','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED).filter(n => !['Map Fragments','Whetblades','Sacred Tears'].includes(n))];
-      el.innerHTML = '<summary>☰ Layers</summary><input type="search" placeholder="Search the map">' +
+      el.innerHTML = '<summary>☰ Layers</summary><input type="search" aria-label="Search map markers" title="Search items, NPCs, bosses and locations" placeholder="Search items, NPCs, bosses or locations…">' +
         names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${ICON[n]} ${n}</label>`).join('') +
         '<button type="button">Download map for offline use</button><small></small>';
       el.querySelector('[type=search]').oninput = e => {
-        query = e.target.value.trim().toLowerCase(); draw();
-        $('mapSearch').value = e.target.value; $('mapSearch').dispatchEvent(new Event('input'));
+        query = e.target.value.trim().toLowerCase();
+        $('mapSearch').value = e.target.value;
+        $('mapSearch').dispatchEvent(new Event('input'));
+        draw();
       };
       el.querySelectorAll(':scope > label > [type=checkbox]').forEach(c => c.onchange = () => { c.checked ? on.add(c.value) : on.delete(c.value); draw(); });
       el.querySelector('button').onclick = e => download(e.target, el.querySelector('small'));
