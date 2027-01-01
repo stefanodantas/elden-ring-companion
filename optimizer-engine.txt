@@ -595,7 +595,7 @@ const GRP={radahn:{hp:15,fp:15,sta:15},morgott:{hp:25}};
 const stt=(tb,lv,k)=>{const v=tb[Math.min(99,Math.max(1,lv))-1],p=eqi().reduce((s,x)=>s+(x[k]||0),0)+((GRP[S.gr]||{})[k]||0);return{v,p,t:Math.round(v*(1+p/100))}};
 function load(skipArmor){const E=eqi().filter(x=>!(skipArmor&&SK.includes(x.k))),lb=eqi().reduce((s,x)=>s+(x.lb||0),0);return{max:curve(att().t.END)*(1+lb/100),used:E.reduce((s,x)=>s+(x.w||0),0),lb}}
 function miss(x,th){const A=att().t,v=[A.STR,A.DEX,A.INT,A.FAI,A.ARC];if(th)v[0]=Math.floor(v[0]*1.5);return x.q.map((q,i)=>q>v[i]?AT[i]+" "+q+" (you "+v[i]+")":"").filter(Boolean)}
-function badge(x,th){if(x.k!="weapon"&&x.k!="shield")return"";const m=miss(x,th);return m.length?`<small class="bad">✗ Cannot equip. Needs ${m.join(", ")}</small>`:`<small class="ok">✓ You can equip this${th?" (two-handed)":""}</small>`}
+function badge(x,th){if(x.k!="weapon"&&x.k!="shield")return"";const m=miss(x,th),requirements=reqT(x);return m.length?`<small class="bad">✗ Cannot equip. Needs ${m.join(", ")}${requirements}</small>`:`<small class="ok">✓ Requirements met${th?" (two-handed)":""}${requirements}</small>`}
 const reqT=x=>{const r=x.q.map((q,i)=>q?AT[i]+" "+q:"").filter(Boolean);return r.length?" · Req "+r.join("/"):""};
 
 const STAT=["str","dex","int","fai","arc"],AFF={"-1":"Unique",0:"Standard",1:"Heavy",2:"Keen",3:"Quality",4:"Fire",5:"Flame Art",6:"Lightning",7:"Sacred",8:"Magic",9:"Cold",10:"Poison",11:"Blood",12:"Occult"};
