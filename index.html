@@ -808,7 +808,7 @@ function poiVisible(p){
  return p.layer===layer&&
   (p.kind==='npc'?$('showNpcs').checked:$('showBosses').checked)&&
   (game==='all'||(game==='SOTE'&&p.layer==='M10')||(game==='Base'&&p.layer!=='M10'))&&
-  (completion==='all'||(completion==='done'?isPoiDone(p):!isPoiDone(p)))&&
+  (completion==='all'||(completion==='done'?isPoiDone(p):!isPoiDone(p)))&&(!$('mapHideCompleted')?.checked||!isPoiDone(p))&&
   (!q||p.name.toLowerCase().includes(q)||p.region.toLowerCase().includes(q)||p.kind.includes(q));
 }
 function loadPoiData(data){
