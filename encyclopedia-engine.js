@@ -64,6 +64,7 @@
       if (item.k === 'weapon' || item.k === 'shield') {
         fields.push(['Attribute scaling', item.sc || '—']);
         fields.push(['Upgrade level', '+0']);
+        fields.push(['Note', 'Weapon and shield requirements, weight and scaling are shown at +0.']);
       } else if (item.sc) {
         fields.push(['Attribute scaling', item.sc]);
       }
