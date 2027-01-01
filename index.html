@@ -1121,9 +1121,15 @@ function exportCollectibleProgress(){
 
 function exportProgress(){
   const characterNames = getCharacterNames();
+  let mapLayerProgress = {};
+  try {
+    mapLayerProgress = JSON.parse(localStorage.getItem(`erc-character-${activeCharacterIndex}-map-found-v1`) || '{}');
+  } catch(error) {
+    console.warn('Map layer completion data could not be read for export:', error);
+  }
 
   const payload = {
-    schemaVersion: 4,
+    schemaVersion: 5,
     coordinateSystem: 'ERDB-MASTER-10496',
     exportedAt: new Date().toISOString(),
     characterIndex: activeCharacterIndex,
@@ -1132,6 +1138,7 @@ function exportProgress(){
     locationProgress,
     questProgress,
     poiProgress,
+    mapLayerProgress,
     locations
   };
 
