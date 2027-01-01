@@ -17,7 +17,7 @@ The `db_full.json` Collectible Database and the embedded `DB` in `optimizer-engi
 - File: `backend/db/data/weapon_stats_generated.go`
 - Underlying source exports: Regulation 1.17 `EquipParamWeapon.csv`, `ReinforceParamWeapon.csv`, and `SpEffectParam.csv` (the generator records the SHA-256 hashes in the generated file header).
 
-Updated fields: base weight, attribute requirements, base attack values by damage type, critical multiplier, and base guard boost. The update covers 486 of 487 weapon/shield entries with an unambiguous item-ID mapping. `Sacred Butchering Knife` has no reliable one-to-one row mapping in that source and was deliberately left unchanged.
+Updated fields: base weight, attribute requirements, base attack values by damage type, critical multiplier, and base guard boost. The update covers 487 of 487 weapon/shield entries with an unambiguous item-ID mapping. The app's legacy `Sacred Butchering Knife` label was matched to the source's `Butchering Knife` item ID (`0x00E6B680`) and updated.
 
 The `gb` field is the **base/unupgraded** guard-boost value. Upgrade-level values are derived separately by the game's reinforcement parameters; for example, the Brass Shield's base value remains 61 while its +22 value is 72. The database does not store the +22 value in the base field.
 
