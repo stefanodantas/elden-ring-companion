@@ -50,10 +50,27 @@
       mapItemIndex = new Map();
       for (const item of (window.ER_DATA?.items || [])) {
         const key = norm(item[0]).replace(/^ash of war /, '');
-        if (!mapItemIndex.has(key)) mapItemIndex.set(key, item);
+        if (!mapItemIndex.has(key)) mapItemIndex.set(key, []);
+        mapItemIndex.get(key).push(item);
       }
     }
-    return mapItemIndex.get(norm(entry.n).replace(/^ash of war /, '')) || null;
+    const candidates = mapItemIndex.get(norm(entry.n).replace(/^ash of war /, '')) || [];
+    if (!candidates.length) return null;
+    const categoryForEntry = {
+      'Weapons':'weapon', 'Shields':'shield', 'Armor':'armor',
+      'Talismans':'talisman', 'Sorceries':'sorcery', 'Incantations':'incant',
+      'Ashes of War':'ash', 'Spirit Ashes':'spirit', 'Crystal Tears':'tear',
+      'Great Runes':'key', 'Whetblades':'key', 'Cookbooks':'book',
+      'Bell Bearings':'key', 'Ammunition':'ammo', 'Multiplayer':'key',
+      'Consumables':'consumable', 'Materials':'material',
+      'Upgrade Materials':'upgrades'
+    };
+    const expectedCategory = categoryForEntry[entry.c];
+    const matching = expectedCategory
+      ? candidates.filter(item => window.ER_DATA?.cats?.[item[1]]?.id === expectedCategory)
+      : candidates;
+    if (!matching.length) return candidates.length === 1 ? candidates[0] : null;
+    return matching.find(item => Number(item[3] || 0) === Number(entry.dlc || 0)) || matching[0];
   }
   function fieldsFor(entry) {
     if (cache.has(entry._key)) return cache.get(entry._key);
