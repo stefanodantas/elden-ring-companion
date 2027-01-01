@@ -5,9 +5,9 @@
   root.innerHTML = `<div class="toolbar"><div><h1>Encyclopedia</h1><div class="sub" id="encCount">Loading…</div></div></div>
     <div class="enc-bar"><input type="search" id="encSearch" placeholder="Search names and acquisition details"><select id="encCat"><option value="">All categories</option></select>
     <select id="encGame"><option value="">Base game and DLC</option><option value="0">Base game</option><option value="1">Shadow of the Erdtree</option><option value="2">Tarnished Edition</option></select></div>
-    <div id="encList"></div><button class="btn" id="encMore" hidden>Show more</button>`;
+    <div class="enc-bar"><button class="btn" id="encShowFavorites" type="button">Favorites</button><button class="btn" id="encShowRecent" type="button">Recently viewed</button><button class="btn" id="encShowAll" type="button">All entries</button></div><div id="encList"></div><button class="btn" id="encMore" hidden>Show more</button>`;
   const el = id => document.getElementById(id);
-  let all = [], limit = 50, exactName = null;
+  let all = [], limit = 50, exactName = null, quickMode = null;\n  const storageKey = type => "erc-character-" + activeCharacterIndex + "-" + type + "-v1";\n  const readNames = type => { try { const value=JSON.parse(localStorage.getItem(storageKey(type))||"[]"); return Array.isArray(value)?value.filter(x=>typeof x==="string"):[]; } catch { return []; } };\n  const writeNames = (type, values) => { try { localStorage.setItem(storageKey(type),JSON.stringify(values)); } catch(error) { console.warn("Could not save Encyclopedia shortcuts.",error); } };\n  let favorites=readNames("encyclopedia-favorites"), recent=readNames("encyclopedia-recent");
   const cache = new Map();
   const node = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -77,8 +77,8 @@
   }
   function render() {
     const q = el('encSearch').value.trim().toLowerCase(), cat = el('encCat').value, game = el('encGame').value;
-    const rows = all.filter(e => (!cat || e.c === cat) && (game === '' || String(e.dlc) === game) && (!exactName || e.n === exactName) && (!q || searchText(e).includes(q)));
-    el('encCount').textContent = `${rows.length.toLocaleString('en-US')} entries`;
+    const sourceRows = quickMode==='favorites'?all.filter(e=>favorites.includes(e._key)):quickMode==='recent'?recent.map(key=>all.find(e=>e._key===key)).filter(Boolean):all;\n    const rows = sourceRows.filter(e => (!cat || e.c === cat) && (game === '' || String(e.dlc) === game) && (!exactName || e.n === exactName) && (!q || searchText(e).includes(q)));
+    el('encCount').textContent = `${rows.length.toLocaleString('en-US')} ${quickMode==='favorites'?'favorites':quickMode==='recent'?'recent entries':'entries'}`;
     el('encList').replaceChildren(...rows.slice(0, limit).map(e => {
       const d = document.createElement('details'), head = node('summary', e.n);
       d.className = 'enc-entry';
@@ -93,7 +93,7 @@
         link.onclick = event => { event.preventDefault(); window.ERMap.show(hits); };
         head.append(link);
       }
-      const item = matchingDbItem(e);
+      const item = matchingDbItem(e);\n      const favorite=node('button',favorites.includes(e._key)?'★ Favorite':'☆ Favorite');favorite.type='button';favorite.className='btn enc-map';favorite.onclick=event=>{event.preventDefault();favorites=favorites.includes(e._key)?favorites.filter(key=>key!==e._key):[e._key,...favorites];writeNames('encyclopedia-favorites',favorites);favorite.textContent=favorites.includes(e._key)?'★ Favorite':'☆ Favorite';if(quickMode==='favorites')render();};head.append(favorite);
       if (item && (item.k === 'weapon' || item.k === 'shield')) {
         const upgrade = node('button', '⬆ Upgrades');
         upgrade.type = 'button'; upgrade.className = 'btn enc-map';
@@ -111,17 +111,20 @@
       }
       d.append(head);
       d.addEventListener('toggle', () => {
-        if (d.open && d.childElementCount === 1) fieldsFor(e).forEach(([key, value]) => {
-          const p = document.createElement('p');
-          p.append(node('b', key + ': '), document.createTextNode(String(value ?? '')));
-          d.append(p);
-        });
+        if(d.open){recent=[e._key,...recent.filter(key=>key!==e._key)].slice(0,20);writeNames('encyclopedia-recent',recent);}
+        if(d.open&&d.childElementCount===1){
+          const status=node('p',item?(dbDone(item)?'Progress: Found in your inventory':'Progress: Not found yet'):'Progress: No Collectible Database checklist record');status.className='enc-progress-status';d.append(status);
+          const related=[];
+          if(item){const sets=Array.isArray(item.st)?item.st:item.st?[item.st]:[];const together=window.ERMap?.foundTogether?.(item.n)||[];DB.filter(candidate=>candidate!==item&&((sets.length&&sets.some(set=>(Array.isArray(candidate.st)?candidate.st:candidate.st?[candidate.st]:[]).includes(set)))||together.some(name=>norm(name)===norm(candidate.n)))).slice(0,8).forEach(candidate=>related.push(candidate));}
+          if(related.length){const box=node('div','Related items');box.className='enc-related';d.append(box);related.forEach(candidate=>{const button=node('button',candidate.n);button.type='button';button.className='btn enc-map';button.onclick=()=>openItem(candidate);box.append(button);});}
+          fieldsFor(e).forEach(([key,value])=>{const p=document.createElement('p');p.append(node('b',key+': '),document.createTextNode(String(value??'')));d.append(p);});
+        }
       });
       return d;
     }));
     el('encMore').hidden = rows.length <= limit;
   }
-  for (const id of ['encSearch', 'encCat', 'encGame']) el(id).addEventListener('input', () => { exactName = null; limit = 50; render(); });
+  for (const id of ['encSearch', 'encCat', 'encGame']) el(id).addEventListener('input', () => { exactName = null; limit = 50; render(); });\n  el('encShowFavorites').onclick=()=>{quickMode='favorites';exactName=null;render();};\n  el('encShowRecent').onclick=()=>{quickMode='recent';exactName=null;render();};\n  el('encShowAll').onclick=()=>{quickMode=null;exactName=null;render();};\n  window.addEventListener('erc:character-changed',()=>{favorites=readNames('encyclopedia-favorites');recent=readNames('encyclopedia-recent');quickMode=null;render();});
   function refresh() { cache.clear(); mapItemIndex = null; render(); }
   window.addEventListener('erc:map-ready', refresh);
   window.addEventListener('erc:db-ready', refresh);
@@ -151,7 +154,7 @@
       entry = {n: item.n, c: category, dlc: game, f: [], _key: 'db-item|' + String(item.ix)};
       all.push(entry);
     }
-    exactName = item.n;
+    quickMode=null;exactName = item.n;
     el('encSearch').value = item.n;
     el('encCat').value = category;
     el('encGame').value = String(game);
