@@ -74,5 +74,5 @@ function fillKinds() {
       renderItems();
       updateSummary();
     }, 0);
-  }, true);;
+  }, true);
 })();
