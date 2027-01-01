@@ -54,6 +54,20 @@
     if (together.length) fields.push(['Found together with', together.join(', ')]);
     const sets = Array.isArray(item?.st) ? item.st : item?.st ? [item.st] : [];
     if (sets.length) fields.push(['Set', sets.join(', ')]);
+    if (item && ['weapon', 'shield', 'head', 'chest', 'arms', 'legs', 'talisman'].includes(item.k)) {
+      const statNames = ['STR', 'DEX', 'INT', 'FAI', 'ARC'];
+      const requirements = Array.isArray(item.q)
+        ? item.q.map((value, index) => Number(value) > 0 ? statNames[index] + ' ' + value : null).filter(Boolean)
+        : [];
+      fields.push(['Requirements', requirements.join(' · ') || 'None']);
+      fields.push(['Weight', item.w !== undefined && item.w !== null ? String(item.w) : '—']);
+      if (item.k === 'weapon' || item.k === 'shield') {
+        fields.push(['Attribute scaling', item.sc || '—']);
+        fields.push(['Upgrade level', '+0']);
+      } else if (item.sc) {
+        fields.push(['Attribute scaling', item.sc]);
+      }
+    }
     cache.set(entry._key, fields);
     return fields;
   }
@@ -77,6 +91,22 @@
         link.type = 'button'; link.className = 'btn enc-map';
         link.onclick = event => { event.preventDefault(); window.ERMap.show(hits); };
         head.append(link);
+      }
+      const item = matchingDbItem(e);
+      if (item && (item.k === 'weapon' || item.k === 'shield')) {
+        const upgrade = node('button', '⬆ Upgrades');
+        upgrade.type = 'button'; upgrade.className = 'btn enc-map';
+        upgrade.onclick = async event => {
+          event.preventDefault();
+          switchTab('optimizer', 4);
+          try {
+            await window.loadNativeOptimizer(activeCharacterIndex, getCharacterNames());
+            window.EROptimizer.openUpgradeItem(item.n);
+          } catch (error) {
+            console.error('Could not open this item in Upgrades:', error);
+          }
+        };
+        head.append(upgrade);
       }
       d.append(head);
       d.addEventListener('toggle', () => {
