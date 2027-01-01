@@ -9,7 +9,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v208';
+const VERSION = 'erc-v209';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
