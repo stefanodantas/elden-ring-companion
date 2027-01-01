@@ -5,7 +5,7 @@
 - Target: Elden Ring Regulation **1.17.3** (the uploaded regulation file's internal version field was `11730034`).
 - The official 1.17.2 notes state that the update contains bug fixes and no additional content; the official 1.17 notes are therefore the relevant equipment balance baseline.
 - Official patch notes:
-  - https://en.bandainamco.eu/elden-ring/news/elden-ring-patch-notes-version-117
+  - https://en.bandainamcoent.eu/elden-ring/news/elden-ring-patch-notes-version-117
   - https://en.bandainamco.eu/elden-ring/news/elden-ring-patch-notes-version-1172
 
 ## Weapons and shields
