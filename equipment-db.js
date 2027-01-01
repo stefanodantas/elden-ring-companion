@@ -34,23 +34,45 @@ function fillKinds() {
     $('itemSet').value = tag.dataset.set; renderItems();
   });
 
+  // Capture the checkbox change before the standard handler rerenders the list.
+  // Keep confirm() synchronous within the user's interaction; browsers may block
+  // confirmation dialogs scheduled later with setTimeout.
   $('itemList').addEventListener('change', event => {
     const input = event.target.closest('[data-item]');
     if (!input || !input.checked) return;
+
     const item = DB.find(x => String(x.ix) === input.dataset.item);
     if (!item) return;
-    // Let the standard handler save the clicked item first.
+
+    const rest = together(item).filter(x =>
+      String(x.ix) !== String(item.ix) && !dbDone(x)
+    );
+    const confirmed = rest.length > 0 && confirm(
+      `${item.tg} is obtained together. Also mark these as found?\n\n${rest.map(x => x.n).join('\n')}`
+    );
+
+    // The normal checkbox handler saves the selected item after this capture
+    // listener. Apply additional selections afterward using the latest inventory.
     setTimeout(() => {
-      const extra = new Set(), rest = together(item).filter(x => !dbDone(x));
-      if (rest.length && confirm(`${item.tg} is obtained together. Also mark these as found?\n\n${rest.map(x => x.n).join('\n')}`)) rest.forEach(x => extra.add(x));
-      if (box.checked) [item, ...extra].forEach(x => { const a = altered(x); if (a && !dbDone(a)) extra.add(a); });
+      const extra = new Set(confirmed ? rest : []);
+      if (box.checked) {
+        [item, ...extra].forEach(x => {
+          const a = altered(x);
+          if (a && !dbDone(a)) extra.add(a);
+        });
+      }
       if (!extra.size) return;
+
       const next = {...inventory};
-      extra.forEach(x => next[x.ix] = true);
+      extra.forEach(x => { next[x.ix] = true; });
       if (!writeStore(STORAGE.inventory, next)) return;
+
       inventory = next;
-      window.dispatchEvent(new CustomEvent('erc:companion-inventory', {detail:{characterIndex:activeCharacterIndex, inventory:{...inventory}}}));
-      renderItems(); updateSummary();
-    });
-  });
+      window.dispatchEvent(new CustomEvent('erc:companion-inventory', {
+        detail: {characterIndex:activeCharacterIndex, inventory:{...inventory}}
+      }));
+      renderItems();
+      updateSummary();
+    }, 0);
+  }, true);
 })();
