@@ -136,6 +136,14 @@
 
   function find(name, category) {
     if (!data) return [];
+    const requestedItem = category && typeof category === 'object' ? category : null;
+    const expectedCategory = requestedItem ? ({
+      weapon:'weapon', shield:'shield', head:'armor', chest:'armor',
+      arms:'armor', legs:'armor', talisman:'talisman', ash:'ash',
+      spell:/incantation/i.test(requestedItem.t || '')?'incant':'sorcery',
+      cookbook:'book'
+    })[requestedItem.k] : null;
+    if (requestedItem && !expectedCategory) return [];
     const n = norm(name), hits = [];
     const add = (map, r, label, itemIndex) => hits.push({map, x:r[0], y:r[1], label, ...(itemIndex === undefined ? {} : {itemIndex})});
     const seenItems = new Set();
@@ -144,13 +152,14 @@
         const itemIndex = Number(entry[0]);
         const item = data.items[itemIndex];
         if (!item || isRunePickup(item) || norm(item[0]) !== n || !isValidItemMarker(item, r[3])) continue;
+        if (requestedItem && data.cats[item[1]]?.id !== expectedCategory) continue;
         const key = `${map}|${Number(r[0]).toFixed(1)}|${Number(r[1]).toFixed(1)}|${itemIndex}`;
         if (seenItems.has(key)) continue;
         seenItems.add(key);
         add(map, r, item[0], itemIndex);
       }
     }
-    for (const [map, poi] of Object.entries(data.poi)) {
+    if (!requestedItem) for (const [map, poi] of Object.entries(data.poi)) {
       for (const r of [...(poi.bosses || []), ...(poi.npcs || [])]) if (norm(r[2]) === n || norm(r[2]).startsWith(n + ' ') || n.startsWith(norm(r[2]) + ' ')) add(map, r, r[2]);
       if (category === 'Locations') for (const r of poi.graces || []) if (norm(r[2]) === n || norm(r[3] || '') === n) add(map, r, r[2]);
     }
