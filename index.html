@@ -156,6 +156,7 @@ body.map-mode .layer-panel{max-height:75vh}
 .layer-actions{display:flex;gap:6px;margin:6px 0}#allLayers[hidden]{display:none}
 
 .map-search-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.map-search-actions .pill{margin-right:auto}.qol-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.qol-progress{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px}.qol-progress small{display:block;color:var(--muted)}.qol-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qol-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.quest-actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.quest-step:focus-within{outline:1px solid var(--gold);outline-offset:3px;border-radius:5px}
 </style></head>
 <body>
 <header>
@@ -245,7 +246,7 @@ body.map-mode .layer-panel{max-height:75vh}
 
 <div class="notice">Your equipment inventory progress is stored separately from map-location progress.</div></div></aside><div><div class="status" id="itemCount">Waiting for database…</div><div id="itemComparePanel" class="panelbody"></div><div class="item-list" id="itemList"></div></div></div></section>
 <section id="collectibles" class="hidden"><div class="toolbar"><div><h1>Collectibles</h1><div class="sub">Unique pickup occurrences, grouped by category for filtering—not merged into a single checklist entry.</div></div><div class="toolbar-actions"><button class="btn" id="collectExport">Export collectible progress</button></div></div><div class="metric-grid" id="collectMetrics"></div><div class="notice">Every pickup occurrence has its own map pin, ID, and completion state. Category icons group similar items visually without merging their records.</div><div class="layout"><aside class="panel"><div class="panelhead"><h3>Collectible categories</h3></div><div class="panelbody"><input class="search" id="collectSearch" placeholder="Search categories…"><input class="search" id="collectLocationSearch" placeholder="Search individual items, locations or regions…"><label class="checkrow"><input type="checkbox" id="collectOnlyIncomplete"> Show only incomplete locations</label><div id="collectRegionProgress"></div><div id="collectCategoryList"></div></div></aside><div class="panel"><div class="panelhead"><h3 id="collectTitle">All collectibles</h3><span class="pill" id="collectCount">0 locations</span></div><div class="panelbody" id="collectList"><div class="empty">Loading collectible locations…</div></div></div></div></section>
-<section id="quests" class="hidden"><div class="toolbar"><div><h1>Quests & Progress</h1><div class="sub">Track NPC questlines, key steps, rewards, and missable progression points.</div></div><span class="pill" id="questStatus">Loading questlines…</span></div><div class="stats"><div class="stat"><b id="questlineTotal">0</b><small>Questlines</small></div><div class="stat"><b id="questStepsDone">0</b><small>Steps completed</small></div><div class="stat"><b id="questStepsTotal">0</b><small>Total steps</small></div><div class="stat"><b id="questCompletion">0%</b><small>Overall quest progress</small></div></div><div class="quest-layout"><aside class="panel"><div class="panelhead"><h3>Questlines</h3><span class="pill" id="questListCount">0</span></div><div class="panelbody"><input class="search" id="questSearch" placeholder="Search NPC or questline…"><div id="questList"><div class="empty">Loading questline data…</div></div></div></aside><div class="panel"><div class="panelhead"><h3 id="questDetailTitle">Select a questline</h3><span class="pill" id="questDetailProgress">—</span></div><div class="panelbody" id="questDetail"><div class="empty">Choose a questline to see its ordered steps.</div></div></div></div><div class="footnote">Questline data is loaded from a community-maintained Elden Ring guide dataset. Completion checkboxes are stored separately from collectible and equipment progress.</div></section>
+<section id="quests" class="hidden"><div class="toolbar"><div><h1>Quests & Progress</h1><div class="sub">Track NPC questlines, key steps, rewards, and missable progression points.</div></div><span class="pill" id="questStatus">Loading questlines…</span></div><div class="stats"><div class="stat"><b id="questlineTotal">0</b><small>Questlines</small></div><div class="stat"><b id="questStepsDone">0</b><small>Steps completed</small></div><div class="stat"><b id="questStepsTotal">0</b><small>Total steps</small></div><div class="stat"><b id="questCompletion">0%</b><small>Overall quest progress</small></div></div><div class="quest-layout"><aside class="panel"><div class="panelhead"><h3>Questlines</h3><span class="pill" id="questListCount">0</span></div><div class="panelbody"><input class="search" id="questSearch" placeholder="Search NPC or questline…"><label class="filter-label" for="questFilter">Questline filter</label><select id="questFilter"><option value="all">All questlines</option><option value="incomplete">Hide completed questlines</option><option value="missable">Questlines with missable steps</option></select><label class="filter-label" for="questSort">Sort questlines</label><select id="questSort"><option value="name">Name (A–Z)</option><option value="progress">Progress (highest first)</option><option value="remaining">Remaining steps (fewest first)</option></select><label class="checkrow"><input type="checkbox" id="questOnlyIncomplete"> Show only incomplete steps</label><div id="questList"><div class="empty">Loading questline data…</div></div></div></aside><div class="panel"><div class="panelhead"><h3 id="questDetailTitle">Select a questline</h3><span class="pill" id="questDetailProgress">—</span></div><div class="panelbody" id="questDetail"><div class="empty">Choose a questline to see its ordered steps.</div></div></div></div><div class="footnote">Questline data is loaded from a community-maintained Elden Ring guide dataset. Completion checkboxes are stored separately from collectible and equipment progress.</div></section>
 <section id="progress" class="hidden"><div class="toolbar"><div><h1>Progress Tracker</h1><div class="sub">A consolidated view of your exploration, discoveries, encounters, and quest progress.</div></div><div class="toolbar-actions"><button class="btn" id="progressExport">Export all progress</button></div></div><div class="stats" id="progressMetrics"><div class="stat"><b>—</b><small>Loading progress</small></div></div><div class="layout" style="margin-top:13px"><div class="panel"><div class="panelhead"><h3>Collectible Completion</h3><span class="pill" id="progressCollectibleTotal">0</span></div><div class="panelbody" id="progressCategories"><div class="empty">Loading collectible progress…</div></div></div><div class="panel"><div class="panelhead"><h3>Regional Overview & Milestones</h3></div><div class="panelbody"><div id="progressRegions"></div><h3 style="margin:16px 0 8px">Completion Milestones</h3><div id="progressMilestones"></div></div><div class="panelhead"><h3>World & Quest Progress</h3></div><div class="panelbody"><h3 style="margin-bottom:8px">Map Layers</h3><div id="progressLayers"></div><h3 style="margin:16px 0 8px">Questlines</h3><div id="progressQuestlines"></div></div></div></div><div class="footnote">Progress is saved automatically on this device. Clearing browser data or uninstalling the app may permanently erase your progress. Data is not synchronized across devices.</div></section>
 <section id="optimizer" class="hidden">
   <div class="toolbar">
@@ -1181,27 +1182,110 @@ function setQuestStep(questId,index,checked){
   updateQuestSummary();
   renderProgressDashboard();
 }
-function setQuestlineCompleted(questId){
-  const quest=questlines.find(entry=>entry.id===questId);
-  if(!quest)return;
+function saveQuestlineProgress(questId,nextSteps){
   const previousProgress=questProgress;
-  const next={...questProgress,[questId]:{...(questProgress[questId]||{})}};
-  (quest.steps||[]).forEach((step,index)=>{next[questId][index]=true;});
-  questProgress=next;
+  const nextProgress={...previousProgress,[questId]:nextSteps};
+  questProgress=nextProgress;
   if(!writeStore('btll-quest-progress-v1',questProgress)){
     questProgress=previousProgress;
     renderQuestDetail();
-    return;
+    return false;
   }
   renderQuestlines();
   renderQuestDetail();
   updateQuestSummary();
   renderProgressDashboard();
+  return true;
+}
+function setQuestlineCompleted(questId){
+  const quest=questlines.find(entry=>entry.id===questId);
+  if(!quest)return;
+  const nextSteps={...(questProgress[questId]||{})};
+  (quest.steps||[]).forEach((step,index)=>{nextSteps[index]=true;});
+  saveQuestlineProgress(questId,nextSteps);
+}
+function resetQuestlineProgress(questId){
+  const quest=questlines.find(entry=>entry.id===questId);
+  if(!quest||!questProgressStats(quest).done)return;
+  if(!confirm('Undo all completed steps in this questline?'))return;
+  saveQuestlineProgress(questId,{});
+}
+function isMissableQuestline(quest){
+  return !!(quest.prereq||(quest.steps||[]).some(step=>step.warn));
 }
 function questProgressStats(q){const steps=q.steps||[],done=steps.filter((_,i)=>questStepDone(q.id,i)).length;return {done,total:steps.length,pct:steps.length?Math.round(done/steps.length*100):0};}
 function updateQuestSummary(){const total=questlines.reduce((n,q)=>n+(q.steps||[]).length,0),done=questlines.reduce((n,q)=>n+(q.steps||[]).filter((_,i)=>questStepDone(q.id,i)).length,0);$('questlineTotal').textContent=questlines.length;$('questStepsDone').textContent=done;$('questStepsTotal').textContent=total;$('questCompletion').textContent=total?Math.round(done/total*100)+'%':'0%';}
-function renderQuestlines(){const q=$('questSearch').value.trim().toLowerCase(),rows=questlines.filter(x=>x.name.toLowerCase().includes(q)||(x.overview||'').toLowerCase().includes(q));$('questListCount').textContent=rows.length;$('questList').innerHTML=rows.map(x=>{const p=questProgressStats(x);return `<button class="quest-choice ${selectedQuestId===x.id?'active':''}" data-quest="${esc(x.id)}"><strong>${esc(x.name)}</strong><small>${p.done}/${p.total} steps · ${p.pct}%</small><div class="quest-mini"><span style="width:${p.pct}%"></span></div></button>`}).join('')||'<div class="empty">No matching questlines.</div>';$('questList').querySelectorAll('[data-quest]').forEach(b=>b.addEventListener('click',()=>{selectedQuestId=b.dataset.quest;renderQuestlines();renderQuestDetail()}));if(!selectedQuestId&&rows.length)selectedQuestId=rows[0].id;if(selectedQuestId&&questlines.some(x=>x.id===selectedQuestId))renderQuestDetail();else{$('questDetailTitle').textContent='Select a questline';$('questDetailProgress').textContent='—';$('questDetail').innerHTML='<div class="empty">Choose a questline to see its ordered steps.</div>'}}
-function renderQuestDetail(){const q=questlines.find(x=>x.id===selectedQuestId);if(!q)return;const p=questProgressStats(q);$('questDetailTitle').textContent=q.name;$('questDetailProgress').textContent=`${p.done}/${p.total} · ${p.pct}%`;$('questDetail').innerHTML=`<p class="quest-overview">${esc(q.overview||'')}</p>${q.prereq?`<div class="quest-prereq"><strong>Important prerequisites & missables</strong><br>${esc(q.prereq)}</div>`:''}<div style="margin:12px 0"><button type="button" class="btn" data-complete-questline ${p.done===p.total?'disabled':''}>${p.done===p.total?'All steps completed':'Mark all steps as completed'}</button></div><div>${(q.steps||[]).map((step,i)=>`<div class="quest-step ${questStepDone(q.id,i)?'done':''}"><input class="done" type="checkbox" data-quest-step="${i}" ${questStepDone(q.id,i)?'checked':''} aria-label="Mark ${esc(step.title)} complete"><div><div class="quest-step-title">${i+1}. ${esc(step.title)}<span class="quest-type">${esc(step.type||'step')}</span></div><p>${esc(step.desc||'')}</p>${step.anchor?`<div class="quest-anchor">Location / anchor: ${esc(step.anchor)}${step.near?' · '+esc(step.near):''}${findPoiForAnchor(step.anchor)?` <button class="quest-map-link" data-focus-poi="${esc(findPoiForAnchor(step.anchor).id)}">Show on map</button>`:''}</div>`:''}${step.reward?`<div class="quest-reward">Reward: ${esc(step.reward)}</div>`:''}${step.warn?`<div class="quest-warning"><strong>Missable / caution:</strong> ${esc(step.warn)}</div>`:''}</div></div>`).join('')}</div>`;$('questDetail').querySelector('[data-complete-questline]')?.addEventListener('click',()=>setQuestlineCompleted(q.id));$('questDetail').querySelectorAll('[data-quest-step]').forEach(c=>c.addEventListener('change',()=>setQuestStep(q.id,Number(c.dataset.questStep),c.checked)));$('questDetail').querySelectorAll('[data-focus-poi]').forEach(b=>b.addEventListener('click',()=>focusPoi(b.dataset.focusPoi)));}
+function renderQuestlines(){
+  const query=$('questSearch').value.trim().toLowerCase();
+  const filter=$('questFilter').value;
+  const sort=$('questSort').value;
+  let rows=questlines.filter(quest=>{
+    const progress=questProgressStats(quest);
+    return (!query||quest.name.toLowerCase().includes(query)||(quest.overview||'').toLowerCase().includes(query)) &&
+      (filter==='all'||(filter==='incomplete'&&progress.done<progress.total)||(filter==='missable'&&isMissableQuestline(quest)));
+  });
+  rows.sort((a,b)=>{
+    const pa=questProgressStats(a),pb=questProgressStats(b);
+    if(sort==='progress')return pb.pct-pa.pct||a.name.localeCompare(b.name);
+    if(sort==='remaining')return (pa.total-pa.done)-(pb.total-pb.done)||a.name.localeCompare(b.name);
+    return a.name.localeCompare(b.name);
+  });
+  $('questListCount').textContent=rows.length;
+  $('questList').innerHTML=rows.map(quest=>{
+    const progress=questProgressStats(quest);
+    return `<button class="quest-choice ${selectedQuestId===quest.id?'active':''}" data-quest="${esc(quest.id)}"><strong>${esc(quest.name)}</strong><small>${progress.done}/${progress.total} steps · ${progress.pct}%</small><div class="quest-mini"><span style="width:${progress.pct}%"></span></div></button>`;
+  }).join('')||'<div class="empty">No matching questlines.</div>';
+  $('questList').querySelectorAll('[data-quest]').forEach(button=>button.addEventListener('click',()=>{
+    selectedQuestId=button.dataset.quest;
+    renderQuestlines();
+    renderQuestDetail();
+  }));
+  if(selectedQuestId&&!rows.some(quest=>quest.id===selectedQuestId)){
+    selectedQuestId=rows[0]?.id||null;
+  }else if(!selectedQuestId&&rows.length){
+    selectedQuestId=rows[0].id;
+  }
+  if(selectedQuestId)renderQuestDetail();
+  else{
+    $('questDetailTitle').textContent='No matching questline';
+    $('questDetailProgress').textContent='—';
+    $('questDetail').innerHTML='<div class="empty">Change the search or questline filters to see more results.</div>';
+  }
+}
+function renderQuestDetail(){
+  const quest=questlines.find(entry=>entry.id===selectedQuestId);
+  if(!quest)return;
+  const progress=questProgressStats(quest);
+  const onlyIncomplete=$('questOnlyIncomplete').checked;
+  const missableOnly=$('questFilter').value==='missable'&&(quest.steps||[]).some(step=>step.warn);
+  const visibleSteps=(quest.steps||[]).map((step,index)=>({step,index})).filter(({step,index})=>
+    (!onlyIncomplete||!questStepDone(quest.id,index))&&(!missableOnly||!!step.warn)
+  );
+  $('questDetailTitle').textContent=quest.name;
+  $('questDetailProgress').textContent=`${progress.done}/${progress.total} · ${progress.pct}%`;
+  $('questDetail').innerHTML=`<p class="quest-overview">${esc(quest.overview||'')}</p>${quest.prereq?`<div class="quest-prereq"><strong>Important prerequisites & missables</strong><br>${esc(quest.prereq)}</div>`:''}
+    <div class="quest-actions">
+      <button type="button" class="btn" data-next-quest-step ${progress.done===progress.total?'disabled':''}>Next incomplete step</button>
+      <button type="button" class="btn" data-complete-questline ${progress.done===progress.total?'disabled':''}>${progress.done===progress.total?'All steps completed':'Mark all steps as completed'}</button>
+      <button type="button" class="btn" data-reset-questline ${progress.done===0?'disabled':''}>Undo questline completion</button>
+    </div>
+    <div>${visibleSteps.map(({step,index})=>`<div class="quest-step ${questStepDone(quest.id,index)?'done':''}" data-quest-step-row="${index}"><input class="done" type="checkbox" data-quest-step="${index}" ${questStepDone(quest.id,index)?'checked':''} aria-label="Mark ${esc(step.title)} complete"><div><div class="quest-step-title">${index+1}. ${esc(step.title)}<span class="quest-type">${esc(step.type||'step')}</span></div><p>${esc(step.desc||'')}</p>${step.anchor?`<div class="quest-anchor">Location / anchor: ${esc(step.anchor)}${step.near?' · '+esc(step.near):''}${findPoiForAnchor(step.anchor)?` <button class="quest-map-link" data-focus-poi="${esc(findPoiForAnchor(step.anchor).id)}">Show on map</button>`:''}</div>`:''}${step.reward?`<div class="quest-reward">Reward: ${esc(step.reward)}</div>`:''}${step.warn?`<div class="quest-warning"><strong>Missable / caution:</strong> ${esc(step.warn)}</div>`:''}</div></div>`).join('')||'<div class="empty">No steps match the selected filters.</div>'}</div>`;
+  $('questDetail').querySelector('[data-complete-questline]')?.addEventListener('click',()=>setQuestlineCompleted(quest.id));
+  $('questDetail').querySelector('[data-reset-questline]')?.addEventListener('click',()=>resetQuestlineProgress(quest.id));
+  $('questDetail').querySelector('[data-next-quest-step]')?.addEventListener('click',()=>{
+    const nextIndex=(quest.steps||[]).findIndex((step,index)=>!questStepDone(quest.id,index));
+    let row=$('questDetail').querySelector(`[data-quest-step-row="${nextIndex}"]`);
+    if(!row&&missableOnly){
+      $('questFilter').value='all';
+      renderQuestDetail();
+      row=$('questDetail').querySelector(`[data-quest-step-row="${nextIndex}"]`);
+    }
+    if(row){row.scrollIntoView({behavior:'smooth',block:'center'});row.querySelector('[data-quest-step]')?.focus({preventScroll:true});}
+    else if(onlyIncomplete){$('questOnlyIncomplete').checked=true;renderQuestDetail();}
+  });
+  $('questDetail').querySelectorAll('[data-quest-step]').forEach(control=>control.addEventListener('change',()=>setQuestStep(quest.id,Number(control.dataset.questStep),control.checked)));
+  $('questDetail').querySelectorAll('[data-focus-poi]').forEach(button=>button.addEventListener('click',()=>focusPoi(button.dataset.focusPoi)));
+}
 async function loadQuestlines(){
  try{
   const r=await fetch(QUESTLINES_URL);
@@ -1583,7 +1667,7 @@ function renderCollectibles(){
  $('collectRegionProgress').innerHTML='<h3>Region completion</h3>'+regions.map(region=>{const list=locations.filter(x=>x.region===region),complete=list.filter(isLocDone).length,pct=list.length?Math.round(complete/list.length*100):0;return `<div class="qol-progress"><div class="qol-inline"><strong>${esc(region)}</strong><span>${complete}/${list.length} · ${pct}%</span></div><div class="progress-track"><span style="width:${pct}%"></span></div></div>`}).join('');
 }
 
-['mapLayer','mapGame','mapRegion','mapCompletion','showNpcs','showBosses','mapHideCompleted'].forEach(id=>$(id).addEventListener('change',()=>{mapSearchCursor=-1;renderMap()}));$('mapSearch').addEventListener('input',()=>{mapSearchCursor=-1;renderMap()});$('mapSearchPrev').addEventListener('click',()=>cycleMapSearch(-1));$('mapSearchNext').addEventListener('click',()=>cycleMapSearch(1));['collectSearch','collectLocationSearch'].forEach(id=>$(id).addEventListener('input',renderCollectibles));$('collectOnlyIncomplete').addEventListener('change',renderCollectibles);$('questSearch').addEventListener('input',renderQuestlines);['itemSearch','itemKind','itemGame','itemFound','itemSet','itemSort','itemSortDirection'].forEach(id=>
+['mapLayer','mapGame','mapRegion','mapCompletion','showNpcs','showBosses','mapHideCompleted'].forEach(id=>$(id).addEventListener('change',()=>{mapSearchCursor=-1;renderMap()}));$('mapSearch').addEventListener('input',()=>{mapSearchCursor=-1;renderMap()});$('mapSearchPrev').addEventListener('click',()=>cycleMapSearch(-1));$('mapSearchNext').addEventListener('click',()=>cycleMapSearch(1));['collectSearch','collectLocationSearch'].forEach(id=>$(id).addEventListener('input',renderCollectibles));$('collectOnlyIncomplete').addEventListener('change',renderCollectibles);['questSearch','questFilter','questSort'].forEach(id=>$(id).addEventListener(id==='questSearch'?'input':'change',renderQuestlines));$('questOnlyIncomplete').addEventListener('change',renderQuestDetail);['itemSearch','itemKind','itemGame','itemFound','itemSet','itemSort','itemSortDirection'].forEach(id=>
   $(id).addEventListener(id==='itemSearch'?'input':'change',()=>{
     itemDisplayLimit=50;
     renderItems();
