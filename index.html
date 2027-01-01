@@ -1486,7 +1486,7 @@ function renderItems(){
           <span class="tag">${x.g==='SOTE'?'SOTE':x.g==='Base'?'Base game':esc(x.g)}</span>
           ${setsOf(x).map(s=>`<button type="button" class="tag" data-set="${esc(s)}" title="Show the whole set">${esc(s)}</button>`).join('')}
         </div>
-        <div class="qol-actions"><button type="button" class="btn" data-compare-item="${esc(x.ix)}">${selectedCompareItems.includes(String(x.ix))?"Remove comparison":"Compare"}</button>${window.ERMap?.find(x.n)?.length?`<button type="button" class="btn" data-map-item="${esc(x.ix)}">Show on map</button>`:""}</div>${itemCombatMeta(x)}
+        <div class="qol-actions"><button type="button" class="btn" data-compare-item="${esc(x.ix)}">${selectedCompareItems.includes(String(x.ix))?"Remove comparison":"Compare"}</button>${window.ERMap?.find(x.n,x)?.length?`<button type="button" class="btn" data-map-item="${esc(x.ix)}">Show on map</button>`:""}</div>${itemCombatMeta(x)}
         <small>${esc(itemLocationText(x))}</small>
         ${itemTogetherMeta(x)}
       </div>
@@ -1547,7 +1547,7 @@ document.querySelectorAll('[data-item]').forEach(c=>
 }
 
 document.addEventListener('click',async event=>{
-  const compare=event.target.closest('[data-compare-item]');if(compare){const key=compare.dataset.compareItem;selectedCompareItems=selectedCompareItems.includes(key)?selectedCompareItems.filter(x=>x!==key):selectedCompareItems.length<2?[...selectedCompareItems,key]:[selectedCompareItems[1],key];renderItems();return;}const mapItem=event.target.closest('[data-map-item]');if(mapItem){const item=DB.find(x=>String(x.ix)===mapItem.dataset.mapItem);if(item){const hits=window.ERMap?.find(item.n)||[];if(hits.length)window.ERMap.show(hits);}return;}
+  const compare=event.target.closest('[data-compare-item]');if(compare){const key=compare.dataset.compareItem;selectedCompareItems=selectedCompareItems.includes(key)?selectedCompareItems.filter(x=>x!==key):selectedCompareItems.length<2?[...selectedCompareItems,key]:[selectedCompareItems[1],key];renderItems();return;}const mapItem=event.target.closest('[data-map-item]');if(mapItem){const item=DB.find(x=>String(x.ix)===mapItem.dataset.mapItem);if(item){const hits=window.ERMap?.find(item.n,item)||[];if(hits.length)window.ERMap.show(hits);}return;}
   const trigger=event.target.closest('[data-upgrade-item]');
   if(!trigger)return;
   const item=DB.find(x=>String(x.ix)===trigger.dataset.upgradeItem);
