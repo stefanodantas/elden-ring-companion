@@ -763,7 +763,7 @@ const REG_POISE={};
 async function loadRegulationPoise(){
  try{
   const [payloadResponse,namesResponse,guardResponse]=await Promise.all([
-   fetch("./data/regulation-r1-poise.json.gz.base64",{cache:"no-cache"}),
+   fetch("./data/regulation-r1-poise.json.deflate.base64",{cache:"no-cache"}),
    fetch("./data/equip-param-weapon-names.txt",{cache:"no-cache"}),
    fetch("./data/regulation-guard-boost-rates.json",{cache:"no-cache"})
   ]);
@@ -772,7 +772,7 @@ async function loadRegulationPoise(){
   Object.assign(GB,guardData.rates);
   const encoded=(await payloadResponse.text()).trim();
   const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
   const data=JSON.parse(await new Response(stream).text());
   const names=new Map();
   (await namesResponse.text()).split(/\r?\n/).forEach(line=>{
