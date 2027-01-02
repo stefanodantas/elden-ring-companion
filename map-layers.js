@@ -284,7 +284,7 @@
       const names = ['Sites of Grace','Spiritsprings','Evergaols','Imp Statues','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED).filter(n => !['Map Fragments','Whetblades','Sacred Tears'].includes(n))];
       el.innerHTML = '<summary>☰ Layers</summary><input type="search" aria-label="Search map markers" title="Search items, NPCs, bosses and locations" placeholder="Search items, NPCs, bosses or locations…">' +
         names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${ICON[n]} ${n}</label>`).join('') +
-        '<button type="button">Download map for offline use</button><small></small>';
+        '';
       el.querySelector('[type=search]').oninput = e => {
         query = e.target.value.trim().toLowerCase();
         $('mapSearch').value = e.target.value;
@@ -292,7 +292,6 @@
         draw();
       };
       el.querySelectorAll(':scope > label > [type=checkbox]').forEach(c => c.onchange = () => { c.checked ? on.add(c.value) : on.delete(c.value); draw(); });
-      el.querySelector('button').onclick = e => download(e.target, el.querySelector('small'));
       const top = el.querySelector('[type=search]');
       top.after(...['mapLayer','mapGame','mapRegion','mapCompletion'].map(id => $(id)), document.querySelector('#map .poi-controls'), $('allLayers'), $('layerChecks'));
       for (const [id, icon] of [['showNpcs','♟'], ['showBosses','☠']]) el.querySelector("#" + id).after(` ${icon}`);
@@ -320,42 +319,6 @@
     control.addTo(leafletMap);
   }
 
-  const note = document.createElement('div');
-  note.className = 'tile-status';
-
-  async function download(button, status) {
-    button.disabled = true;
-    const urls = new Set();
-    for (const [map, codes] of Object.entries(data.tiles)) for (const c of codes) {
-      const z = Math.floor(c / 10000), a = Math.floor(c / 100) % 100, b = c % 100;
-      // Both orders are requested so no tile is missed; nonexistent ones are skipped.
-      for (const path of [`${z}/${a}/${b}`, `${z}/${b}/${a}`])
-        urls.add(`https://raw.githubusercontent.com/EthanShoeDev/elden-ring-compass/main/packages/data/images/map-tiles/${map}/base/${path}.webp`);
-    }
-    try {
-      const cache = await caches.open('btl-v11-map-tiles'), list = [...urls];
-      let done = 0, failed = 0, saved = 0;
-      await Promise.all(Array.from({length:6}, async () => {
-        while (list.length) {
-          const url = list.pop();
-          try {
-            if (await cache.match(url)) saved++; else {
-              const r = await fetch(url);
-              if (r.ok) { await cache.put(url, r); saved++; } else if (r.status !== 404) failed++;
-            }
-          } catch (e) { failed++; }
-          status.textContent = ` ${++done} / ${urls.size}`;
-          note.textContent = `Saving offline map: ${Math.round(done / urls.size * 100)}%`;
-        }
-      }));
-      status.textContent = failed ? ` ${failed} tiles failed. Tap again to retry.` : ' Map saved on this device.';
-      note.textContent = '';
-      if (!failed && saved) localStorage.setItem('erc-offline-map-v1', '1');
-      navigator.storage?.persist?.();
-    } catch (e) { note.textContent = ''; status.textContent = ' Download failed. Check free storage.'; }
-    button.disabled = false;
-  }
-
   const timer = setInterval(async () => {
     if (!leafletMap || !window.ER_DATA) return;
     clearInterval(timer);
@@ -377,9 +340,6 @@
     }
     window.ERMap = {find, show, foundTogether};
     window.dispatchEvent(new Event('erc:map-ready'));
-    document.getElementById('mapFrame').append(note);
-    // First use: save the whole map automatically; an unfinished download resumes next launch.
-    if (navigator.onLine && window.caches && !localStorage.getItem('erc-offline-map-v1')) document.querySelector('.layer-panel button').click();
     $('mapLayer').addEventListener('change', draw);
     window.addEventListener('erc:optimizer-inventory', () => setTimeout(draw));
   }, 500);
