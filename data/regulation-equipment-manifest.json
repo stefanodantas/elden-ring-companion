@@ -45,7 +45,7 @@
   "totalExtractedRows": 30469,
   "derivedR1Poise": {
     "records": 2466,
-    "source": "data/regulation-r1-poise.json.gz.base64",
+    "source": "data/regulation-r1-poise.json.deflate.base64",
     "nameIndex": "data/equip-param-weapon-names.txt",
     "attacks": "normal R1; one-handed and two-handed"
   },
