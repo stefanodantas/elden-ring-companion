@@ -16,7 +16,7 @@ The regulation container was decrypted and decompressed successfully. The extrac
 | AtkParam_Pc | extracted from regulation.bin | 456 |
 | BehaviorParam_PC | extracted from regulation.bin | — |
 
-The five equipment/reinforcement tables contain 5,587 rows. The derived R1 dataset contains 3,533 weapon records with an applicable normal R1 mapping.
+The five equipment/reinforcement tables contain 5,587 rows. The derived R1 dataset contains 2,466 weapon records with an applicable normal R1 mapping.
 
 ## Reproducing the extraction
 
