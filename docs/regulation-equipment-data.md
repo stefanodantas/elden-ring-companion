@@ -24,6 +24,7 @@ Install Python's `cryptography` package and the `zstd` command-line utility, the
 
 ```sh
 python scripts/extract-regulation-equipment.py regulation.bin data/regulation-equipment.json
+python scripts/derive-regulation-r1-poise.py data/regulation-equipment.json
 ```
 
 The output preserves each PARAM row ID and its raw bytes as hexadecimal. It can be decoded against the matching Elden Ring PARAMDEF definitions. Validate the bundled derived R1 data with `python scripts/verify-regulation-r1-poise.py`. The original regulation binary is not included in this repository.
@@ -47,8 +48,8 @@ The Upgrades view shows **normal R1 only**, with PvE and PvP values separated an
 
 - Weapon base poise comes from `EquipParamWeapon.saWeaponDamage`.
 - The normal R1 attack is resolved through `EquipParamWeapon.behaviorVariationId`, `BehaviorParam_PC`, and `AtkParam_Pc`.
-- The attack's flat poise value and `atkSuperArmorCorrection` are applied to the weapon base value. The correction is a percentage: `PvE = atkSuperArmor + saWeaponDamage × atkSuperArmorCorrection / 1200`; the PvP normal-R1 result is `PvP = PvE × 8.1`. The regulation stores `saWeaponDamage` in tenths of the game-facing base poise value, hence the `/1200` conversion when applying a percentage correction.
-- PvP values apply the PvP normal-attack poise multiplier used by the game. The derived values are retained in `data/regulation-r1-poise.json.deflate.base64`.
+- The attack's flat poise value (`AtkParam_Pc.atkSuperArmor`, `u16` at offset `0x1a`) and `atkSuperArmorCorrection` (`f32` at offset `0x1b0`) are applied to the weapon base value (`EquipParamWeapon.saWeaponDamage`, `u16` at offset `0xd2`). The regulation stores the weapon value in the game's 12-unit scale, so `PvE = atkSuperArmor + saWeaponDamage × atkSuperArmorCorrection / 1200`; the PvP normal-R1 result is `PvP = PvE × 8.1`.
+- PvP values apply the PvP normal-attack poise multiplier used by the game. The derived values are retained as a base64-encoded raw DEFLATE stream in `data/regulation-r1-poise.json.deflate.base64`. Rebuild it from the extracted PARAM snapshot with `scripts/derive-regulation-r1-poise.py`; the script includes a Dagger reference-value assertion.
 - The Paramdex weapon-name list is included in `data/equip-param-weapon-names.txt`. The loader matches the weapon PARAM row IDs directly to the name index; unnamed NPC-only rows are ignored.
 
 Values are for normal R1 attacks only; other attacks, running/jumping attacks, charged attacks, skills, and multi-hit follow-ups may differ. The R1 values do not scale with weapon upgrade level in the supplied regulation data.
