@@ -49,5 +49,11 @@
     "nameIndex": "data/equip-param-weapon-names.txt",
     "attacks": "normal R1; one-handed and two-handed"
   },
-  "equipmentRows": 5587
+  "equipmentRows": 5587,
+  "derivedGuardBoost": {
+    "source": "data/regulation-guard-boost-rates.json",
+    "field": "staminaGuardDefRate",
+    "fieldOffset": 76,
+    "reinforceTypes": 14
+  }
 }
