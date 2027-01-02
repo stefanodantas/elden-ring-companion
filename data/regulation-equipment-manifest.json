@@ -47,7 +47,8 @@
     "records": 2466,
     "source": "data/regulation-r1-poise.json.gz.base64",
     "nameIndex": "data/equip-param-weapon-names.txt",
-    "attacks": "normal R1; one-handed and two-handed"
+    "attacks": "normal R1; one-handed and two-handed",
+    "nameIdScale": 10
   },
   "equipmentRows": 5587
 }
