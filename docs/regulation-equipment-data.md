@@ -47,7 +47,7 @@ The Upgrades view shows **normal R1 only**, with PvE and PvP values separated an
 
 - Weapon base poise comes from `EquipParamWeapon.saWeaponDamage`.
 - The normal R1 attack is resolved through `EquipParamWeapon.behaviorVariationId`, `BehaviorParam_PC`, and `AtkParam_Pc`.
-- The attack's flat poise value and `atkSuperArmorCorrection` are applied to the weapon base value. The correction is a percentage: `flat + saWeaponDamage × atkSuperArmorCorrection / 100`.
+- The attack's flat poise value and `atkSuperArmorCorrection` are applied to the weapon base value. The correction is a percentage: `PvE = flat + saWeaponDamage × atkSuperArmorCorrection / 100`; the PvP normal-R1 result is `PvP = PvE × 8.1`.
 - PvP values apply the PvP normal-attack poise multiplier used by the game. The derived values are retained in `data/regulation-r1-poise.json.gz.base64`.
 - The Paramdex weapon-name list is included in `data/equip-param-weapon-names.txt`. The loader matches the weapon PARAM row IDs directly to the name index; unnamed NPC-only rows are ignored.
 
