@@ -4,12 +4,49 @@
   "sourceFileSha256": "b8cdab84c0772f66811fdc5176a381877ca6657b37d420cc2c1562a90d63870e",
   "sourceFileSize": 2045728,
   "extractedTables": {
-    "EquipParamWeapon": { "rows": 3636, "rowBytes": 664, "paramdefDataVersion": 6 },
-    "EquipParamProtector": { "rows": 838, "rowBytes": 416, "paramdefDataVersion": 6 },
-    "EquipParamAccessory": { "rows": 157, "rowBytes": 96, "paramdefDataVersion": 2 },
-    "ReinforceParamWeapon": { "rows": 939, "rowBytes": 128, "paramdefDataVersion": 1 },
-    "ReinforceParamProtector": { "rows": 17, "rowBytes": 64, "paramdefDataVersion": 1 }
+    "EquipParamWeapon": {
+      "rows": 3636,
+      "rowBytes": 664,
+      "paramdefDataVersion": 6
+    },
+    "EquipParamProtector": {
+      "rows": 838,
+      "rowBytes": 416,
+      "paramdefDataVersion": 6
+    },
+    "EquipParamAccessory": {
+      "rows": 157,
+      "rowBytes": 96,
+      "paramdefDataVersion": 2
+    },
+    "ReinforceParamWeapon": {
+      "rows": 939,
+      "rowBytes": 128,
+      "paramdefDataVersion": 1
+    },
+    "ReinforceParamProtector": {
+      "rows": 17,
+      "rowBytes": 64,
+      "paramdefDataVersion": 1
+    },
+    "AtkParam_Pc": {
+      "rows": 11017,
+      "rowBytes": 456,
+      "paramdefDataVersion": 4
+    },
+    "BehaviorParam_PC": {
+      "rows": 13865,
+      "rowBytes": 32,
+      "paramdefDataVersion": 2
+    }
   },
   "totalRows": 5587,
-  "snapshot": "Generated locally by scripts/extract-regulation-equipment.py; the original regulation.bin is not redistributed."
+  "snapshot": "Raw PARAM rows are generated locally by scripts/extract-regulation-equipment.py; the original regulation.bin is not redistributed. Derived normal R1 poise values are bundled in the app.",
+  "totalExtractedRows": 30469,
+  "derivedR1Poise": {
+    "records": 3533,
+    "source": "data/regulation-r1-poise.json.gz.base64",
+    "nameIndex": "data/equip-param-weapon-names.txt",
+    "attacks": "normal R1; one-handed and two-handed"
+  }
 }
