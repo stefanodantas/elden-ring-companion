@@ -284,7 +284,7 @@
       const names = ['Sites of Grace','Spiritsprings','Evergaols','Imp Statues','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED).filter(n => !['Map Fragments','Whetblades','Sacred Tears'].includes(n))];
       el.innerHTML = '<summary>☰ Layers</summary><input type="search" aria-label="Search map markers" title="Search items, NPCs, bosses and locations" placeholder="Search items, NPCs, bosses or locations…">' +
         names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${ICON[n]} ${n}</label>`).join('') +
-        '<button type="button">Download map for offline use</button><small></small>';
+        '<button type="button" hidden>Retry download</button><small></small>';
       el.querySelector('[type=search]').oninput = e => {
         query = e.target.value.trim().toLowerCase();
         $('mapSearch').value = e.target.value;
@@ -324,7 +324,7 @@
   note.className = 'tile-status';
 
   async function download(button, status) {
-    button.disabled = true;
+    if (button) button.disabled = true;
     const urls = new Set();
     for (const [map, codes] of Object.entries(data.tiles)) for (const c of codes) {
       const z = Math.floor(c / 10000), a = Math.floor(c / 100) % 100, b = c % 100;
@@ -348,12 +348,23 @@
           note.textContent = `Saving offline map: ${Math.round(done / urls.size * 100)}%`;
         }
       }));
-      status.textContent = failed ? ` ${failed} tiles failed. Tap again to retry.` : ' Map saved on this device.';
+      status.textContent = failed ? ` ${failed} tiles failed. Retry is available.` : ' Map saved on this device.';
+      if (button) {
+        button.hidden = !failed;
+        button.textContent = 'Retry download';
+      }
       note.textContent = '';
       if (!failed && saved) localStorage.setItem('erc-offline-map-v1', '1');
       navigator.storage?.persist?.();
-    } catch (e) { note.textContent = ''; status.textContent = ' Download failed. Check free storage.'; }
-    button.disabled = false;
+    } catch (e) {
+      note.textContent = '';
+      status.textContent = ' Download failed. Check free storage.';
+      if (button) {
+        button.hidden = false;
+        button.textContent = 'Retry download';
+      }
+    }
+    if (button) button.disabled = false;
   }
 
   const timer = setInterval(async () => {
@@ -379,7 +390,10 @@
     window.dispatchEvent(new Event('erc:map-ready'));
     document.getElementById('mapFrame').append(note);
     // First use: save the whole map automatically; an unfinished download resumes next launch.
-    if (navigator.onLine && window.caches && !localStorage.getItem('erc-offline-map-v1')) document.querySelector('.layer-panel button').click();
+    if (navigator.onLine && window.caches && !localStorage.getItem('erc-offline-map-v1')) {
+      const panel = document.querySelector('.layer-panel');
+      download(panel.querySelector('button'), panel.querySelector('small'));
+    }
     $('mapLayer').addEventListener('change', draw);
     window.addEventListener('erc:optimizer-inventory', () => setTimeout(draw));
   }, 500);
