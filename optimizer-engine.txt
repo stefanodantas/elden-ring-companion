@@ -758,15 +758,18 @@ function uFilter(){const q=$("uq").value.toLowerCase(),L=DB.filter(x=>WCX[x.ix]&
  if(L.length){if(U.w==null||!L.some(x=>x.ix==U.w)){U.w=L[0].ix;U.a=null;U.l=null}$("uw").value=U.w}
  rUp()}
 const stone=(l,m)=>!l?"–":m==10?(l==10?"Somber Ancient Dragon Smithing Stone":"Somber Smithing Stone ["+l+"]"):(l==25?"Ancient Dragon Smithing Stone":"Smithing Stone ["+Math.ceil(l/3)+"]");
-const GB={"0":[1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.16,1.17,1.17,1.18,1.18,1.18,1.19,1.19,1.2],"100":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"200":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"300":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"1200":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"1300":[1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.16,1.17,1.17,1.18,1.18,1.18,1.19,1.19,1.2],"2200":[1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1],"5000":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"6000":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"8000":[1,1.02,1.04,1.06,1.08,1.1,1.12,1.14,1.15,1.16,1.17,1.18,1.19,1.2,1.21,1.22,1.23,1.24,1.25,1.26,1.27,1.28,1.29,1.3,1.31,1.32],"8100":[1,1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2,1.21,1.22,1.23,1.24],"8200":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.06,1.06,1.07,1.07,1.08,1.08,1.09,1.09,1.1,1.1,1.11,1.11,1.11,1.12],"8300":[1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1],"8500":[1,1.02,1.04,1.06,1.07,1.09,1.11,1.12,1.13,1.14,1.15]};
+const GB={};
 const REG_POISE={};
 async function loadRegulationPoise(){
  try{
-  const [payloadResponse,namesResponse]=await Promise.all([
+  const [payloadResponse,namesResponse,guardResponse]=await Promise.all([
    fetch("./data/regulation-r1-poise.json.gz.base64",{cache:"no-cache"}),
-   fetch("./data/equip-param-weapon-names.txt",{cache:"no-cache"})
+   fetch("./data/equip-param-weapon-names.txt",{cache:"no-cache"}),
+   fetch("./data/regulation-guard-boost-rates.json",{cache:"no-cache"})
   ]);
-  if(!payloadResponse.ok||!namesResponse.ok)throw new Error("Regulation poise data could not be loaded.");
+  if(!payloadResponse.ok||!namesResponse.ok||!guardResponse.ok)throw new Error("Regulation data could not be loaded.");
+  const guardData=await guardResponse.json();
+  Object.assign(GB,guardData.rates);
   const encoded=(await payloadResponse.text()).trim();
   const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
