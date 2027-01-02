@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the equipment PARAM tables from Elden Ring regulation.bin.
+"""Extract equipment and player-attack PARAM tables from Elden Ring regulation.bin.
 
 Usage: python scripts/extract-regulation-equipment.py regulation.bin data/regulation-equipment.json
 Requires the cryptography Python package and the zstd CLI. The original regulation.bin is not copied.
@@ -9,7 +9,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 KEY = bytes.fromhex("99bffc366a6bc8c6f5827d093602d676c42892a01c207fb024d3af4e493fef99")
-TARGETS = {"EquipParamWeapon.param", "EquipParamProtector.param", "EquipParamAccessory.param", "ReinforceParamWeapon.param", "ReinforceParamProtector.param"}
+TARGETS = {"EquipParamWeapon.param", "EquipParamProtector.param", "EquipParamAccessory.param", "ReinforceParamWeapon.param", "ReinforceParamProtector.param", "AtkParam_Pc.param", "BehaviorParam_PC.param"}
 
 def reverse8(v): return int(f"{v:08b}"[::-1], 2)
 def utf16z(data, off):
@@ -32,7 +32,7 @@ def bnd4(data):
         if fmt&0x0c: pos+=4
         name=utf16z(data,no).replace("/",chr(92)).split(chr(92))[-1] if no else ""
         if name in TARGETS: out[name]=data[off:off+csize]
-    if set(out)!=TARGETS: raise ValueError("Missing equipment PARAM tables: "+str(TARGETS-set(out)))
+    if set(out)!=TARGETS: raise ValueError("Missing equipment/attack PARAM tables: "+str(TARGETS-set(out)))
     return out
 
 def param_rows(name,data):
