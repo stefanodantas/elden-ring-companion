@@ -31,7 +31,7 @@ def main():
         parts = line.split(maxsplit=1)
         if len(parts) == 2 and parts[0].isdigit():
             names[int(parts[0])] = parts[1]
-    matched = sum(1 for row in data["records"] if row[0] * 10 in names)
+    matched = sum(1 for row in data["records"] if row[0] in names)
     assert matched > 2000, f"Only {matched} weapon IDs have names"
     print(f"OK: {len(ids)} R1 records; {matched} names resolved.")
 
