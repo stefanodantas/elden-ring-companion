@@ -11,10 +11,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PAYLOAD = ROOT / "data/regulation-r1-poise.json.gz.base64"
 NAMES = ROOT / "data/equip-param-weapon-names.txt"
+GUARD = ROOT / "data/regulation-guard-boost-rates.json"
 
 def main():
     encoded = PAYLOAD.read_text(encoding="ascii").strip()
     data = json.loads(gzip.decompress(base64.b64decode(encoded)))
+    guard = json.loads(GUARD.read_text(encoding="utf-8"))
+    assert guard["gameDataVersion"] == "11730034"
+    assert guard["fieldOffset"] == 76
+    assert len(guard["rates"]) == 14
+    assert all(len(values) >= 11 for values in guard["rates"].values())
     assert data["gameVersion"] == "1.17.3"
     assert data["gameDataVersion"] == "11730034"
     assert len(data["records"]) == 2466
