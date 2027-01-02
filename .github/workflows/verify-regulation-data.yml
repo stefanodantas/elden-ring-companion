@@ -1,0 +1,25 @@
+name: Verify regulation data
+
+on:
+  pull_request:
+    paths:
+      - "data/regulation-r1-poise.json.gz.base64"
+      - "data/regulation-guard-boost-rates.json"
+      - "data/equip-param-weapon-names.txt"
+      - "scripts/verify-regulation-r1-poise.py"
+      - "scripts/extract-regulation-equipment.py"
+      - "docs/regulation-equipment-data.md"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate bundled poise data
+        run: python scripts/verify-regulation-r1-poise.py
+      - name: Compile extraction scripts
+        run: python -m py_compile scripts/extract-regulation-equipment.py scripts/verify-regulation-r1-poise.py
