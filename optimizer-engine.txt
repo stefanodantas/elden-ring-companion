@@ -759,16 +759,43 @@ function uFilter(){const q=$("uq").value.toLowerCase(),L=DB.filter(x=>WCX[x.ix]&
  rUp()}
 const stone=(l,m)=>!l?"–":m==10?(l==10?"Somber Ancient Dragon Smithing Stone":"Somber Smithing Stone ["+l+"]"):(l==25?"Ancient Dragon Smithing Stone":"Smithing Stone ["+Math.ceil(l/3)+"]");
 const GB={"0":[1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.16,1.17,1.17,1.18,1.18,1.18,1.19,1.19,1.2],"100":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"200":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"300":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"1200":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"1300":[1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.16,1.17,1.17,1.18,1.18,1.18,1.19,1.19,1.2],"2200":[1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1],"5000":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"6000":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.07,1.08,1.08,1.08,1.09,1.09,1.09,1.1],"8000":[1,1.02,1.04,1.06,1.08,1.1,1.12,1.14,1.15,1.16,1.17,1.18,1.19,1.2,1.21,1.22,1.23,1.24,1.25,1.26,1.27,1.28,1.29,1.3,1.31,1.32],"8100":[1,1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2,1.21,1.22,1.23,1.24],"8200":[1,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.06,1.06,1.07,1.07,1.08,1.08,1.09,1.09,1.1,1.1,1.11,1.11,1.11,1.12],"8300":[1,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1],"8500":[1,1.02,1.04,1.06,1.07,1.09,1.11,1.12,1.13,1.14,1.15]};
+const REG_POISE={};
+async function loadRegulationPoise(){
+ try{
+  const [payloadResponse,namesResponse]=await Promise.all([
+   fetch("./data/regulation-r1-poise.json.gz.base64",{cache:"no-cache"}),
+   fetch("./data/equip-param-weapon-names.txt",{cache:"no-cache"})
+  ]);
+  if(!payloadResponse.ok||!namesResponse.ok)throw new Error("Regulation poise data could not be loaded.");
+  const encoded=(await payloadResponse.text()).trim();
+  const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const data=JSON.parse(await new Response(stream).text());
+  const names=new Map();
+  (await namesResponse.text()).split(/\r?\n/).forEach(line=>{
+   const m=line.match(/^(\d+)\s+(.+)$/);
+   if(m)names.set(+m[1],m[2].trim());
+  });
+  const normName=name=>String(name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  data.records.forEach(record=>{
+   const name=names.get(record[0]);
+   if(name)REG_POISE[normName(name)]={pve1h:record[1],pvp1h:record[2],pve2h:record[3],pvp2h:record[4]};
+  });
+  if(U.w!=null)rUp();
+ }catch(error){
+  console.warn("Regulation R1 poise data unavailable:",error);
+ }
+}
 function rUp(){if(U.w==null)return;const x=DB[U.w],E=WCX[x.ix]||[];if(!E.length)return;
  if(U.a==null||!E.some(z=>z[0]==U.a))U.a=(E.find(z=>z[0]==0)||E[0])[0];
  const e=E.find(z=>z[0]==U.a),max=WT.rf[e[3]].length-1;if(U.l==null||U.l>max)U.l=max;
  $("ua").innerHTML=E.map(z=>`<option value="${z[0]}" ${z[0]==U.a?"selected":""}>${AFF[z[0]]}</option>`).join("");
  $("ul").innerHTML=Array.from({length:max+1},(_,i)=>`<option value="${i}" ${i==U.l?"selected":""}>+${i}</option>`).join("");$("u2").checked=U.th;
- const nm=(z,l)=>(z[0]>0?AFF[z[0]]+" ":"")+x.n+" +"+l,N5=["Phy","Mag","Fire","Light","Holy"],guardFor=(type,l)=>x.gb>0?Math.round(x.gb*(GB[type]?.[l]??1)):"–",cell=c=>c.ar.map(v=>`<td>${v>=1?Math.floor(v):"–"}</td>`).join(""),hd=(f,s)=>`<tr><th>${f}</th><th>AR</th><th>Guard Boost</th>${N5.map(n=>`<th>${n}</th>`).join("")}<th style="text-align:left">Scaling</th>${s?'<th style="text-align:left">Stone to reach it</th>':""}</tr>`;
- let prev=null;const rows=Array.from({length:max+1},(_,l)=>{const c=calcE(x,e,l,U.th),mk=prev!==null&&c.L!=prev?" ◂":"";prev=c.L;return`<tr><td>+${l}</td><td><b>${Math.floor(c.tot)}</b></td><td>${guardFor(e[3],l)}</td>${cell(c)}<td style="text-align:left">${c.L||"–"}${mk}</td><td style="text-align:left">${stone(l,max)}</td></tr>`}).join("");
- const cmp=E.map(z=>{const l=Math.min(U.l,WT.rf[z[3]].length-1),c=calcE(x,z,l,U.th);return`<tr><td style="text-align:left">${esc(nm(z,l))}</td><td><b>${Math.floor(c.tot)}</b></td><td>${guardFor(z[3],l)}</td>${cell(c)}<td style="text-align:left">${c.L||"–"}</td></tr>`}).join("");
+ const nm=(z,l)=>(z[0]>0?AFF[z[0]]+" ":"")+x.n+" +"+l,N5=["Phy","Mag","Fire","Light","Holy"],poise=REG_POISE[nz(x.n)]||null,poiseFmt=v=>v==null?"–":Number.isInteger(v)?String(v):String(Number(v.toFixed(1))),poisePve=poise?`1h ${poiseFmt(poise.pve1h)} / 2h ${poiseFmt(poise.pve2h)}`:"–",poisePvp=poise?`1h ${poiseFmt(poise.pvp1h)} / 2h ${poiseFmt(poise.pvp2h)}`:"–",guardFor=(type,l)=>x.gb>0?Math.round(x.gb*(GB[type]?.[l]??1)):"–",cell=c=>c.ar.map(v=>`<td>${v>=1?Math.floor(v):"–"}</td>`).join(""),hd=(f,s)=>`<tr><th>${f}</th><th>AR</th><th>Guard Boost</th><th>Poise PvE (1h / 2h)</th><th>Poise PvP (1h / 2h)</th>${N5.map(n=>`<th>${n}</th>`).join("")}<th style="text-align:left">Scaling</th>${s?'<th style="text-align:left">Stone to reach it</th>':""}</tr>`;
+ let prev=null;const rows=Array.from({length:max+1},(_,l)=>{const c=calcE(x,e,l,U.th),mk=prev!==null&&c.L!=prev?" ◂":"";prev=c.L;return`<tr><td>+${l}</td><td><b>${Math.floor(c.tot)}</b></td><td>${guardFor(e[3],l)}</td><td>${poisePve}</td><td>${poisePvp}</td>${cell(c)}<td style="text-align:left">${c.L||"–"}${mk}</td><td style="text-align:left">${stone(l,max)}</td></tr>`}).join("");
+ const cmp=E.map(z=>{const l=Math.min(U.l,WT.rf[z[3]].length-1),c=calcE(x,z,l,U.th);return`<tr><td style="text-align:left">${esc(nm(z,l))}</td><td><b>${Math.floor(c.tot)}</b></td><td>${guardFor(z[3],l)}</td><td>${poisePve}</td><td>${poisePvp}</td>${cell(c)}<td style="text-align:left">${c.L||"–"}</td></tr>`}).join("");
  const base=calcE(x,e,0,U.th),current=calcE(x,e,U.l,U.th),maxed=calcE(x,e,max,U.th),ok=current.ok,delta=Math.floor(current.tot-base.tot),remaining=Math.floor(maxed.tot-current.tot);
- $("uout").innerHTML=`<div class="card"><h3>${esc(nm(e,U.l))}</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0;padding:10px;background:rgba(255,255,255,.04);border-radius:8px" class="qol-upgrade-summary"><div><small>Base +0</small><b>${Math.floor(base.tot)} AR</b></div><div><small>Selected +${U.l}</small><b>${Math.floor(current.tot)} AR</b><small>${delta>=0?"+":""}${delta} vs +0</small></div><div><small>Maximum +${max}</small><b>${Math.floor(maxed.tot)} AR</b><small>${remaining>=0?"+":""}${remaining} remaining</small></div></div>${ok?"":'<p class="bad">Requirements not met with your attributes: attack is reduced and scaling is not applied.</p>'}<small>Upgrade path (${esc(AFF[e[0]])}). ◂ marks a change in scaling grade. Guard Boost is calculated from the regulation 1.17.3 staminaGuardDefRate for this weapon upgrade level. Values are rounded to the nearest integer.</small><div style="overflow-x:auto"><table>${hd("Level",1)}${rows}</table></div></div><div class="card"><h3>Affinities at +${U.l}</h3><small>The affinity changes the weapon name, damage types and scaling.</small><div style="overflow-x:auto"><table>${hd("Name")}${cmp}</table></div></div>`}
+ $("uout").innerHTML=`<div class="card"><h3>${esc(nm(e,U.l))}</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0;padding:10px;background:rgba(255,255,255,.04);border-radius:8px" class="qol-upgrade-summary"><div><small>Base +0</small><b>${Math.floor(base.tot)} AR</b></div><div><small>Selected +${U.l}</small><b>${Math.floor(current.tot)} AR</b><small>${delta>=0?"+":""}${delta} vs +0</small></div><div><small>Maximum +${max}</small><b>${Math.floor(maxed.tot)} AR</b><small>${remaining>=0?"+":""}${remaining} remaining</small></div></div>${ok?"":'<p class="bad">Requirements not met with your attributes: attack is reduced and scaling is not applied.</p>'}<small>Upgrade path (${esc(AFF[e[0]])}). ◂ marks a change in scaling grade. Guard Boost is calculated from the regulation 1.17.3 staminaGuardDefRate for this weapon upgrade level. Values are rounded to the nearest integer. Poise damage is for normal R1 attacks only; other attacks may differ. PvE and PvP values use the regulation attack parameters.</small><div style="overflow-x:auto"><table>${hd("Level",1)}${rows}</table></div></div><div class="card"><h3>Affinities at +${U.l}</h3><small>The affinity changes the weapon name, damage types and scaling.</small><div style="overflow-x:auto"><table>${hd("Name")}${cmp}</table></div></div>`}
 const CLS={Vagabond:{a:[15,10,11,14,13,9,9,7],rh:["Longsword","Halberd"],lh:["Heater Shield"],arm:["Vagabond Knight Helm","Vagabond Knight Armor","Vagabond Knight Gauntlets","Vagabond Knight Greaves"]},
 Warrior:{a:[11,12,11,10,16,10,8,9],rh:["Scimitar"],lh:["Scimitar","Buckler"],arm:["Blue Cloth Cowl","Blue Cloth Vest","Warrior Gauntlets","Warrior Greaves"]},
 Hero:{a:[14,9,12,16,9,7,8,11],rh:["Battle Axe"],lh:["Large Leather Shield"],arm:["Champion Headband","Champion Pauldron","Champion Bracers","Champion Gaiters"]},
@@ -1430,6 +1457,7 @@ if (!save()) {
 
 initOpt();
 rChar();
+loadRegulationPoise();
 window.addEventListener("storage",event=>{
  if(event.key!==sharedInventoryKey())return;
 
