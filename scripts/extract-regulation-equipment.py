@@ -14,7 +14,7 @@ TARGETS = {"EquipParamWeapon.param", "EquipParamProtector.param", "EquipParamAcc
 def reverse8(v): return int(f"{v:08b}"[::-1], 2)
 def utf16z(data, off):
     end=off
-    while end+1<len(data) and data[end:end+2]!=b"\\0\\0": end+=2
+    while end+1<len(data) and data[end:end+2]!=bytes((0,0)): end+=2
     return data[off:end].decode("utf-16le","replace")
 
 def bnd4(data):
@@ -30,7 +30,7 @@ def bnd4(data):
         if fmt&2: pos+=4
         no=struct.unpack_from(endian+"I",data,pos)[0] if fmt&0x0c else 0
         if fmt&0x0c: pos+=4
-        name=utf16z(data,no).replace("/","\\\\").split("\\\\")[-1] if no else ""
+        name=utf16z(data,no).replace("/",chr(92)).split(chr(92))[-1] if no else ""
         if name in TARGETS: out[name]=data[off:off+csize]
     if set(out)!=TARGETS: raise ValueError("Missing equipment PARAM tables: "+str(TARGETS-set(out)))
     return out
@@ -47,7 +47,7 @@ def param_rows(name,data):
         if no:
             if data[0x2e]&1: nm=utf16z(data,no)
             else:
-                end=data.find(b"\\0",no); nm=data[no:end].decode("shift_jis","replace")
+                end=data.find(bytes((0,)),no); nm=data[no:end].decode("shift_jis","replace")
         rows.append((rid,off,nm))
     offsets=sorted(set(o for _,o,_ in rows if o)); ends={o:(offsets[i+1] if i+1<len(offsets) else strings) for i,o in enumerate(offsets)}
     return {"paramdefDataVersion":version,"rowCount":count,"rows":[{"id":rid,"name":nm or None,"data":data[off:ends[off]].hex()} for rid,off,nm in rows if off]}
