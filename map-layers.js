@@ -283,8 +283,7 @@
       const el = L.DomUtil.create('details', 'layer-panel');
       const names = ['Sites of Grace','Spiritsprings','Evergaols','Imp Statues','Stone farming', ...Object.values(CATS), ...Object.keys(NAMED).filter(n => !['Map Fragments','Whetblades','Sacred Tears'].includes(n))];
       el.innerHTML = '<summary>☰ Layers</summary><input type="search" aria-label="Search map markers" title="Search items, NPCs, bosses and locations" placeholder="Search items, NPCs, bosses or locations…">' +
-        names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${ICON[n]} ${n}</label>`).join('') +
-        '';
+        names.map(n => `<label><input type="checkbox" value="${n}" ${on.has(n) ? 'checked' : ''}> ${ICON[n]} ${n}</label>`).join('');
       el.querySelector('[type=search]').oninput = e => {
         query = e.target.value.trim().toLowerCase();
         $('mapSearch').value = e.target.value;
