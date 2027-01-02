@@ -30,13 +30,13 @@ The output preserves each PARAM row ID and its raw bytes as hexadecimal. It can 
 
 ## Guard Boost
 
-For each upgrade path and level, the Upgrades view calculates:
+For each upgrade path and level, the Upgrades view loads the multipliers from `data/regulation-guard-boost-rates.json` and calculates:
 
 `Guard Boost = round(staminaGuardDef × staminaGuardDefRate)`
 
 - `staminaGuardDef` comes from `EquipParamWeapon`.
 - `staminaGuardDefRate` comes from the matching `ReinforceParamWeapon` row for that upgrade type and level.
-- The multiplier is decoded from the PARAM field at byte offset 76 (the 20th 32-bit field in the row).
+- The multiplier is decoded from the PARAM field at byte offset 76 (`0x4c`) and bundled as a compact JSON lookup table.
 - The app displays the calculated result rounded to the nearest integer.
 
 This applies to weapons and shields represented by `EquipParamWeapon`; equipment without a positive base Guard Boost continues to show a dash.
