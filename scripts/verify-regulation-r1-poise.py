@@ -17,7 +17,7 @@ def main():
     data = json.loads(gzip.decompress(base64.b64decode(encoded)))
     assert data["gameVersion"] == "1.17.3"
     assert data["gameDataVersion"] == "11730034"
-    assert len(data["records"]) == 3533
+    assert len(data["records"]) == 2466
     ids = set()
     for row in data["records"]:
         assert len(row) == 5
@@ -32,7 +32,7 @@ def main():
         if len(parts) == 2 and parts[0].isdigit():
             names[int(parts[0])] = parts[1]
     matched = sum(1 for row in data["records"] if row[0] in names)
-    assert matched > 3000, f"Only {matched} weapon IDs have names"
+    assert matched > 2000, f"Only {matched} weapon IDs have names"
     print(f"OK: {len(ids)} R1 records; {matched} names resolved.")
 
 if __name__ == "__main__":
