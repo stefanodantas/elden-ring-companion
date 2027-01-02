@@ -1,10 +1,10 @@
-# Regulation equipment data
+# Regulation equipment and attack data
 
 ## Verified source
 
-The project owner supplied an Elden Ring `regulation.bin` whose internal game-data version is `11730034` (1.17.3). Its SHA-256 is recorded in `data/regulation-equipment-manifest.json`.
+The project owner supplied an Elden Ring `regulation.bin` with internal game-data version `11730034` (1.17.3). Its SHA-256 is recorded in `data/regulation-equipment-manifest.json`.
 
-The regulation container was decrypted and decompressed successfully. The following five PARAM tables were extracted and their row boundaries validated:
+The regulation container was decrypted and decompressed successfully. The extraction script retains the raw PARAM row bytes (hex) for the five equipment/reinforcement tables and the two player-attack tables used to resolve normal R1 behavior:
 
 | Table | Rows | Bytes per row |
 |---|---:|---:|
@@ -13,8 +13,10 @@ The regulation container was decrypted and decompressed successfully. The follow
 | EquipParamAccessory | 157 | 96 |
 | ReinforceParamWeapon | 939 | 128 |
 | ReinforceParamProtector | 17 | 64 |
+| AtkParam_Pc | extracted from regulation.bin | 456 |
+| BehaviorParam_PC | extracted from regulation.bin | — |
 
-Total: 5,587 equipment and reinforcement rows.
+The five equipment/reinforcement tables contain 5,587 rows. The derived R1 dataset contains 3,533 weapon records with an applicable normal R1 mapping.
 
 ## Reproducing the extraction
 
@@ -24,10 +26,33 @@ Install Python's `cryptography` package and the `zstd` command-line utility, the
 python scripts/extract-regulation-equipment.py regulation.bin data/regulation-equipment.json
 ```
 
-The output preserves each PARAM row ID and its raw bytes as hexadecimal. It can be decoded against the matching Elden Ring PARAMDEF definitions without requiring another copy of the original regulation file once the generated JSON snapshot is retained.
+The output preserves each PARAM row ID and its raw bytes as hexadecimal. It can be decoded against the matching Elden Ring PARAMDEF definitions. The original regulation binary is not included in this repository.
 
-The original regulation binary is not included in this repository.
+## Guard Boost
 
-## Guard Boost in the optimizer
+For each upgrade path and level, the Upgrades view calculates:
 
-The Upgrades view now displays the Guard Boost value already present in the local equipment database for weapons and shields. This is the regulation base value, not an upgrade-level result. The reinforcement PARAM table has been extracted and documented, but its `staminaGuardDefRate` field has not yet been decoded into a verified per-upgrade calculation. The UI explicitly labels this limitation rather than presenting a guessed multiplier.
+`Guard Boost = round(staminaGuardDef × staminaGuardDefRate)`
+
+- `staminaGuardDef` comes from `EquipParamWeapon`.
+- `staminaGuardDefRate` comes from the matching `ReinforceParamWeapon` row for that upgrade type and level.
+- The multiplier is decoded from the PARAM field at byte offset 76 (the 20th 32-bit field in the row).
+- The display uses nearest-integer rounding, matching the in-game displayed integer.
+
+This applies to weapons and shields represented by `EquipParamWeapon`; equipment without a positive base Guard Boost continues to show a dash.
+
+## Poise damage
+
+The Upgrades view shows **normal R1 only**, with PvE and PvP values separated and each split into `1h` and `2h`.
+
+- Weapon base poise comes from `EquipParamWeapon.saWeaponDamage`.
+- The normal R1 attack is resolved through `EquipParamWeapon.behaviorVariationId`, `BehaviorParam_PC`, and `AtkParam_Pc`.
+- The attack's flat poise value and `atkSuperArmorCorrection` are applied to the weapon base value. The correction is a percentage: `flat + saWeaponDamage × atkSuperArmorCorrection / 100`.
+- PvP values apply the PvP normal-attack poise multiplier used by the game. The derived values are retained in `data/regulation-r1-poise.json.gz.base64`.
+- The Paramdex weapon-name list is included in `data/equip-param-weapon-names.txt` to resolve regulation row IDs to the optimizer's weapon names.
+
+Values are for normal R1 attacks only; other attacks, running/jumping attacks, charged attacks, skills, and multi-hit follow-ups may differ. The R1 values do not scale with weapon upgrade level in the supplied regulation data.
+
+## Offline behavior
+
+The derived poise dataset and its name index are part of the service-worker app shell and are cached with the app. They remain available offline after the updated service worker has installed.
