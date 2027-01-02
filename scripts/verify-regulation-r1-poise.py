@@ -4,18 +4,23 @@
 Usage: python scripts/verify-regulation-r1-poise.py
 """
 import base64
-import gzip
+import zlib
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAYLOAD = ROOT / "data/regulation-r1-poise.json.gz.base64"
+PAYLOAD = ROOT / "data/regulation-r1-poise.json.deflate.base64"
 NAMES = ROOT / "data/equip-param-weapon-names.txt"
 GUARD = ROOT / "data/regulation-guard-boost-rates.json"
 
 def main():
     encoded = PAYLOAD.read_text(encoding="ascii").strip()
-    data = json.loads(gzip.decompress(base64.b64decode(encoded)))
+    compressed = base64.b64decode(encoded, validate=True)
+    inflater = zlib.decompressobj(wbits=-15)
+    raw = inflater.decompress(compressed) + inflater.flush()
+    assert inflater.eof, "Raw DEFLATE stream is incomplete"
+    assert not inflater.unused_data, "Unexpected trailing bytes after DEFLATE stream"
+    data = json.loads(raw)
     guard = json.loads(GUARD.read_text(encoding="utf-8"))
     assert guard["gameDataVersion"] == "11730034"
     assert guard["fieldOffset"] == 76
