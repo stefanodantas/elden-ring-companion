@@ -9,7 +9,7 @@ self.addEventListener('message', event => {
   }
 });
 
-const VERSION = 'erc-v216';
+const VERSION = 'erc-v217';
 
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
@@ -18,7 +18,7 @@ const SHELL_URLS = [
   './',
   './index.html',
   './optimizer-engine.txt',
-  './data/regulation-r1-poise.json.gz.base64',
+  './data/regulation-r1-poise.json.deflate.base64',
   './data/regulation-guard-boost-rates.json',
   './data/equip-param-weapon-names.txt',
   './optimizer-module.js',
