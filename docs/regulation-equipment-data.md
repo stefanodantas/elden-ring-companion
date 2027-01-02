@@ -37,7 +37,7 @@ For each upgrade path and level, the Upgrades view calculates:
 - `staminaGuardDef` comes from `EquipParamWeapon`.
 - `staminaGuardDefRate` comes from the matching `ReinforceParamWeapon` row for that upgrade type and level.
 - The multiplier is decoded from the PARAM field at byte offset 76 (the 20th 32-bit field in the row).
-- The display uses nearest-integer rounding, matching the in-game displayed integer.
+- The app displays the calculated result rounded to the nearest integer.
 
 This applies to weapons and shields represented by `EquipParamWeapon`; equipment without a positive base Guard Boost continues to show a dash.
 
