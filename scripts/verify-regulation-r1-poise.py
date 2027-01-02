@@ -28,7 +28,9 @@ def main():
     assert all(len(values) >= 11 for values in guard["rates"].values())
     assert data["gameVersion"] == "1.17.3"
     assert data["gameDataVersion"] == "11730034"
-    assert len(data["records"]) == 2466
+    assert len(data["records"]) == 2479
+    dagger = next((row for row in data["records"] if row[0] == 1000000), None)
+    assert dagger == [1000000, 5.0, 40.5, 6.5, 52.6], f"Unexpected Dagger R1 regression values: {dagger}"
     ids = set()
     for row in data["records"]:
         assert len(row) == 5
