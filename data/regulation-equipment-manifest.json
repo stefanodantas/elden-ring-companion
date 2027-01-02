@@ -40,7 +40,7 @@
       "paramdefDataVersion": 2
     }
   },
-  "totalRows": 5587,
+  "totalRows": 30469,
   "snapshot": "Raw PARAM rows are generated locally by scripts/extract-regulation-equipment.py; the original regulation.bin is not redistributed. Derived normal R1 poise values are bundled in the app.",
   "totalExtractedRows": 30469,
   "derivedR1Poise": {
@@ -48,5 +48,6 @@
     "source": "data/regulation-r1-poise.json.gz.base64",
     "nameIndex": "data/equip-param-weapon-names.txt",
     "attacks": "normal R1; one-handed and two-handed"
-  }
+  },
+  "equipmentRows": 5587
 }
