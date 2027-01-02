@@ -7,6 +7,7 @@ on:
       - "data/regulation-guard-boost-rates.json"
       - "data/equip-param-weapon-names.txt"
       - "scripts/verify-regulation-r1-poise.py"
+      - "scripts/derive-regulation-r1-poise.py"
       - "scripts/extract-regulation-equipment.py"
       - "docs/regulation-equipment-data.md"
   workflow_dispatch:
@@ -22,4 +23,4 @@ jobs:
       - name: Validate bundled poise data
         run: python scripts/verify-regulation-r1-poise.py
       - name: Compile extraction scripts
-        run: python -m py_compile scripts/extract-regulation-equipment.py scripts/verify-regulation-r1-poise.py
+        run: python -m py_compile scripts/extract-regulation-equipment.py scripts/derive-regulation-r1-poise.py scripts/verify-regulation-r1-poise.py
