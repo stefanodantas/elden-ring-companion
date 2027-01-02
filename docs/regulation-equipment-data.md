@@ -26,7 +26,7 @@ Install Python's `cryptography` package and the `zstd` command-line utility, the
 python scripts/extract-regulation-equipment.py regulation.bin data/regulation-equipment.json
 ```
 
-The output preserves each PARAM row ID and its raw bytes as hexadecimal. It can be decoded against the matching Elden Ring PARAMDEF definitions. The original regulation binary is not included in this repository.
+The output preserves each PARAM row ID and its raw bytes as hexadecimal. It can be decoded against the matching Elden Ring PARAMDEF definitions. Validate the bundled derived R1 data with `python scripts/verify-regulation-r1-poise.py`. The original regulation binary is not included in this repository.
 
 ## Guard Boost
 
